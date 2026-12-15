@@ -169,3 +169,39 @@ test("one inline script with several providers yields all of them", () => {
   const r = classify(scanHtml(html, "a.html"), cfg);
   assert.deepEqual(ids(r), ["clarity", "ga4"]);
 });
+
+test("commented-out tags are ignored; query strings do not create matches", () => {
+  const html = '<!-- <script src="https://connect.facebook.net/en_US/fbevents.js"></script> --><img src="/share.png?from=facebook.com/tr">';
+  const r = classify(scanHtml(html, "a.html"), cfg);
+  assert.deepEqual(r.services, []);
+});
+
+test("a tag waiting for the wrong category is reported", () => {
+  const html = '<script>window.consentScan.whenAllowed("analytics", function(){ s.src="https://connect.facebook.net/en_US/fbevents.js"; });</script>' +
+    '<script type="text/plain" data-category="marketing" src="https://connect.facebook.net/en_US/fbevents.js"></script>';
+  const r = classify(scanHtml(html, "a.html"), cfg);
+  assert.deepEqual(r.unblocked, []);
+  assert.equal(r.mismatched.length, 1);
+  assert.equal(r.mismatched[0]?.category, "marketing");
+});
+
+test("policy shows at most maxCookiesPerService cookies, banner autoClear keeps all", async () => {
+  const csv = "ID,Platform,Category,Cookie / Data Key name,Domain,Description,Retention period,Data Controller,User Privacy & GDPR Rights Portals,Wildcard match\n" +
+    Array.from({ length: 5 }, (_, i) => `${i},Google Analytics,Analytics,_c${i},,d,1 day,Google,https://x,0`).join("\n") + "\n";
+  const d = mkdtempSync(join(tmpdir(), "cs-"));
+  writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site", maxCookiesPerService: 2 }));
+  writeFileSync(join(d, "db.csv"), csv);
+  cpSync(fx("blocked"), join(d, "site"), { recursive: true });
+  await main(["update-db", "--file", join(d, "db.csv")], d, quiet);
+  await main(["generate"], d, quiet);
+  const md = readFileSync(join(d, "consent", "policy.en.md"), "utf8");
+  assert.match(md, /_c0 \(1 day\), _c1 \(1 day\), and 3 more/);
+  const banner = readFileSync(join(d, "consent", "banner.config.js"), "utf8");
+  for (let i = 0; i < 5; i++) assert.match(banner, new RegExp(`"_c${i}"`));
+});
+
+test("runtime: two services on one host are both reported", () => {
+  const acc = { requests: ["https://www.googletagmanager.com/gtag/js?id=G-1", "https://www.googletagmanager.com/gtm.js?id=GTM-1"], cookies: [] };
+  const f = analyze({ requests: [], cookies: [] }, acc, { requests: [], cookies: [] }, ["mysite.test"]);
+  assert.deepEqual(f.servicesAfterAccept.sort(), ["ga4", "gtm"]);
+});

@@ -71,17 +71,15 @@ export async function updateDb(cfg: Config, cwd: string, file?: string): Promise
   return { platforms: Object.keys(db.platforms).length, cookies: Object.values(db.platforms).reduce((n, l) => n + l.length, 0), path };
 }
 
-/** Replace the built-in cookie list of each detected service with the database entries, when there are any. */
-export function enrich(result: Result, db: CookieDb | null, max = 15): Result {
+/** Replace the built-in cookie list of each detected service with the database entries, when there are any (full list: autoClear needs all of them). */
+export function enrich(result: Result, db: CookieDb | null): Result {
   if (!db) return result;
   for (const d of result.services) {
     const names = d.service.ocdb ?? [];
     const seen = new Set<string>();
     const cookies = names.flatMap((n) => db.platforms[n] ?? []).filter((c) => (seen.has(c.name) ? false : (seen.add(c.name), true)));
     if (!cookies.length) continue;
-    const shown = cookies.slice(0, max).map((c) => ({ name: c.wildcard && !c.name.includes("*") ? c.name + "*" : c.name, duration: c.retention }));
-    if (cookies.length > max) shown.push({ name: `… and ${cookies.length - max} more`, duration: "see provider" });
-    d.service = { ...d.service, cookies: shown };
+    d.service = { ...d.service, cookies: cookies.map((c) => ({ name: c.wildcard && !c.name.includes("*") ? c.name + "*" : c.name, duration: c.retention })) };
   }
   return result;
 }

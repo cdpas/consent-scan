@@ -218,7 +218,9 @@ window.consentScan.whenAllowed("analytics", function () {
 });
 ```
 
-`check` accepts a script that contains `consentScan.whenAllowed(` as "waits for consent".
+`check` accepts a script that contains `consentScan.whenAllowed(` as "waits for consent", and fails when the category it waits for differs from the service's category in the policy (for example a marketing tag released by analytics consent).
+
+When a visitor withdraws a category, `init.js` reloads the page: scripts that already run cannot be stopped, the reload starts the page without them (their cookies are cleared first).
 
 **Embeds** (YouTube, Maps, podcasts): use `data-src` instead of `src`. `init.js` shows a short notice with a settings
 button and sets `src` once "embedded-media" is accepted (also for iframes added later by Vue/React):

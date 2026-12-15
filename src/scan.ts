@@ -27,6 +27,8 @@ export function walk(dir: string): string[] {
 /** One entry per tag that can load something from somewhere. */
 export function scanHtml(html: string, file = ""): Resource[] {
   const found: Resource[] = [];
+  // Commented-out markup loads nothing: blank it out (same length, so positions stay valid).
+  html = html.replace(/<!--[\s\S]*?-->/g, (c) => " ".repeat(c.length));
   const lower = html.toLowerCase();
   const re = new RegExp(TAG_RE.source, "gi");
   let m: RegExpExecArray | null;
@@ -43,7 +45,10 @@ export function scanHtml(html: string, file = ""): Resource[] {
     if (!url && !inline) continue;
     const textPlain = ((attrs["type"] || "").toLowerCase() === "text/plain" && "data-category" in attrs) || /consentScan\s*\.\s*whenAllowed\s*\(/.test(inline);
     const lazyFrame = tag !== "script" && !attrs["src"] && !!attrs["data-src"];
-    found.push({ file, tag, url, inline, attrs, blocked: textPlain || lazyFrame });
+    // The consent categories this tag waits for: data-category, or whenAllowed("category", ...) calls inside it.
+    const categories = [...new Set([...(attrs["data-category"] ? [attrs["data-category"]] : []), ...[...inline.matchAll(/consentScan\s*\.\s*whenAllowed\s*\(\s*["'`]([\w-]+)["'`]/g)].map((x) => x[1]!)])];
+    if (lazyFrame && !categories.length) categories.push("embedded-media");
+    found.push({ file, tag, url, inline, attrs, blocked: textPlain || lazyFrame, categories });
   }
   return found;
 }

@@ -16,7 +16,7 @@ function fingerprint(f: string): RegExp {
  * A fingerprint-only match (e.g. `gtag("config", ...)`) just configures a tag. One inline script can hold several providers.
  */
 function matchServices(res: Resource): { svc: Service; loads: boolean }[] {
-  const url = res.url.replace(/^https?:\/\//i, "").replace(/^\/\//, "");
+  const url = res.url.replace(/^https?:\/\//i, "").replace(/^\/\//, "").split(/[?#]/)[0]!;
   const found = new Map<string, { svc: Service; loads: boolean }>();
   for (const s of SERVICES) {
     if (s.domains.some((d) => url.includes(d) || (res.inline && res.inline.includes(d)))) found.set(s.id, { svc: s, loads: true });
@@ -70,7 +70,9 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   const unclassified = all.filter((u) => !images.includes(u));
   const external = externalBlocker(resources, config.blocking ?? "detect");
   const unblocked = external ? [] : services.filter((s) => s.category !== "necessary").flatMap((s) => s.items.filter((i) => !i.blocked && !configOnly.get(i)?.has(s.service.id)).map((i) => ({ service: s.service, item: i })));
-  return { services, unclassified, images, unblocked, ...(external ? { externalBlocking: external } : {}) };
+  const mismatched = external ? [] : services.filter((s) => s.category !== "necessary").flatMap((s) =>
+    s.items.filter((i) => i.blocked && i.categories.length && !i.categories.includes(s.category) && !configOnly.get(i)?.has(s.service.id)).map((i) => ({ service: s.service, category: s.category, item: i })));
+  return { services, unclassified, images, unblocked, mismatched, ...(external ? { externalBlocking: external } : {}) };
 }
 
 /** A consent manager that blocks third-party scripts in the browser (so the static HTML shows them unblocked). */

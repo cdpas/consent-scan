@@ -53,6 +53,7 @@
     "noServices": "No third-party services were detected on this website.",
     "generated": "Generated on {date} by consent-scan from the site content. Review it before publishing.",
     "consentName": "Cookie consent (this website)",
-    "consentPurpose": "remembers your cookie choices"
+    "consentPurpose": "remembers your cookie choices",
+    "more": "and {n} more"
   }
 }

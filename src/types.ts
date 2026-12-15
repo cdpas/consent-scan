@@ -24,6 +24,8 @@ export interface Resource {
   inline: string;
   attrs: Record<string, string>;
   blocked: boolean;
+  /** Consent categories the tag waits for (data-category or whenAllowed). */
+  categories: string[];
 }
 
 export interface HostInfo { name?: string; provider?: string; category: Category; purpose?: string; policyUrl?: string; cookies?: CookieInfo[] }
@@ -65,6 +67,8 @@ export interface Result {
   services: Detected[];
   unclassified: { host: string; items: Resource[] }[];
   unblocked: { service: Detected["service"]; item: Resource }[];
+  /** Blocked, but waiting for a different category than the policy lists (e.g. a marketing tag released by analytics consent). */
+  mismatched: { service: Detected["service"]; category: Category; item: Resource }[];
   /** Set when something else blocks scripts at runtime, so `unblocked` is not reported. */
   externalBlocking?: string;
   /** Hosts that only serve images (they see the visitor IP address but set no cookies). */
@@ -76,7 +80,7 @@ export interface Strings {
   banner: Record<"title" | "description" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder", string>;
   preferences: Record<"title" | "intro" | "save" | "acceptAll" | "rejectAll" | "close", string>;
   categories: Record<Category, { title: string; description: string }>;
-  policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "cookies" | "moreInfo" | "none" | "noServices" | "generated" | "consentName" | "consentPurpose", string>;
+  policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "cookies" | "moreInfo" | "none" | "noServices" | "generated" | "consentName" | "consentPurpose" | "more", string>;
 }
 
 export interface Out { log(s: string): void; error(s: string): void }

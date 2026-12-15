@@ -19,7 +19,10 @@ export function policy(result: Result, t: Strings, cfg: Config, today = new Date
   const rows: { cat: string; name: string; provider: string; purpose: string; cookies: string; url: string }[] = [];
   for (const cat of CATEGORIES) {
     for (const s of result.services.filter((x) => x.category === cat)) {
-      const cookies = s.service.cookies.length ? s.service.cookies.map((c) => `${c.name} (${c.duration})`).join(", ") : p.none;
+      const max = cfg.maxCookiesPerService || 15;
+      const list = s.service.cookies.slice(0, max).map((c) => `${c.name} (${c.duration})`);
+      if (s.service.cookies.length > max) list.push(fill(p.more, { n: String(s.service.cookies.length - max) }));
+      const cookies = s.service.cookies.length ? list.join(", ") : p.none;
       rows.push({ cat: t.categories[cat].title, name: s.service.name, provider: s.service.provider, purpose: s.purpose || s.service.purpose, cookies, url: s.service.policyUrl });
     }
   }
@@ -31,7 +34,8 @@ export function policy(result: Result, t: Strings, cfg: Config, today = new Date
   if (!result.services.length) md.push(p.noServices, "");
   {
     md.push(`| ${p.category} | ${p.service} | ${p.provider} | ${p.purpose} | ${p.cookies} |`, "|---|---|---|---|---|");
-    for (const r of rows) md.push(`| ${r.cat} | ${r.url ? `[${r.name}](${r.url})` : r.name} | ${r.provider} | ${r.purpose} | ${r.cookies} |`);
+    const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
+    for (const r of rows) md.push(`| ${cell(r.cat)} | ${r.url ? `[${cell(r.name)}](${r.url})` : cell(r.name)} | ${cell(r.provider)} | ${cell(r.purpose)} | ${cell(r.cookies)} |`);
     md.push("");
   }
   md.push(`_${note}_`, "");
@@ -184,6 +188,14 @@ new MutationObserver(scheduleEmbeds).observe(document.documentElement, { childLi
 
 function onChoice() { applyConsentMode(); flush(); embeds(); }
 
+// Withdrawn consent: scripts that already run cannot be unloaded, so reload the page (cookies of the category are cleared first by autoClear).
+function onChange(e) {
+  const withdrawn = ((e && e.changedCategories) || []).some((c) => !allowed(c));
+  applyConsentMode();
+  if (withdrawn) { location.reload(); return; }
+  flush(); embeds();
+}
+
 if (FLOATING_BUTTON) {
   const add = () => {
     const b = document.createElement("button");
@@ -194,7 +206,7 @@ if (FLOATING_BUTTON) {
   if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
 }
 
-CookieConsent.run({ ...config, onConsent: onChoice, onChange: onChoice });
+CookieConsent.run({ ...config, onConsent: onChoice, onChange });
 `;
 }
 

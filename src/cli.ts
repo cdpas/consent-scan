@@ -24,7 +24,7 @@ function run(cwd: string, args: string[]): { cfg: Config; dir: string; result: R
   const di = args.indexOf("--dir");
   const dir = di >= 0 ? join(cwd, args[di + 1] ?? "") : findBuildDir(cfg, cwd);
   if (!dir || !existsSync(dir)) throw new Error("No build folder found. Build the site first or set buildDir in " + CONFIG_FILE + " (or use --dir).");
-  return { cfg, dir, result: enrich(classify(scanDir(dir), cfg), loadDb(cfg, cwd), cfg.maxCookiesPerService) };
+  return { cfg, dir, result: enrich(classify(scanDir(dir), cfg), loadDb(cfg, cwd)) };
 }
 
 function printResult(result: Result): void {
@@ -112,8 +112,23 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
     let bad = 0;
     for (const u of result.unclassified) { out.error(`consent-scan: unclassified third-party host ${u.host} (${u.items[0]?.tag} in ${u.items[0]?.file}). Add it to "hosts" or "ignore" in ${CONFIG_FILE}.`); bad++; }
     if (result.images.length) out.log(`consent-scan: note: ${result.images.length} host(s) only serve images (${result.images.map((i) => i.host).join(", ")}). They see the visitor IP address but set no cookies. Set "imageHosts": "fail" in ${CONFIG_FILE} to treat them as unknown.`);
-    const seen = new Set<string>();
-    for (const b of result.unblocked) { const k = b.service.id + b.item.file + b.item.tag; if (seen.has(k)) continue; seen.add(k); out.error(`consent-scan: ${b.service.name} loads before consent (${b.item.tag} in ${b.item.file}). Block it until consent: scripts need type="text/plain" data-category="...", iframes need data-src instead of src. Or set "enabled": false for it in ${CONFIG_FILE}.`); bad++; }
+    // One line per service and problem, with the number of pages and an example.
+    const group = <T,>(list: T[], key: (x: T) => string) => {
+      const m = new Map<string, T[]>();
+      for (const x of list) m.set(key(x), [...(m.get(key(x)) ?? []), x]);
+      return [...m.values()];
+    };
+    const where = (files: string[]) => { const u = [...new Set(files)]; return u.length > 1 ? `on ${u.length} pages, e.g. ${u[0]}` : `in ${u[0]}`; };
+    for (const g of group(result.unblocked, (b) => b.service.id + b.item.tag)) {
+      const b = g[0]!;
+      out.error(`consent-scan: ${b.service.name} loads before consent (${b.item.tag} ${where(g.map((x) => x.item.file))}). Block it until consent: scripts need type="text/plain" data-category="...", iframes need data-src instead of src. Or set "enabled": false for it in ${CONFIG_FILE}.`);
+      bad++;
+    }
+    for (const g of group(result.mismatched, (m) => m.service.id + m.item.categories.join())) {
+      const m = g[0]!;
+      out.error(`consent-scan: ${m.service.name} is listed as "${m.category}" but waits for "${m.item.categories.join(", ")}" consent (${m.item.tag} ${where(g.map((x) => x.item.file))}). Use the same category in the page, or change it under "services" in ${CONFIG_FILE}.`);
+      bad++;
+    }
     const mf = join(cwd, cfg.outDir, "cookies.json");
     if (!bad && (!existsSync(mf) || readFileSync(mf, "utf8") !== manifest(result))) {
       out.error(`consent-scan: ${cfg.outDir}/ is missing or out of date (the site now loads different services). Run "npm run consent:build" and commit ${cfg.outDir}/.`);

@@ -31,7 +31,7 @@ export interface RuntimeFindings {
 const OWN_COOKIES = [/^cc_cookie$/];
 
 function matchHost(url: string): { id: string; category: Category } | null {
-  const u = url.replace(/^https?:\/\//i, "").replace(/^\/\//, "");
+  const u = url.replace(/^https?:\/\//i, "").replace(/^\/\//, "").split(/[?#]/)[0]!;
   for (const s of SERVICES) if (s.domains.some((d) => u.includes(d))) return { id: s.id, category: s.category };
   return null;
 }
@@ -58,10 +58,11 @@ export function thirdParties(requests: string[], firstParty: string[], known: Co
     const host = hostOf(r);
     if (!host || host === "127.0.0.1" || host === "localhost") continue;
     if (firstParty.some((f) => f && (host === f || host.endsWith("." + f)))) continue;
-    if (seen.has(host)) continue;
     const m = matchHost(r);
     const k = known[host];
-    seen.set(host, { host, ...(m ? { service: m.id, category: m.category } : k ? { service: "host:" + host, category: k.category } : {}) });
+    const key = host + "|" + (m?.id ?? "");
+    if (seen.has(key)) continue; // one host can serve several services (googletagmanager.com: gtag and gtm)
+    seen.set(key, { host, ...(m ? { service: m.id, category: m.category } : k ? { service: "host:" + host, category: k.category } : {}) });
   }
   return [...seen.values()];
 }
@@ -76,9 +77,9 @@ export function analyze(before: Observation, accepted: Observation, rejected: Ob
   return {
     beforeConsent: b.filter(nonNecessary),
     afterReject: rj.filter(nonNecessary),
-    unknownBeforeConsent: b.filter(unknown).map((h) => h.host),
-    unknownAfterReject: rj.filter(unknown).map((h) => h.host),
-    unknownAfterAccept: afterAccept.filter(unknown).map((h) => h.host),
+    unknownBeforeConsent: [...new Set(b.filter(unknown).map((h) => h.host))],
+    unknownAfterReject: [...new Set(rj.filter(unknown).map((h) => h.host))],
+    unknownAfterAccept: [...new Set(afterAccept.filter(unknown).map((h) => h.host))],
     unknownCookies: [...new Set(accepted.cookies.filter((c) => !cookieKnown(c)))],
     cookiesBeforeConsent: [...new Set(before.cookies.filter((c) => !cookieNecessary(c)))],
     cookiesAfterReject: [...new Set(rejected.cookies.filter((c) => !cookieNecessary(c)))],
