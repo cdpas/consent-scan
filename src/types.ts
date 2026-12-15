@@ -75,7 +75,7 @@ export interface Strings {
   banner: Record<"title" | "description" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder", string>;
   preferences: Record<"title" | "intro" | "save" | "acceptAll" | "rejectAll" | "close", string>;
   categories: Record<Category, { title: string; description: string }>;
-  policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "cookies" | "moreInfo" | "none" | "noServices" | "generated", string>;
+  policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "cookies" | "moreInfo" | "none" | "noServices" | "generated" | "consentName" | "consentPurpose", string>;
 }
 
 export interface Out { log(s: string): void; error(s: string): void }

@@ -23,19 +23,21 @@ export function policy(result: Result, t: Strings, cfg: Config, today = new Date
       rows.push({ cat: t.categories[cat].title, name: s.service.name, provider: s.service.provider, purpose: s.purpose || s.service.purpose, cookies, url: s.service.policyUrl });
     }
   }
+  // The banner's own cookie: always present, necessary. Name and duration follow vanilla-cookieconsent's defaults.
+  rows.unshift({ cat: t.categories.necessary.title, name: p.consentName, provider: cfg.controller?.name || "", purpose: p.consentPurpose, cookies: "cc_cookie (6 months)", url: "" });
   const ctl = fill(p.controller, cfg.controller || {});
   const note = fill(p.generated, { date: today });
   const md = [`## ${p.heading}`, "", p.intro, "", ctl, ""];
-  if (!rows.length) md.push(p.noServices, "");
-  else {
+  if (!result.services.length) md.push(p.noServices, "");
+  {
     md.push(`| ${p.category} | ${p.service} | ${p.provider} | ${p.purpose} | ${p.cookies} |`, "|---|---|---|---|---|");
     for (const r of rows) md.push(`| ${r.cat} | ${r.url ? `[${r.name}](${r.url})` : r.name} | ${r.provider} | ${r.purpose} | ${r.cookies} |`);
     md.push("");
   }
   md.push(`_${note}_`, "");
   const html = [`<section class="consent-policy">`, `<h2>${esc(p.heading)}</h2>`, `<p>${esc(p.intro)}</p>`, `<p>${esc(ctl)}</p>`];
-  if (!rows.length) html.push(`<p>${esc(p.noServices)}</p>`);
-  else {
+  if (!result.services.length) html.push(`<p>${esc(p.noServices)}</p>`);
+  {
     html.push("<table>", `<thead><tr><th>${esc(p.category)}</th><th>${esc(p.service)}</th><th>${esc(p.provider)}</th><th>${esc(p.purpose)}</th><th>${esc(p.cookies)}</th></tr></thead>`, "<tbody>");
     for (const r of rows) html.push(`<tr><td>${esc(r.cat)}</td><td>${r.url ? `<a href="${esc(r.url)}" rel="noopener">${esc(r.name)}</a>` : esc(r.name)}</td><td>${esc(r.provider)}</td><td>${esc(r.purpose)}</td><td>${esc(r.cookies)}</td></tr>`);
     html.push("</tbody>", "</table>");

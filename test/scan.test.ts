@@ -130,3 +130,14 @@ test("inline loaders gated with consentScan.whenAllowed count as blocked", () =>
   assert.deepEqual(ids(r), ["ga4"]);
   assert.deepEqual(r.unblocked, []);
 });
+
+test("policy always lists the banner's own cc_cookie as a necessary cookie", async () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-"));
+  writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site" }));
+  cpSync(fx("clean"), join(d, "site"), { recursive: true });
+  await main(["generate"], d, quiet);
+  const md = readFileSync(join(d, "consent", "policy.en.md"), "utf8");
+  assert.match(md, /Cookie consent \(this website\)/);
+  assert.match(md, /cc_cookie \(6 months\)/);
+  assert.match(md, /No third-party services were detected/);
+});
