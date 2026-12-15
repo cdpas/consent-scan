@@ -334,6 +334,18 @@ app, reports every service found only at runtime, and fails when an embed or tag
 { "services": { "youtube": { "include": true } } }
 ```
 
+## Known services
+
+`data/services.json` knows 77 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
+
+- **necessary**: Cloudflare Turnstile, Cookiebot (consent manager), CookieYes (consent manager), Fathom Analytics, Google reCAPTCHA, hCaptcha, iubenda (consent manager), OneTrust (consent manager), PayPal, Plausible Analytics, Sentry, Stripe, Umami, Usercentrics (consent manager)
+- **preferences**: Crisp chat, Google Fonts (remote), tawk.to chat, Tidio chat, UserWay, Zendesk chat
+- **analytics**: Amplitude, Cloudflare Web Analytics, Crazy Egg, FullStory, Google Analytics 4, Heap, Hotjar, Lucky Orange, Matomo, Microsoft Clarity, Mixpanel, Mouseflow, Optimizely, PostHog, Segment, Smartlook, VWO, Yandex Metrica
+- **marketing**: Brevo (Sendinblue), Criteo, Drift, Google Ads conversion, Google AdSense, Google Tag Manager, HubSpot, Intercom, Klaviyo, LinkedIn Insight Tag, Mailchimp, Meta Pixel, Microsoft Advertising (UET), Outbrain, Pinterest Tag, Reddit Pixel, ShareThis, Snap Pixel, Taboola, TikTok Pixel, X (Twitter) pixel
+- **embedded-media**: Calendly, Dailymotion video, Disqus comments, Facebook posts and plugins, Google Maps, Instagram embed, Jotform, OpenStreetMap, SoundCloud embed, Spotify embed, TikTok videos, Trustpilot widget, Twitch, Typeform, Vimeo video, Wistia video, X (Twitter) posts, YouTube video
+
+Categories are defaults. Override any of them in `consent.config.json` (`services.<id>.category`). Corrections and new services are welcome as pull requests: add the entry, then `npm test` checks that no domain is claimed twice.
+
 ## Adjust the results (`consent.config.json`)
 
 ```json
@@ -387,7 +399,7 @@ English only for now. Adding another language needs no code: [docs/adding-a-lang
 ## Limits
 
 - `scan` / `check` are static (built HTML). Scripts that other scripts inject at runtime are only seen by `consent-scan runtime`.
-- Which scripts belong to which service comes from `data/services.json` (30 services, maintained by hand).
+- Which scripts belong to which service comes from `data/services.json` (77 services, maintained by hand; see [Known services](#known-services)).
   Cookie names and durations come from the Open Cookie Database after `update-db`; without it, only the short built-in lists are used.
   Review the generated policy before publishing.
 - iframes need `data-src` handling (own snippet or iframemanager); vanilla-cookieconsent itself only blocks scripts.

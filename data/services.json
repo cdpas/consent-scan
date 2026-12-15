@@ -672,7 +672,10 @@
    }
   ],
   "purpose": "stores your cookie choice",
-  "policyUrl": "https://www.iubenda.com/en/privacy-and-cookie-policy-generator/"
+  "policyUrl": "https://www.iubenda.com/en/privacy-and-cookie-policy-generator/",
+  "ocdb": [
+   "Iubenda"
+  ]
  },
  {
   "id": "cookiebot",
@@ -691,7 +694,10 @@
    }
   ],
   "purpose": "stores your cookie choice",
-  "policyUrl": "https://www.cookiebot.com/en/privacy-policy/"
+  "policyUrl": "https://www.cookiebot.com/en/privacy-policy/",
+  "ocdb": [
+   "Cookiebot"
+  ]
  },
  {
   "id": "onetrust",
@@ -714,7 +720,10 @@
    }
   ],
   "purpose": "stores your cookie choice",
-  "policyUrl": "https://www.onetrust.com/privacy/"
+  "policyUrl": "https://www.onetrust.com/privacy/",
+  "ocdb": [
+   "OneTrust"
+  ]
  },
  {
   "id": "usercentrics",
@@ -745,6 +754,953 @@
    }
   ],
   "purpose": "stores your cookie choice",
-  "policyUrl": "https://www.cookieyes.com/privacy-policy/"
+  "policyUrl": "https://www.cookieyes.com/privacy-policy/",
+  "ocdb": [
+   "CookieYes"
+  ]
+ },
+ {
+  "id": "google-adsense",
+  "name": "Google AdSense",
+  "provider": "Google Ireland Ltd",
+  "category": "marketing",
+  "domains": [
+   "pagead2.googlesyndication.com",
+   "adsbygoogle.js"
+  ],
+  "fingerprints": [
+   "adsbygoogle"
+  ],
+  "cookies": [
+   {
+    "name": "__gads",
+    "duration": "13 months"
+   },
+   {
+    "name": "__gpi",
+    "duration": "13 months"
+   }
+  ],
+  "purpose": "shows advertising and measures ad performance",
+  "policyUrl": "https://policies.google.com/technologies/ads",
+  "ocdb": [
+   "Google AdSense"
+  ]
+ },
+ {
+  "id": "bing-uet",
+  "name": "Microsoft Advertising (UET)",
+  "provider": "Microsoft Corporation",
+  "category": "marketing",
+  "domains": [
+   "bat.bing.com"
+  ],
+  "fingerprints": [
+   "uetq"
+  ],
+  "cookies": [
+   {
+    "name": "_uetsid",
+    "duration": "1 day"
+   },
+   {
+    "name": "_uetvid",
+    "duration": "13 months"
+   },
+   {
+    "name": "MUID",
+    "duration": "13 months"
+   }
+  ],
+  "purpose": "measures conversions from Microsoft Advertising and builds remarketing audiences",
+  "policyUrl": "https://privacy.microsoft.com/privacystatement",
+  "ocdb": [
+   "Bing / Microsoft"
+  ]
+ },
+ {
+  "id": "snap-pixel",
+  "name": "Snap Pixel",
+  "provider": "Snap Inc.",
+  "category": "marketing",
+  "domains": [
+   "sc-static.net/scevent",
+   "tr.snapchat.com"
+  ],
+  "fingerprints": [
+   "snaptr("
+  ],
+  "cookies": [
+   {
+    "name": "_scid",
+    "duration": "13 months"
+   }
+  ],
+  "purpose": "measures conversions from Snapchat ads and builds audiences",
+  "policyUrl": "https://values.snap.com/privacy/privacy-policy",
+  "ocdb": [
+   "Snapchat"
+  ]
+ },
+ {
+  "id": "reddit-pixel",
+  "name": "Reddit Pixel",
+  "provider": "Reddit Inc.",
+  "category": "marketing",
+  "domains": [
+   "redditstatic.com/ads/pixel",
+   "alb.reddit.com"
+  ],
+  "fingerprints": [
+   "rdt("
+  ],
+  "cookies": [
+   {
+    "name": "_rdt_uuid",
+    "duration": "3 months"
+   }
+  ],
+  "purpose": "measures conversions from Reddit ads and builds audiences",
+  "policyUrl": "https://www.reddit.com/policies/privacy-policy",
+  "ocdb": [
+   "Reddit"
+  ]
+ },
+ {
+  "id": "criteo",
+  "name": "Criteo",
+  "provider": "Criteo SA",
+  "category": "marketing",
+  "domains": [
+   "static.criteo.net",
+   "dynamic.criteo.com",
+   "criteo.com/js"
+  ],
+  "fingerprints": [
+   "criteo_q"
+  ],
+  "cookies": [
+   {
+    "name": "cto_bundle",
+    "duration": "13 months"
+   }
+  ],
+  "purpose": "retargeting advertising",
+  "policyUrl": "https://www.criteo.com/privacy/"
+ },
+ {
+  "id": "taboola",
+  "name": "Taboola",
+  "provider": "Taboola Inc.",
+  "category": "marketing",
+  "domains": [
+   "cdn.taboola.com",
+   "trc.taboola.com"
+  ],
+  "fingerprints": [
+   "window._tfa"
+  ],
+  "cookies": [
+   {
+    "name": "t_gid",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "content recommendations and advertising",
+  "policyUrl": "https://www.taboola.com/policies/privacy-policy",
+  "ocdb": [
+   "Taboola"
+  ]
+ },
+ {
+  "id": "outbrain",
+  "name": "Outbrain",
+  "provider": "Outbrain Inc.",
+  "category": "marketing",
+  "domains": [
+   "amplify.outbrain.com",
+   "widgets.outbrain.com"
+  ],
+  "fingerprints": [
+   "obApi("
+  ],
+  "cookies": [
+   {
+    "name": "obuid",
+    "duration": "3 months"
+   }
+  ],
+  "purpose": "content recommendations and advertising",
+  "policyUrl": "https://www.outbrain.com/privacy/",
+  "ocdb": [
+   "Outbrain"
+  ]
+ },
+ {
+  "id": "klaviyo",
+  "name": "Klaviyo",
+  "provider": "Klaviyo Inc.",
+  "category": "marketing",
+  "domains": [
+   "static.klaviyo.com",
+   "a.klaviyo.com"
+  ],
+  "fingerprints": [
+   "_learnq"
+  ],
+  "cookies": [
+   {
+    "name": "__kla_id",
+    "duration": "2 years"
+   }
+  ],
+  "purpose": "email marketing sign-up forms and tracking",
+  "policyUrl": "https://www.klaviyo.com/legal/privacy",
+  "ocdb": [
+   "Klaviyo"
+  ]
+ },
+ {
+  "id": "brevo",
+  "name": "Brevo (Sendinblue)",
+  "provider": "Sendinblue SAS",
+  "category": "marketing",
+  "domains": [
+   "sibautomation.com",
+   "sibforms.com",
+   "brevo.com/js"
+  ],
+  "fingerprints": [
+   "sendinblue"
+  ],
+  "cookies": [
+   {
+    "name": "sib_cuid",
+    "duration": "6 months"
+   }
+  ],
+  "purpose": "email marketing forms and tracking",
+  "policyUrl": "https://www.brevo.com/legal/privacypolicy/"
+ },
+ {
+  "id": "drift",
+  "name": "Drift",
+  "provider": "Drift.com Inc.",
+  "category": "marketing",
+  "domains": [
+   "js.driftt.com"
+  ],
+  "fingerprints": [
+   "drift.load("
+  ],
+  "cookies": [
+   {
+    "name": "driftt_aid",
+    "duration": "2 years"
+   }
+  ],
+  "purpose": "live chat and lead capture",
+  "policyUrl": "https://www.salesloft.com/legal/privacy-notice",
+  "ocdb": [
+   "Drift"
+  ]
+ },
+ {
+  "id": "sharethis",
+  "name": "ShareThis",
+  "provider": "ShareThis Inc.",
+  "category": "marketing",
+  "domains": [
+   "platform-api.sharethis.com",
+   "buttons-config.sharethis.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "__stid",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "social sharing buttons",
+  "policyUrl": "https://sharethis.com/privacy/",
+  "ocdb": [
+   "ShareThis"
+  ]
+ },
+ {
+  "id": "mixpanel",
+  "name": "Mixpanel",
+  "provider": "Mixpanel Inc.",
+  "category": "analytics",
+  "domains": [
+   "cdn.mxpnl.com",
+   "api-js.mixpanel.com",
+   "cdn4.mxpnl.com"
+  ],
+  "fingerprints": [
+   "mixpanel.init"
+  ],
+  "cookies": [
+   {
+    "name": "mp_*_mixpanel",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "product analytics",
+  "policyUrl": "https://mixpanel.com/legal/privacy-policy",
+  "ocdb": [
+   "Mixpanel"
+  ]
+ },
+ {
+  "id": "amplitude",
+  "name": "Amplitude",
+  "provider": "Amplitude Inc.",
+  "category": "analytics",
+  "domains": [
+   "cdn.amplitude.com",
+   "api2.amplitude.com",
+   "api.eu.amplitude.com"
+  ],
+  "fingerprints": [
+   "amplitude.init"
+  ],
+  "cookies": [
+   {
+    "name": "AMP_*",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "product analytics",
+  "policyUrl": "https://amplitude.com/privacy",
+  "ocdb": [
+   "Amplitude"
+  ]
+ },
+ {
+  "id": "posthog",
+  "name": "PostHog",
+  "provider": "PostHog Inc.",
+  "category": "analytics",
+  "domains": [
+   "i.posthog.com",
+   "app.posthog.com"
+  ],
+  "fingerprints": [
+   "posthog.init"
+  ],
+  "cookies": [
+   {
+    "name": "ph_*_posthog",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "product analytics and session recording",
+  "policyUrl": "https://posthog.com/privacy"
+ },
+ {
+  "id": "segment",
+  "name": "Segment",
+  "provider": "Twilio Inc.",
+  "category": "analytics",
+  "domains": [
+   "cdn.segment.com",
+   "api.segment.io"
+  ],
+  "fingerprints": [
+   "analytics.load("
+  ],
+  "cookies": [
+   {
+    "name": "ajs_anonymous_id",
+    "duration": "1 year"
+   },
+   {
+    "name": "ajs_user_id",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "collects analytics events and forwards them to other tools",
+  "policyUrl": "https://www.twilio.com/legal/privacy"
+ },
+ {
+  "id": "heap",
+  "name": "Heap",
+  "provider": "Heap Inc.",
+  "category": "analytics",
+  "domains": [
+   "cdn.heapanalytics.com",
+   "heapanalytics.com/h"
+  ],
+  "fingerprints": [
+   "heap.load("
+  ],
+  "cookies": [
+   {
+    "name": "_hp2_id.*",
+    "duration": "13 months"
+   },
+   {
+    "name": "_hp2_ses_props.*",
+    "duration": "30 minutes"
+   }
+  ],
+  "purpose": "product analytics",
+  "policyUrl": "https://www.heap.io/privacy",
+  "ocdb": [
+   "Heap Analytics"
+  ]
+ },
+ {
+  "id": "fullstory",
+  "name": "FullStory",
+  "provider": "FullStory Inc.",
+  "category": "analytics",
+  "domains": [
+   "edge.fullstory.com",
+   "fullstory.com/s/fs.js"
+  ],
+  "fingerprints": [
+   "_fs_org"
+  ],
+  "cookies": [
+   {
+    "name": "fs_uid",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "session recording and usability analytics",
+  "policyUrl": "https://www.fullstory.com/legal/privacy-policy/"
+ },
+ {
+  "id": "mouseflow",
+  "name": "Mouseflow",
+  "provider": "Mouseflow ApS",
+  "category": "analytics",
+  "domains": [
+   "cdn.mouseflow.com"
+  ],
+  "fingerprints": [
+   "_mfq"
+  ],
+  "cookies": [
+   {
+    "name": "mf_user",
+    "duration": "3 months"
+   },
+   {
+    "name": "mf_*",
+    "duration": "session"
+   }
+  ],
+  "purpose": "heatmaps and session recording",
+  "policyUrl": "https://mouseflow.com/legal/company/privacy-policy/"
+ },
+ {
+  "id": "lucky-orange",
+  "name": "Lucky Orange",
+  "provider": "Lucky Orange LLC",
+  "category": "analytics",
+  "domains": [
+   "tools.luckyorange.com",
+   "luckyorange.net"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "_lo_uid",
+    "duration": "2 years"
+   },
+   {
+    "name": "_lo_v",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "heatmaps and session recording",
+  "policyUrl": "https://www.luckyorange.com/privacy",
+  "ocdb": [
+   "Lucky Orange"
+  ]
+ },
+ {
+  "id": "crazy-egg",
+  "name": "Crazy Egg",
+  "provider": "Crazy Egg Inc.",
+  "category": "analytics",
+  "domains": [
+   "script.crazyegg.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "_ce.s",
+    "duration": "1 year"
+   },
+   {
+    "name": "_ce.clock_data",
+    "duration": "1 day"
+   }
+  ],
+  "purpose": "heatmaps and A/B tests",
+  "policyUrl": "https://www.crazyegg.com/privacy",
+  "ocdb": [
+   "Crazy Egg"
+  ]
+ },
+ {
+  "id": "smartlook",
+  "name": "Smartlook",
+  "provider": "Smartlook.com s.r.o.",
+  "category": "analytics",
+  "domains": [
+   "web-sdk.smartlook.com",
+   "rec.smartlook.com"
+  ],
+  "fingerprints": [
+   "smartlook("
+  ],
+  "cookies": [
+   {
+    "name": "SL_C_*",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "session recording",
+  "policyUrl": "https://help.smartlook.com/docs/privacy-policy"
+ },
+ {
+  "id": "yandex-metrica",
+  "name": "Yandex Metrica",
+  "provider": "Yandex LLC",
+  "category": "analytics",
+  "domains": [
+   "mc.yandex.ru",
+   "mc.yandex.com"
+  ],
+  "fingerprints": [
+   "yandex_metrika"
+  ],
+  "cookies": [
+   {
+    "name": "_ym_uid",
+    "duration": "1 year"
+   },
+   {
+    "name": "_ym_d",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "visit statistics and session recording",
+  "policyUrl": "https://yandex.com/legal/confidential/",
+  "ocdb": [
+   "Yandex.Metrica"
+  ]
+ },
+ {
+  "id": "vwo",
+  "name": "VWO",
+  "provider": "Wingify Software Pvt. Ltd",
+  "category": "analytics",
+  "domains": [
+   "dev.visualwebsiteoptimizer.com"
+  ],
+  "fingerprints": [
+   "_vwo_code"
+  ],
+  "cookies": [
+   {
+    "name": "_vwo_uuid_v2",
+    "duration": "1 year"
+   },
+   {
+    "name": "_vis_opt_*",
+    "duration": "100 days"
+   }
+  ],
+  "purpose": "A/B testing",
+  "policyUrl": "https://vwo.com/privacy-policy/"
+ },
+ {
+  "id": "optimizely",
+  "name": "Optimizely",
+  "provider": "Optimizely Inc.",
+  "category": "analytics",
+  "domains": [
+   "cdn.optimizely.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "optimizelyEndUserId",
+    "duration": "6 months"
+   }
+  ],
+  "purpose": "A/B testing",
+  "policyUrl": "https://www.optimizely.com/legal/privacy-notice/",
+  "ocdb": [
+   "Optimizely"
+  ]
+ },
+ {
+  "id": "umami",
+  "name": "Umami",
+  "provider": "Umami Software Inc.",
+  "category": "necessary",
+  "domains": [
+   "cloud.umami.is",
+   "analytics.umami.is"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "cookieless, anonymous visit statistics",
+  "policyUrl": "https://umami.is/privacy",
+  "note": "Cookieless; treated as not needing consent. Review for your own case.",
+  "ocdb": [
+   "Umami"
+  ]
+ },
+ {
+  "id": "fathom",
+  "name": "Fathom Analytics",
+  "provider": "Conva Ventures Inc.",
+  "category": "necessary",
+  "domains": [
+   "cdn.usefathom.com"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "cookieless, anonymous visit statistics",
+  "policyUrl": "https://usefathom.com/privacy",
+  "note": "Cookieless; treated as not needing consent. Review for your own case.",
+  "ocdb": [
+   "Fathom Analytics"
+  ]
+ },
+ {
+  "id": "sentry",
+  "name": "Sentry",
+  "provider": "Functional Software Inc.",
+  "category": "necessary",
+  "domains": [
+   "browser.sentry-cdn.com",
+   "js.sentry-cdn.com",
+   "ingest.sentry.io",
+   "ingest.de.sentry.io"
+  ],
+  "fingerprints": [
+   "Sentry.init"
+  ],
+  "cookies": [],
+  "purpose": "reports technical errors so they can be fixed",
+  "policyUrl": "https://sentry.io/privacy/",
+  "note": "Sets no cookies; error reports can contain IP addresses. Mention it in your privacy policy."
+ },
+ {
+  "id": "tawk",
+  "name": "tawk.to chat",
+  "provider": "tawk.to inc.",
+  "category": "preferences",
+  "domains": [
+   "embed.tawk.to"
+  ],
+  "fingerprints": [
+   "Tawk_API"
+  ],
+  "cookies": [
+   {
+    "name": "TawkConnectionTime",
+    "duration": "session"
+   },
+   {
+    "name": "__tawkuuid",
+    "duration": "6 months"
+   }
+  ],
+  "purpose": "live chat",
+  "policyUrl": "https://www.tawk.to/privacy-policy/",
+  "ocdb": [
+   "Tawk.to"
+  ]
+ },
+ {
+  "id": "tidio",
+  "name": "Tidio chat",
+  "provider": "Tidio LLC",
+  "category": "preferences",
+  "domains": [
+   "code.tidio.co"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "live chat",
+  "policyUrl": "https://www.tidio.com/privacy-policy/",
+  "note": "Keeps its data in localStorage rather than cookies."
+ },
+ {
+  "id": "zendesk",
+  "name": "Zendesk chat",
+  "provider": "Zendesk Inc.",
+  "category": "preferences",
+  "domains": [
+   "static.zdassets.com",
+   "ekr.zdassets.com"
+  ],
+  "fingerprints": [
+   "zESettings"
+  ],
+  "cookies": [
+   {
+    "name": "__zlcmid",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "help centre widget and live chat",
+  "policyUrl": "https://www.zendesk.com/company/agreements-and-terms/privacy-notice/",
+  "ocdb": [
+   "Zendesk"
+  ]
+ },
+ {
+  "id": "userway",
+  "name": "UserWay",
+  "provider": "UserWay Inc.",
+  "category": "preferences",
+  "domains": [
+   "cdn.userway.org"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "accessibility widget",
+  "policyUrl": "https://userway.org/privacy",
+  "note": "Stores the visitor's settings in localStorage."
+ },
+ {
+  "id": "x-embed",
+  "name": "X (Twitter) posts",
+  "provider": "X Corp.",
+  "category": "embedded-media",
+  "domains": [
+   "platform.twitter.com",
+   "platform.x.com"
+  ],
+  "fingerprints": [
+   "twitter-tweet"
+  ],
+  "cookies": [
+   {
+    "name": "guest_id",
+    "duration": "13 months"
+   }
+  ],
+  "purpose": "shows embedded posts",
+  "policyUrl": "https://x.com/en/privacy"
+ },
+ {
+  "id": "facebook-embed",
+  "name": "Facebook posts and plugins",
+  "provider": "Meta Platforms Ireland Ltd",
+  "category": "embedded-media",
+  "domains": [
+   "facebook.com/plugins",
+   "connect.facebook.net/en_US/sdk",
+   "facebook.net/sdk"
+  ],
+  "fingerprints": [
+   "fb-post"
+  ],
+  "cookies": [
+   {
+    "name": "datr",
+    "duration": "2 years"
+   },
+   {
+    "name": "fr",
+    "duration": "3 months"
+   }
+  ],
+  "purpose": "shows embedded posts, videos and like buttons",
+  "policyUrl": "https://www.facebook.com/privacy/policy/",
+  "ocdb": [
+   "Facebook"
+  ]
+ },
+ {
+  "id": "tiktok-embed",
+  "name": "TikTok videos",
+  "provider": "TikTok Technology Ltd",
+  "category": "embedded-media",
+  "domains": [
+   "tiktok.com/embed"
+  ],
+  "fingerprints": [
+   "tiktok-embed"
+  ],
+  "cookies": [
+   {
+    "name": "ttwid",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "shows embedded videos",
+  "policyUrl": "https://www.tiktok.com/legal/privacy-policy-eea",
+  "ocdb": [
+   "TikTok"
+  ]
+ },
+ {
+  "id": "dailymotion",
+  "name": "Dailymotion video",
+  "provider": "Dailymotion SA",
+  "category": "embedded-media",
+  "domains": [
+   "dailymotion.com/embed",
+   "geo.dailymotion.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "v1st",
+    "duration": "13 months"
+   }
+  ],
+  "purpose": "plays embedded videos",
+  "policyUrl": "https://legal.dailymotion.com/en/privacy-policy/"
+ },
+ {
+  "id": "wistia",
+  "name": "Wistia video",
+  "provider": "Wistia Inc.",
+  "category": "embedded-media",
+  "domains": [
+   "fast.wistia.com",
+   "fast.wistia.net"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "plays embedded videos",
+  "policyUrl": "https://wistia.com/privacy",
+  "note": "Stores viewing data in localStorage.",
+  "ocdb": [
+   "Wistia"
+  ]
+ },
+ {
+  "id": "twitch",
+  "name": "Twitch",
+  "provider": "Twitch Interactive Inc.",
+  "category": "embedded-media",
+  "domains": [
+   "player.twitch.tv",
+   "embed.twitch.tv"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "unique_id",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "plays embedded streams",
+  "policyUrl": "https://www.twitch.tv/p/legal/privacy-notice/",
+  "ocdb": [
+   "Twitch"
+  ]
+ },
+ {
+  "id": "calendly",
+  "name": "Calendly",
+  "provider": "Calendly LLC",
+  "category": "embedded-media",
+  "domains": [
+   "assets.calendly.com",
+   "calendly.com/"
+  ],
+  "fingerprints": [
+   "calendly-inline-widget"
+  ],
+  "cookies": [
+   {
+    "name": "__cf_bm",
+    "duration": "30 minutes"
+   }
+  ],
+  "purpose": "booking calendar",
+  "policyUrl": "https://calendly.com/legal/privacy-notice"
+ },
+ {
+  "id": "typeform",
+  "name": "Typeform",
+  "provider": "TYPEFORM SL",
+  "category": "embedded-media",
+  "domains": [
+   "embed.typeform.com",
+   "form.typeform.com"
+  ],
+  "fingerprints": [
+   "data-tf-widget"
+  ],
+  "cookies": [],
+  "purpose": "embedded forms and surveys",
+  "policyUrl": "https://www.typeform.com/privacy-policy/",
+  "ocdb": [
+   "Typeform"
+  ]
+ },
+ {
+  "id": "jotform",
+  "name": "Jotform",
+  "provider": "Jotform Inc.",
+  "category": "embedded-media",
+  "domains": [
+   "form.jotform.com",
+   "jotfor.ms"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "embedded forms",
+  "policyUrl": "https://www.jotform.com/privacy/"
+ },
+ {
+  "id": "disqus",
+  "name": "Disqus comments",
+  "provider": "Disqus Inc.",
+  "category": "embedded-media",
+  "domains": [
+   "disqus.com/embed.js",
+   "disquscdn.com",
+   ".disqus.com/"
+  ],
+  "fingerprints": [
+   "disqus_config"
+  ],
+  "cookies": [
+   {
+    "name": "disqus_unique",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "comment threads",
+  "policyUrl": "https://help.disqus.com/en/articles/1717103-disqus-privacy-policy",
+  "ocdb": [
+   "Disqus"
+  ]
+ },
+ {
+  "id": "trustpilot",
+  "name": "Trustpilot widget",
+  "provider": "Trustpilot A/S",
+  "category": "embedded-media",
+  "domains": [
+   "widget.trustpilot.com"
+  ],
+  "fingerprints": [
+   "trustpilot-widget"
+  ],
+  "cookies": [],
+  "purpose": "shows customer reviews",
+  "policyUrl": "https://legal.trustpilot.com/for-reviewers/end-user-privacy-terms",
+  "ocdb": [
+   "Trustpilot"
+  ]
  }
 ]

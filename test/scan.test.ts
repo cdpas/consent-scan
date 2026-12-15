@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PKG_ROOT } from "../src/paths.js";
 import { scanDir, scanHtml } from "../src/scan.js";
-import { classify } from "../src/classify.js";
+import { CATEGORIES, SERVICES, classify, serviceForUrl } from "../src/classify.js";
 import type { Result } from "../src/types.js";
 import { main } from "../src/cli.js";
 import { buildDb } from "../src/ocdb.js";
@@ -218,4 +218,25 @@ test("services can be included although the static scan cannot see them", () => 
   const r = classify([], { ...cfg, services: { youtube: { include: true } } });
   assert.deepEqual(ids(r), ["youtube"]);
   assert.equal(r.services[0]?.category, "embedded-media");
+});
+
+test("a script URL goes to the most specific service", () => {
+  assert.equal(serviceForUrl("connect.facebook.net/en_US/fbevents.js")?.id, "meta-pixel");
+  assert.equal(serviceForUrl("www.facebook.com/plugins/post.php")?.id, "facebook-embed");
+  assert.equal(serviceForUrl("bat.bing.com/bat.js")?.id, "bing-uet");
+  assert.equal(serviceForUrl("cdn.example.com/app.js"), undefined);
+});
+
+test("service list: unique ids, valid categories, no domain claimed twice", () => {
+  const seen = new Map<string, string>();
+  for (const s of SERVICES) {
+    assert.ok(CATEGORIES.includes(s.category), s.id);
+    assert.ok(/^https:\/\//.test(s.policyUrl), s.id);
+    for (const d of s.domains) {
+      assert.ok(!seen.has(d), `${d}: ${seen.get(d)} and ${s.id}`);
+      seen.set(d, s.id);
+    }
+    for (const f of s.fingerprints) new RegExp(f.replace(/\($/, "\\("));
+  }
+  assert.equal(new Set(SERVICES.map((s) => s.id)).size, SERVICES.length);
 });

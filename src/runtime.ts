@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, relative } from "node:path";
-import { SERVICES } from "./classify.js";
+import { SERVICES, serviceForUrl } from "./classify.js";
 import { hostOf, walk } from "./scan.js";
 import type { Category, Config } from "./types.js";
 
@@ -36,8 +36,8 @@ const OWN_COOKIES = [/^cc_cookie$/];
 
 function matchHost(url: string): { id: string; category: Category } | null {
   const u = url.replace(/^https?:\/\//i, "").replace(/^\/\//, "").split(/[?#]/)[0]!;
-  for (const s of SERVICES) if (s.domains.some((d) => u.includes(d))) return { id: s.id, category: s.category };
-  return null;
+  const s = serviceForUrl(u);
+  return s ? { id: s.id, category: s.category } : null;
 }
 
 function cookieKnown(name: string): boolean {

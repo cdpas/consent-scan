@@ -7,6 +7,13 @@ import type { Category, Config, Detected, Resource, Result, Service } from "./ty
 export const SERVICES: Service[] = JSON.parse(readFileSync(join(PKG_ROOT, "data", "services.json"), "utf8"));
 export const CATEGORIES: Category[] = ["necessary", "preferences", "analytics", "marketing", "embedded-media"];
 
+/** The service a URL belongs to: the one with the most specific (longest) matching domain. */
+export function serviceForUrl(url: string): Service | undefined {
+  let best: { svc: Service; len: number } | undefined;
+  for (const s of SERVICES) for (const d of s.domains) if (url.includes(d) && (!best || d.length > best.len)) best = { svc: s, len: d.length };
+  return best?.svc;
+}
+
 function fingerprint(f: string): RegExp {
   return new RegExp(f.replace(/\($/, "\\("));
 }
@@ -18,9 +25,12 @@ function fingerprint(f: string): RegExp {
 function matchServices(res: Resource): { svc: Service; loads: boolean }[] {
   const url = res.url.replace(/^https?:\/\//i, "").replace(/^\/\//, "").split(/[?#]/)[0]!;
   const found = new Map<string, { svc: Service; loads: boolean }>();
-  for (const s of SERVICES) {
-    if (s.domains.some((d) => url.includes(d) || (res.inline && res.inline.includes(d)))) found.set(s.id, { svc: s, loads: true });
-    if (!res.inline && found.size) break; // a src URL belongs to one service
+  if (res.inline) {
+    for (const s of SERVICES) if (s.domains.some((d) => res.inline!.includes(d))) found.set(s.id, { svc: s, loads: true });
+  } else {
+    // a src URL belongs to one service: the one with the most specific (longest) matching domain
+    const svc = serviceForUrl(url);
+    if (svc) found.set(svc.id, { svc, loads: true });
   }
   if (res.inline) {
     for (const s of SERVICES) if (!found.has(s.id) && s.fingerprints.some((f) => fingerprint(f).test(res.inline))) found.set(s.id, { svc: s, loads: false });
