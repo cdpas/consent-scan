@@ -240,3 +240,15 @@ test("service list: unique ids, valid categories, no domain claimed twice", () =
   }
   assert.equal(new Set(SERVICES.map((s) => s.id)).size, SERVICES.length);
 });
+
+test("init on a Nuxt project hooks the check after generate and builds into .output/public", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "cs-nuxt-"));
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ scripts: { generate: "nuxt generate" }, dependencies: { nuxt: "^4" } }));
+  const logs: string[] = [];
+  assert.equal(await main(["init"], dir, { log: (m: string) => logs.push(m), error: (m: string) => logs.push(m) } as never), 0);
+  const pj = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  assert.equal(pj.scripts.postgenerate, "consent-scan check");
+  assert.equal(pj.scripts.postbuild, undefined);
+  assert.equal(JSON.parse(readFileSync(join(dir, "consent.config.json"), "utf8")).buildDir, ".output/public");
+  rmSync(dir, { recursive: true, force: true });
+});

@@ -39,20 +39,26 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
   const cmd = args[0];
   if (!cmd || cmd === "help" || cmd === "--help") { out.log(HELP); return 0; }
   if (cmd === "init") {
-    if (!existsSync(join(cwd, CONFIG_FILE))) saveConfig(DEFAULT_CONFIG, cwd);
+    const hadConfig = existsSync(join(cwd, CONFIG_FILE));
     const pj = join(cwd, "package.json");
+    const j: { scripts?: Record<string, string>; dependencies?: Record<string, string>; devDependencies?: Record<string, string> } =
+      existsSync(pj) ? JSON.parse(readFileSync(pj, "utf8")) : {};
+    const nuxt = Boolean(j.dependencies?.["nuxt"] || j.devDependencies?.["nuxt"]);
+    if (!hadConfig) saveConfig(nuxt ? { ...DEFAULT_CONFIG, buildDir: ".output/public" } : DEFAULT_CONFIG, cwd);
+    let hook = "postbuild";
     if (existsSync(pj)) {
-      const j: { scripts?: Record<string, string> } = JSON.parse(readFileSync(pj, "utf8"));
       const sc = (j.scripts ||= {});
+      // Nuxt static sites are built with "nuxt generate": hook the check there
+      if (nuxt && sc["generate"]) hook = "postgenerate";
       sc["consent:scan"] ||= "consent-scan scan";
       sc["consent:build"] ||= "consent-scan generate";
       sc["consent:update"] ||= "consent-scan update-db";
-      sc["postbuild"] ||= "consent-scan check";
+      sc[hook] ||= "consent-scan check";
       writeFileSync(pj, JSON.stringify(j, null, 2) + "\n");
     }
     const cfg = loadConfig(cwd);
     if (!existsSync(join(cwd, cfg.outDir, "banner.config.js"))) writeOutputs(classify([], cfg), cfg, cwd); // starter files, so imports work before the first scan
-    out.log(`Created ${CONFIG_FILE} (edit siteUrl and controller), starter files in ${cfg.outDir}/ and scripts in package.json.`);
+    out.log(`${hadConfig ? "Kept your" : "Created"} ${CONFIG_FILE}${hadConfig ? "" : " (edit siteUrl and controller)"}, starter files in ${cfg.outDir}/, scripts in package.json (check runs as "${hook}").`);
     return 0;
   }
   if (cmd === "update-db") {
@@ -157,7 +163,9 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
       bad++;
     }
     if (result.externalBlocking) out.log(`consent-scan: note: blocking is done by ${result.externalBlocking} in the browser. It cannot be verified in the static HTML, so "loads before consent" is not reported. Set "blocking": "manual" in ${CONFIG_FILE} to check the markup instead.`);
-    if (!bad) out.log(`consent-scan: ok (${result.services.length} service(s) classified, all blocked until consent)`);
+    if (!bad) out.log(result.services.length
+      ? `consent-scan: ok (${result.services.length} service(s) classified, all blocked until consent)`
+      : "consent-scan: ok (no third-party services found)");
     return bad ? 1 : 0;
   }
   out.error(`Unknown command: ${cmd}\n`); out.log(HELP);
