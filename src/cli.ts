@@ -5,6 +5,7 @@ import { scanDir } from "./scan.js";
 import { classify } from "./classify.js";
 import { manifest, writeOutputs } from "./generate.js";
 import { enrich, loadDb, updateDb } from "./ocdb.js";
+import { hasViolations, runtimeScan } from "./runtime.js";
 import type { Config, Out, Result } from "./types.js";
 
 const HELP = `consent-scan: find third-party scripts in your built site and generate consent config + policy.
@@ -13,9 +14,10 @@ const HELP = `consent-scan: find third-party scripts in your built site and gene
   consent-scan scan       list what the build loads from third parties
   consent-scan generate   write banner config, cookie table and policy (see outDir)
   consent-scan update-db  download the Open Cookie Database into consent/ (cookie names, durations); then run generate
+  consent-scan runtime    load the built pages in a browser: nothing before consent, nothing after reject, find injected scripts (needs playwright-core)
   consent-scan check      for postbuild/CI: exit 1 on unclassified or unblocked resources, or when the generated files are out of date
 
-Options: --dir <build folder>   --json   --file <csv> (update-db, offline)`;
+Options: --dir <build folder>   --json   --file <csv> (update-db, offline)   --pages /a,/b   --max <n>   --live (runtime: let third-party requests through; default blocks and records them)`;
 
 function run(cwd: string, args: string[]): { cfg: Config; dir: string; result: Result } {
   const cfg = loadConfig(cwd);
@@ -58,6 +60,43 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
     const r = await updateDb(loadConfig(cwd), cwd, fi >= 0 ? args[fi + 1] : undefined);
     out.log(`Open Cookie Database: ${r.cookies} cookies for ${r.platforms} platforms written to ${r.path}. Now run "npm run consent:build" and commit consent/.`);
     return 0;
+  }
+  if (cmd === "runtime") {
+    const cfg0 = loadConfig(cwd);
+    const di = args.indexOf("--dir");
+    const dir0 = di >= 0 ? join(cwd, args[di + 1] ?? "") : findBuildDir(cfg0, cwd);
+    if (!dir0 || !existsSync(dir0)) throw new Error("No build folder found. Build the site first or set buildDir in " + CONFIG_FILE + ".");
+    const pi = args.indexOf("--pages"), mi = args.indexOf("--max");
+    out.log(`Runtime scan of ${dir0} (banner accept/reject selectors from ${CONFIG_FILE}):`);
+    const pages = await runtimeScan(dir0, cfg0, {
+      allowNetwork: args.includes("--live"),
+      ...(pi >= 0 ? { pages: (args[pi + 1] ?? "").split(",").filter(Boolean) } : {}),
+      ...(mi >= 0 ? { maxPages: Number(args[mi + 1]) || 6 } : {}),
+      log: (s) => out.log(s)
+    });
+    let bad = 0;
+    const unknownHosts = new Set<string>(), unknownCookies = new Set<string>(), services = new Set<string>();
+    for (const p of pages) {
+      const f = p.findings;
+      for (const h of f.beforeConsent) { out.error(`runtime: ${p.path}: ${h.service ?? h.host} contacted BEFORE consent`); bad++; }
+      for (const h of f.afterReject) { out.error(`runtime: ${p.path}: ${h.service ?? h.host} still contacted AFTER reject`); bad++; }
+      for (const c of f.cookiesBeforeConsent) { out.error(`runtime: ${p.path}: cookie ${c} set BEFORE consent`); bad++; }
+      for (const c of f.cookiesAfterReject) { out.error(`runtime: ${p.path}: cookie ${c} present AFTER reject`); bad++; }
+      for (const h of f.unknownBeforeConsent) out.log(`runtime warning: ${p.path}: unclassified host ${h} contacted before consent (your own service? add it under "hosts")`);
+      for (const h of f.unknownAfterReject) out.log(`runtime warning: ${p.path}: unclassified host ${h} contacted after reject`);
+      f.unknownAfterAccept.forEach((h) => unknownHosts.add(h));
+      f.unknownCookies.forEach((c) => unknownCookies.add(c));
+      f.servicesAfterAccept.forEach((s) => services.add(s));
+    }
+    out.log(`After "accept all": services seen: ${[...services].join(", ") || "none"}`);
+    const static0 = new Set(classify(scanDir(dir0), cfg0).services.map((s) => s.service.id));
+    const injected = [...services].filter((s) => !static0.has(s));
+    if (injected.length) out.log(`Found only at runtime (not in the static scan): ${injected.join(", ")}. List them under "hosts"/"services" or load them with consent.`);
+    if (unknownHosts.size) out.log(`Unknown hosts after accept: ${[...unknownHosts].join(", ")}. Add them under "hosts" in ${CONFIG_FILE}.`);
+    if (unknownCookies.size) out.log(`Cookies not explained by any known service: ${[...unknownCookies].join(", ")}`);
+    if (!args.includes("--live")) out.log("Note: third-party requests were recorded and blocked (no test hits in your analytics). Tags that third-party scripts load themselves are not seen; use --live for that on a staging copy.");
+    out.log(hasViolations({ beforeConsent: pages.flatMap((p) => p.findings.beforeConsent), afterReject: pages.flatMap((p) => p.findings.afterReject), cookiesBeforeConsent: pages.flatMap((p) => p.findings.cookiesBeforeConsent), cookiesAfterReject: pages.flatMap((p) => p.findings.cookiesAfterReject), unknownAfterAccept: [], unknownBeforeConsent: [], unknownAfterReject: [], unknownCookies: [], servicesAfterAccept: [] }) ? `consent-scan runtime: ${bad} problem(s)` : `consent-scan runtime: ok (${pages.length} page(s): nothing before consent, nothing after reject)`);
+    return bad ? 1 : 0;
   }
   const { cfg, dir, result } = run(cwd, args);
   if (args.includes("--json") && cmd === "scan") { out.log(JSON.stringify({ services: result.services.map((s) => ({ id: s.service.id, category: s.category })), unclassified: result.unclassified.map((u) => u.host) }, null, 2)); return 0; }

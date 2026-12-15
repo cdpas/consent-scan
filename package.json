@@ -26,7 +26,16 @@
   ],
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.0",
     "typescript": "^7.0.2"
   },
-  "types": "dist/src/cli.d.ts"
+  "types": "dist/src/cli.d.ts",
+  "peerDependencies": {
+    "playwright-core": ">=1.40"
+  },
+  "peerDependenciesMeta": {
+    "playwright-core": {
+      "optional": true
+    }
+  }
 }

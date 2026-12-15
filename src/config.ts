@@ -18,6 +18,7 @@ export const DEFAULT_CONFIG: Config = {
   floatingButton: true,
   theme: {},
   imageHosts: "warn",
+  runtime: { acceptSelector: '.cm__btn[data-role="all"]', rejectSelector: '.cm__btn[data-role="necessary"]', pages: [], maxPages: 6, wait: 4000 },
   blocking: "detect",
   cookieDatabaseUrl: "https://raw.githubusercontent.com/jkwakman/Open-Cookie-Database/master/open-cookie-database.csv",
   maxCookiesPerService: 15
@@ -26,7 +27,8 @@ export const DEFAULT_CONFIG: Config = {
 export function loadConfig(cwd = process.cwd()): Config {
   const p = join(cwd, CONFIG_FILE);
   if (!existsSync(p)) return { ...DEFAULT_CONFIG };
-  return { ...DEFAULT_CONFIG, ...JSON.parse(readFileSync(p, "utf8")) };
+  const user = JSON.parse(readFileSync(p, "utf8"));
+  return { ...DEFAULT_CONFIG, ...user, runtime: { ...DEFAULT_CONFIG.runtime, ...(user.runtime ?? {}) } };
 }
 
 export function saveConfig(cfg: Config, cwd = process.cwd()): void {

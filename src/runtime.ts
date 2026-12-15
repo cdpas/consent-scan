@@ -1,0 +1,195 @@
+import { createServer } from "node:http";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { extname, join, normalize, relative } from "node:path";
+import { SERVICES } from "./classify.js";
+import { hostOf, walk } from "./scan.js";
+import type { Category, Config } from "./types.js";
+
+/** What the browser did in one scenario (nothing chosen, accepted all, rejected all). */
+export interface Observation { requests: string[]; cookies: string[] }
+
+export interface HostInfoRt { host: string; service?: string; category?: Category }
+export interface RuntimeFindings {
+  /** Non-necessary third parties contacted before the visitor chose anything. */
+  beforeConsent: HostInfoRt[];
+  /** Non-necessary third parties still contacted after "reject all". */
+  afterReject: HostInfoRt[];
+  /** Hosts nobody classified yet, contacted before a choice or after reject: warnings, not proof of tracking. */
+  unknownBeforeConsent: string[];
+  unknownAfterReject: string[];
+  /** Hosts seen after "accept all" that the service list does not know. */
+  unknownAfterAccept: string[];
+  /** Cookies seen after accept that no known service explains. */
+  unknownCookies: string[];
+  /** Cookies present before a choice that are not strictly necessary. */
+  cookiesBeforeConsent: string[];
+  /** Cookies that remain after reject. */
+  cookiesAfterReject: string[];
+  servicesAfterAccept: string[];
+}
+
+const OWN_COOKIES = [/^cc_cookie$/];
+
+function matchHost(url: string): { id: string; category: Category } | null {
+  const u = url.replace(/^https?:\/\//i, "").replace(/^\/\//, "");
+  for (const s of SERVICES) if (s.domains.some((d) => u.includes(d))) return { id: s.id, category: s.category };
+  return null;
+}
+
+function cookieKnown(name: string): boolean {
+  if (OWN_COOKIES.some((r) => r.test(name))) return true;
+  for (const s of SERVICES) for (const c of s.cookies) {
+    const re = new RegExp("^" + c.name.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
+    if (re.test(name)) return true;
+  }
+  return false;
+}
+
+function cookieNecessary(name: string): boolean {
+  if (OWN_COOKIES.some((r) => r.test(name))) return true;
+  for (const s of SERVICES) if (s.category === "necessary") for (const c of s.cookies) if (c.name === name) return true;
+  return false;
+}
+
+/** Third-party hosts in a request list. `firstParty` are the site's own hosts (subdomains count); `known` are hosts the owner classified in the config. */
+export function thirdParties(requests: string[], firstParty: string[], known: Config["hosts"] = {}): HostInfoRt[] {
+  const seen = new Map<string, HostInfoRt>();
+  for (const r of requests) {
+    const host = hostOf(r);
+    if (!host || host === "127.0.0.1" || host === "localhost") continue;
+    if (firstParty.some((f) => f && (host === f || host.endsWith("." + f)))) continue;
+    if (seen.has(host)) continue;
+    const m = matchHost(r);
+    const k = known[host];
+    seen.set(host, { host, ...(m ? { service: m.id, category: m.category } : k ? { service: "host:" + host, category: k.category } : {}) });
+  }
+  return [...seen.values()];
+}
+
+/** Pure analysis of the three scenarios; unit-testable without a browser. */
+export function analyze(before: Observation, accepted: Observation, rejected: Observation, firstParty: string[], known: Config["hosts"] = {}): RuntimeFindings {
+  const nonNecessary = (h: HostInfoRt) => h.category !== undefined && h.category !== "necessary";
+  const unknown = (h: HostInfoRt) => h.category === undefined;
+  const b = thirdParties(before.requests, firstParty, known);
+  const rj = thirdParties(rejected.requests, firstParty, known);
+  const afterAccept = thirdParties(accepted.requests, firstParty, known);
+  return {
+    beforeConsent: b.filter(nonNecessary),
+    afterReject: rj.filter(nonNecessary),
+    unknownBeforeConsent: b.filter(unknown).map((h) => h.host),
+    unknownAfterReject: rj.filter(unknown).map((h) => h.host),
+    unknownAfterAccept: afterAccept.filter(unknown).map((h) => h.host),
+    unknownCookies: [...new Set(accepted.cookies.filter((c) => !cookieKnown(c)))],
+    cookiesBeforeConsent: [...new Set(before.cookies.filter((c) => !cookieNecessary(c)))],
+    cookiesAfterReject: [...new Set(rejected.cookies.filter((c) => !cookieNecessary(c)))],
+    servicesAfterAccept: [...new Set(afterAccept.flatMap((h) => (h.service ? [h.service] : [])))]
+  };
+}
+
+export function hasViolations(f: RuntimeFindings): boolean {
+  return f.beforeConsent.length > 0 || f.afterReject.length > 0 || f.cookiesBeforeConsent.length > 0 || f.cookiesAfterReject.length > 0;
+}
+
+const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon" };
+
+/** Tiny static server for the build folder, so no deployed site is needed. */
+export function serve(dir: string): Promise<{ url: string; close: () => void }> {
+  return new Promise((resolve) => {
+    const server = createServer((req, res) => {
+      let p = normalize(decodeURIComponent((req.url || "/").split("?")[0]!)).replace(/^(\.\.[/\\])+/, "");
+      let f = join(dir, p);
+      if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
+      if (!existsSync(f)) { const h = f + ".html"; if (existsSync(h)) f = h; }
+      if (!existsSync(f)) { res.writeHead(404); res.end("not found"); return; }
+      res.writeHead(200, { "content-type": MIME[extname(f)] || "application/octet-stream" });
+      res.end(readFileSync(f));
+    });
+    server.listen(0, "127.0.0.1", () => {
+      const addr = server.address();
+      const port = typeof addr === "object" && addr ? addr.port : 0;
+      resolve({ url: `http://127.0.0.1:${port}`, close: () => server.close() });
+    });
+  });
+}
+
+export function pagePaths(dir: string, max: number): string[] {
+  const paths = walk(dir).map((f) => "/" + relative(dir, f).replace(/index\.html?$/, "").replace(/\\/g, "/")).sort((a, b) => a.length - b.length);
+  return [...new Set(paths)].slice(0, max);
+}
+
+export interface RuntimeOptions { allowNetwork?: boolean; pages?: string[]; maxPages?: number; wait?: number; log?: (s: string) => void }
+
+async function loadPlaywright(): Promise<any> {
+  for (const name of ["playwright-core", "playwright"]) {
+    try { return await import(name); } catch { /* try next */ }
+  }
+  throw new Error('The runtime scan needs a browser driver. Install it once with: npm i -D playwright-core (and have Chrome/Chromium installed, or set CHROME_PATH).');
+}
+
+async function launch(pw: any): Promise<any> {
+  const candidates = [process.env["CHROME_PATH"], undefined, "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].filter((x, i) => i === 1 || (x && existsSync(x)));
+  let last: unknown;
+  for (const exe of candidates) {
+    try { return await pw.chromium.launch(exe ? { executablePath: exe } : {}); } catch (e) { last = e; }
+  }
+  throw new Error("No browser found: " + (last instanceof Error ? last.message.split("\n")[0] : String(last)));
+}
+
+/** Runs one page through the three scenarios. External requests are recorded and blocked unless allowNetwork. */
+async function observe(browser: any, base: string, path: string, action: "none" | "accept" | "reject", cfg: Config, opt: RuntimeOptions): Promise<Observation> {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  // Banner libraries hide the banner from automated browsers by default; present as a normal one.
+  await ctx.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
+  const page = await ctx.newPage();
+  const requests: string[] = [];
+  const siteHost = hostOf(base);
+  await page.route("**/*", (route: any) => {
+    const url: string = route.request().url();
+    if (/^https?:/i.test(url)) {
+      const h = hostOf(url);
+      if (h !== siteHost) {
+        requests.push(url);
+        return opt.allowNetwork ? route.continue() : route.abort();
+      }
+    }
+    return route.continue();
+  });
+  await page.goto(base + path, { waitUntil: "load" }).catch(() => undefined);
+  await page.waitForTimeout(1500);
+  if (action !== "none") {
+    const sel = action === "accept" ? cfg.runtime.acceptSelector : cfg.runtime.rejectSelector;
+    try { await page.click(sel, { timeout: 5000 }); } catch { throw new Error(`Banner button not found on ${path}: ${sel} (set runtime.${action}Selector in consent.config.json)`); }
+  }
+  // Delayed tags usually wait for the first user action: give them one.
+  await page.mouse.move(120, 120);
+  await page.mouse.wheel(0, 500);
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(opt.wait ?? cfg.runtime.wait);
+  const cookies = (await ctx.cookies()).map((c: any) => c.name as string);
+  await ctx.close();
+  return { requests, cookies };
+}
+
+export interface PageResult { path: string; findings: RuntimeFindings }
+
+export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOptions = {}): Promise<PageResult[]> {
+  const pw = await loadPlaywright();
+  const browser = await launch(pw);
+  const srv = await serve(buildDir);
+  const firstParty = [hostOf(cfg.siteUrl)].filter(Boolean);
+  try {
+    const paths = opt.pages?.length ? opt.pages : cfg.runtime.pages.length ? cfg.runtime.pages : pagePaths(buildDir, opt.maxPages ?? cfg.runtime.maxPages);
+    const out: PageResult[] = [];
+    for (const p of paths) {
+      opt.log?.(`  ${p}`);
+      const before = await observe(browser, srv.url, p, "none", cfg, opt);
+      const accepted = await observe(browser, srv.url, p, "accept", cfg, opt);
+      const rejected = await observe(browser, srv.url, p, "reject", cfg, opt);
+      out.push({ path: p, findings: analyze(before, accepted, rejected, firstParty, cfg.hosts) });
+    }
+    return out;
+  } finally {
+    await browser.close();
+    srv.close();
+  }
+}

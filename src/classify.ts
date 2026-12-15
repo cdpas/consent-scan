@@ -11,16 +11,21 @@ function fingerprint(f: string): RegExp {
   return new RegExp(f.replace(/\($/, "\\("));
 }
 
-/** `loads`: the tag mentions the provider's domain, so it can load something. A fingerprint-only match (e.g. `gtag("config", ...)`) just configures a tag. */
-function matchService(res: Resource): { svc: Service; loads: boolean } | null {
+/**
+ * All services a tag belongs to. `loads`: the tag mentions the provider's domain, so it can load something.
+ * A fingerprint-only match (e.g. `gtag("config", ...)`) just configures a tag. One inline script can hold several providers.
+ */
+function matchServices(res: Resource): { svc: Service; loads: boolean }[] {
   const url = res.url.replace(/^https?:\/\//i, "").replace(/^\/\//, "");
+  const found = new Map<string, { svc: Service; loads: boolean }>();
   for (const s of SERVICES) {
-    if (s.domains.some((d) => url.includes(d) || (res.inline && res.inline.includes(d)))) return { svc: s, loads: true };
+    if (s.domains.some((d) => url.includes(d) || (res.inline && res.inline.includes(d)))) found.set(s.id, { svc: s, loads: true });
+    if (!res.inline && found.size) break; // a src URL belongs to one service
   }
   if (res.inline) {
-    for (const s of SERVICES) if (s.fingerprints.some((f) => fingerprint(f).test(res.inline))) return { svc: s, loads: false };
+    for (const s of SERVICES) if (!found.has(s.id) && s.fingerprints.some((f) => fingerprint(f).test(res.inline))) found.set(s.id, { svc: s, loads: false });
   }
-  return null;
+  return [...found.values()];
 }
 
 export function classify(resources: Resource[], config: Partial<Config> = {}): Result {
@@ -28,22 +33,22 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   const ignore = config.ignore || [];
   const byService = new Map<string, Detected>();
   const unknown = new Map<string, { host: string; items: Resource[] }>();
-  const configOnly = new WeakSet<Resource>();
+  const configOnly = new Map<Resource, Set<string>>();
   for (const r of resources) {
     const host = hostOf(r.url);
     const external = !!host && host !== siteHost && !host.endsWith("." + siteHost);
-    const m = matchService(r);
-    const svc = m?.svc;
-    if (m && !m.loads) configOnly.add(r);
-    if (!svc && !external) continue;
+    const matches = matchServices(r);
+    if (!matches.length && !external) continue;
     if (ignore.some((i) => r.url.includes(i) || host === i)) continue;
-    if (svc) {
+    for (const { svc, loads } of matches) {
       const o = config.services?.[svc.id] ?? {};
       if (o.enabled === false) continue;
+      if (!loads) configOnly.set(r, (configOnly.get(r) ?? new Set()).add(svc.id));
       const e = byService.get(svc.id) ?? { service: svc, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] };
       e.items.push(r);
       byService.set(svc.id, e);
-    } else {
+    }
+    if (!matches.length) {
       const known = config.hosts?.[host];
       if (known) {
         const key = "host:" + host;
@@ -64,7 +69,7 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   const images = config.imageHosts === "fail" ? [] : all.filter((u) => u.items.every((i) => i.tag === "img"));
   const unclassified = all.filter((u) => !images.includes(u));
   const external = externalBlocker(resources, config.blocking ?? "detect");
-  const unblocked = external ? [] : services.filter((s) => s.category !== "necessary").flatMap((s) => s.items.filter((i) => !i.blocked && !configOnly.has(i)).map((i) => ({ service: s.service, item: i })));
+  const unblocked = external ? [] : services.filter((s) => s.category !== "necessary").flatMap((s) => s.items.filter((i) => !i.blocked && !configOnly.get(i)?.has(s.service.id)).map((i) => ({ service: s.service, item: i })));
   return { services, unclassified, images, unblocked, ...(external ? { externalBlocking: external } : {}) };
 }
 

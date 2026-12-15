@@ -309,14 +309,39 @@ to always check the markup, or `"blocking": "external"` if some other tool does 
 - **Change category or wording**: `category` / `purpose` under `services`.
 - Your edits survive: the tool never rewrites `consent.config.json` after `init`.
 
+## Runtime scan: does the banner really work in a browser?
+
+The static `check` reads HTML. `consent-scan runtime` opens the built pages in a real browser (it serves the
+build folder itself, no deployed site needed) and runs each page three times in a fresh browser profile:
+**no choice yet**, **accept all**, **reject all**. It reports:
+
+- third-party services or cookies that appear **before** the visitor chose anything (violation),
+- anything still contacted or still set **after "reject all"** (violation),
+- hosts and cookies seen after "accept all" that no known service explains (add them under `hosts` or fix the service list),
+- services found at runtime that the static scan did not see.
+
+```bash
+npm i -D playwright-core          # once; uses your installed Chrome/Chromium (or set CHROME_PATH)
+npx consent-scan runtime          # first 6 pages; --pages /,/contact/  --max 20
+```
+
+Exit code 1 on violations, so it works in CI after a build. Your own domain and its subdomains count as first party
+(`siteUrl`). Unknown hosts before consent are warnings: classify them under `hosts` (necessary / analytics / ...).
+
+By default third-party requests are **recorded and blocked**, so a test run never sends hits to your analytics. The
+price: tags that a third-party script loads by itself are not seen. Use `--live` on a staging copy for a full picture.
+
+The banner buttons are found with `runtime.acceptSelector` / `runtime.rejectSelector` in `consent.config.json`
+(defaults match vanilla-cookieconsent v3). The browser is presented as a normal one, because the banner library hides
+itself from automated browsers by default.
+
 ## Languages
 
 English only for now. Adding another language needs no code: [docs/adding-a-language.md](docs/adding-a-language.md).
 
 ## Limits
 
-- Static scan of built HTML only. Scripts that other scripts inject at runtime are not seen yet
-  (a headless-browser pass is planned, see [docs/design.md](docs/design.md)).
+- `scan` / `check` are static (built HTML). Scripts that other scripts inject at runtime are only seen by `consent-scan runtime`.
 - Which scripts belong to which service comes from `data/services.json` (30 services, maintained by hand).
   Cookie names and durations come from the Open Cookie Database after `update-db`; without it, only the short built-in lists are used.
   Review the generated policy before publishing.

@@ -9,6 +9,7 @@ import { classify } from "../src/classify.js";
 import type { Result } from "../src/types.js";
 import { main } from "../src/cli.js";
 import { buildDb } from "../src/ocdb.js";
+import { analyze, hasViolations } from "../src/runtime.js";
 
 const fx = (n: string) => join(PKG_ROOT, "test", "fixtures", n);
 const cfg = { siteUrl: "https://mysite.test", hosts: {}, ignore: [] as string[] };
@@ -140,4 +141,31 @@ test("policy always lists the banner's own cc_cookie as a necessary cookie", asy
   assert.match(md, /Cookie consent \(this website\)/);
   assert.match(md, /cc_cookie \(6 months\)/);
   assert.match(md, /No third-party services were detected/);
+});
+
+test("runtime analysis: before consent, after reject and unknown hosts", () => {
+  const site = "127.0.0.1";
+  const none = { requests: ["http://127.0.0.1/app.js", "https://www.googletagmanager.com/gtag/js?id=G-1"], cookies: ["cc_cookie", "_ga"] };
+  const acc = { requests: ["https://connect.facebook.net/en_US/fbevents.js", "https://cdn.mystery.io/x.js"], cookies: ["_fbp", "weird_cookie", "cc_cookie"] };
+  const rej = { requests: ["https://www.clarity.ms/tag/abc"], cookies: ["cc_cookie"] };
+  const f = analyze(none, acc, rej, [site]);
+  assert.deepEqual(f.beforeConsent.map((h) => h.service), ["ga4"]);
+  assert.deepEqual(f.afterReject.map((h) => h.service), ["clarity"]);
+  assert.deepEqual(f.unknownAfterAccept, ["cdn.mystery.io"]);
+  const own = analyze({ requests: ["https://data.mysite.test/api"], cookies: [] }, acc, rej, ["mysite.test"]);
+  assert.deepEqual(own.beforeConsent, []); // own subdomain is first party
+  const unk = analyze({ requests: ["https://api.other.io/x"], cookies: [] }, acc, rej, ["mysite.test"]);
+  assert.deepEqual(unk.unknownBeforeConsent, ["api.other.io"]); // warning, not a violation
+  assert.deepEqual(unk.beforeConsent, []);
+  assert.deepEqual(f.unknownCookies, ["weird_cookie"]);
+  assert.deepEqual(f.cookiesBeforeConsent, ["_ga"]);
+  assert.deepEqual(f.cookiesAfterReject, []);
+  assert.ok(hasViolations(f));
+  assert.ok(!hasViolations(analyze({ requests: [], cookies: ["cc_cookie"] }, acc, { requests: [], cookies: [] }, [site])));
+});
+
+test("one inline script with several providers yields all of them", () => {
+  const html = '<script>window.consentScan.whenAllowed("analytics", function(){ s.src="https://www.googletagmanager.com/gtag/js?id=G-ABC123DEF4"; c.src="https://www.clarity.ms/tag/x"; });</script>';
+  const r = classify(scanHtml(html, "a.html"), cfg);
+  assert.deepEqual(ids(r), ["clarity", "ga4"]);
 });

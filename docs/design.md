@@ -64,7 +64,7 @@ README states clearly: generated text is a template, the site owner is responsib
 2. `check` with exit codes and readable report; GitHub Action example.
 3. Banner config + script blocking for vanilla-cookieconsent.
 4. Policy generator, English only in v1, with a guide for adding languages (docs/adding-a-language.md).
-5. `scan --browser` runtime pass.
+5. (done) `consent-scan runtime`: headless browser pass, before consent / accept / reject.
 6. Publish to npm after review by the owner.
 
 ## Open questions
