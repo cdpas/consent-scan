@@ -6,7 +6,7 @@ import { hostOf, walk } from "./scan.js";
 import type { Category, Config } from "./types.js";
 
 /** What the browser did in one scenario (nothing chosen, accepted all, rejected all). */
-export interface Observation { requests: string[]; cookies: string[] }
+export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[] }
 
 export interface HostInfoRt { host: string; service?: string; category?: Category }
 export interface RuntimeFindings {
@@ -101,6 +101,10 @@ export function serve(dir: string): Promise<{ url: string; close: () => void }> 
       let f = join(dir, p);
       if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
       if (!existsSync(f)) { const h = f + ".html"; if (existsSync(h)) f = h; }
+      if (!existsSync(f) && !extname(p)) {
+        // Single-page apps: unknown routes get the app shell, like a static host with a fallback.
+        for (const shell of ["200.html", "index.html"]) if (existsSync(join(dir, shell))) { f = join(dir, shell); break; }
+      }
       if (!existsSync(f)) { res.writeHead(404); res.end("not found"); return; }
       res.writeHead(200, { "content-type": MIME[extname(f)] || "application/octet-stream" });
       res.end(readFileSync(f));
@@ -114,7 +118,11 @@ export function serve(dir: string): Promise<{ url: string; close: () => void }> 
 }
 
 export function pagePaths(dir: string, max: number): string[] {
-  const paths = walk(dir).map((f) => "/" + relative(dir, f).replace(/index\.html?$/, "").replace(/\\/g, "/")).sort((a, b) => a.length - b.length);
+  const paths = walk(dir)
+    .map((f) => relative(dir, f).replace(/\\/g, "/"))
+    .filter((f) => !/^(200|404|500)(\.html?|\/index\.html?)$/i.test(f)) // app shells and error pages
+    .map((f) => "/" + f.replace(/index\.html?$/, ""))
+    .sort((a, b) => a.length - b.length);
   return [...new Set(paths)].slice(0, max);
 }
 
@@ -143,13 +151,16 @@ async function observe(browser: any, base: string, path: string, action: "none" 
   await ctx.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
   const page = await ctx.newPage();
   const requests: string[] = [];
+  const images: string[] = [];
   const siteHost = hostOf(base);
   await page.route("**/*", (route: any) => {
     const url: string = route.request().url();
     if (/^https?:/i.test(url)) {
       const h = hostOf(url);
       if (h !== siteHost) {
-        requests.push(url);
+        // Plain images (no tracker domain) only reveal the IP address: listed apart, like the static scan does.
+        if (route.request().resourceType() === "image" && !matchHost(url)) images.push(h);
+        else requests.push(url);
         return opt.allowNetwork ? route.continue() : route.abort();
       }
     }
@@ -159,7 +170,10 @@ async function observe(browser: any, base: string, path: string, action: "none" 
   await page.waitForTimeout(1500);
   if (action !== "none") {
     const sel = action === "accept" ? cfg.runtime.acceptSelector : cfg.runtime.rejectSelector;
-    try { await page.click(sel, { timeout: 5000 }); } catch { throw new Error(`Banner button not found on ${path}: ${sel} (set runtime.${action}Selector in consent.config.json)`); }
+    try { await page.click(sel, { timeout: 5000 }); } catch {
+      await ctx.close();
+      return { requests, cookies: [], bannerMissing: true, images };
+    }
   }
   // Delayed tags usually wait for the first user action: give them one.
   await page.mouse.move(120, 120);
@@ -167,11 +181,14 @@ async function observe(browser: any, base: string, path: string, action: "none" 
   await page.keyboard.press("Tab");
   await page.waitForTimeout(opt.wait ?? cfg.runtime.wait);
   const cookies = (await ctx.cookies()).map((c: any) => c.name as string);
+  // Same-site links, to find more pages (single-page apps have only one HTML file).
+  const links: string[] = await page.$$eval("a[href]", (as: any[]) => as.map((a) => a.href)).catch(() => []);
   await ctx.close();
-  return { requests, cookies };
+  const own = links.filter((l) => hostOf(l) === siteHost).map((l) => l.replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0] || "/");
+  return { requests, cookies, links: [...new Set(own)], images: [...new Set(images)] };
 }
 
-export interface PageResult { path: string; findings: RuntimeFindings }
+export interface PageResult { path: string; banner: boolean; findings: RuntimeFindings; imageHosts: string[] }
 
 export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOptions = {}): Promise<PageResult[]> {
   const pw = await loadPlaywright();
@@ -179,14 +196,23 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
   const srv = await serve(buildDir);
   const firstParty = [hostOf(cfg.siteUrl)].filter(Boolean);
   try {
-    const paths = opt.pages?.length ? opt.pages : cfg.runtime.pages.length ? cfg.runtime.pages : pagePaths(buildDir, opt.maxPages ?? cfg.runtime.maxPages);
+    const fixed = opt.pages?.length ? opt.pages : cfg.runtime.pages;
+    const max = opt.maxPages ?? cfg.runtime.maxPages;
+    const queue = fixed.length ? [...fixed] : pagePaths(buildDir, max);
+    const done = new Set<string>();
     const out: PageResult[] = [];
-    for (const p of paths) {
+    while (queue.length && out.length < (fixed.length || max)) {
+      const p = queue.shift()!;
+      if (done.has(p)) continue;
+      done.add(p);
       opt.log?.(`  ${p}`);
       const before = await observe(browser, srv.url, p, "none", cfg, opt);
       const accepted = await observe(browser, srv.url, p, "accept", cfg, opt);
-      const rejected = await observe(browser, srv.url, p, "reject", cfg, opt);
-      out.push({ path: p, findings: analyze(before, accepted, rejected, firstParty, cfg.hosts) });
+      const banner = !accepted.bannerMissing;
+      // No banner: what loads without any choice is all there is.
+      const rejected = banner ? await observe(browser, srv.url, p, "reject", cfg, opt) : before;
+      out.push({ path: p, banner, imageHosts: [...new Set([...(before.images ?? []), ...(accepted.images ?? [])])].filter((h) => !firstParty.some((f) => h === f || h.endsWith("." + f))), findings: analyze(before, banner ? accepted : before, rejected, firstParty, cfg.hosts) });
+      if (!fixed.length) for (const l of before.links ?? []) if (!done.has(l) && !/\.(?!html?$)[a-z0-9]{1,5}$/i.test(l)) queue.push(l);
     }
     return out;
   } finally {
