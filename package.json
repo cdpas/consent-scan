@@ -16,7 +16,8 @@
     "pretest": "tsc",
     "test": "node --test dist/test/*.test.js",
     "prepublishOnly": "npm test",
-    "licenses": "node scripts/check-licenses.mjs"
+    "licenses": "node scripts/check-licenses.mjs",
+    "prepare": "tsc"
   },
   "files": [
     "bin",
