@@ -41,7 +41,8 @@ npx consent-scan init
     "build": "<your existing build>",
     "postbuild": "consent-scan check",
     "consent:scan": "consent-scan scan",
-    "consent:build": "consent-scan generate"
+    "consent:build": "consent-scan generate",
+    "consent:update": "consent-scan update-db"
   }
 }
 ```
@@ -203,6 +204,25 @@ First build in a fresh project: `npx consent-scan init` creates starter files in
 the `import ... from "../consent/banner.config.js"` line resolves. After that, the first
 `npm run build` tells you to run `npm run consent:build`, and from then on the loop in section 4 applies.
 
+## Cookie names and durations: Open Cookie Database
+
+The short built-in service list only knows a few cookies per service. For real cookie names, durations
+and providers, consent-scan uses the public [Open Cookie Database](https://github.com/jkwakman/Open-Cookie-Database)
+(Apache-2.0), and keeps a local copy in your project:
+
+```bash
+npm run consent:update     # = consent-scan update-db: downloads the CSV, keeps only the platforms
+                           #   consent-scan knows (about 90 KB), writes consent/open-cookie-database.json
+npm run consent:build      # regenerates the cookie table and policy with the new data
+git add consent && git commit -m "Update cookie database"
+```
+
+- The copy lives in `consent/` and is committed, so builds and CI never need the network and give the same result every time.
+- `check` does not download anything. After an update it tells you `consent/ is out of date` until you run `consent:build`, so a refresh can never change your policy unnoticed.
+- Offline or behind a proxy: download the CSV yourself and run `npx consent-scan update-db --file open-cookie-database.csv`.
+- Another source: set `cookieDatabaseUrl` in `consent.config.json`. Long lists are cut after `maxCookiesPerService` (default 15) with "and N more".
+- Run the update now and then (for example monthly, or in a scheduled CI job that opens a pull request).
+
 ## Adjust the results (`consent.config.json`)
 
 ```json
@@ -231,8 +251,9 @@ English only for now. Adding another language needs no code: [docs/adding-a-lang
 
 - Static scan of built HTML only. Scripts that other scripts inject at runtime are not seen yet
   (a headless-browser pass is planned, see [docs/design.md](docs/design.md)).
-- The service database (`data/services.json`, 30 entries) was written from public provider
-  documentation and must be verified before relying on it. Cookie names and durations change.
+- Which scripts belong to which service comes from `data/services.json` (30 services, maintained by hand).
+  Cookie names and durations come from the Open Cookie Database after `update-db`; without it, only the short built-in lists are used.
+  Review the generated policy before publishing.
 - iframes need `data-src` handling (own snippet or iframemanager); vanilla-cookieconsent itself only blocks scripts.
 - The banner output targets vanilla-cookieconsent v3 first.
 

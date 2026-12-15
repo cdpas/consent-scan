@@ -1,32 +1,653 @@
 [
- {"id":"ga4","name":"Google Analytics 4","provider":"Google LLC","category":"analytics","domains":["googletagmanager.com/gtag","google-analytics.com","analytics.google.com"],"fingerprints":["gtag(","G-[A-Z0-9]{6,}","UA-\\d+-\\d+"],"cookies":[{"name":"_ga","duration":"2 years"},{"name":"_ga_*","duration":"2 years"}],"purpose":"measures how visitors use the site (pages, sessions, traffic sources)","policyUrl":"https://policies.google.com/privacy"},
- {"id":"gtm","name":"Google Tag Manager","provider":"Google LLC","category":"marketing","domains":["googletagmanager.com/gtm.js","googletagmanager.com/ns.html"],"fingerprints":["GTM-[A-Z0-9]{4,}"],"cookies":[],"purpose":"loads other tags; what it sets depends on the tags configured inside it","policyUrl":"https://policies.google.com/privacy"},
- {"id":"google-ads","name":"Google Ads conversion","provider":"Google LLC","category":"marketing","domains":["googleadservices.com","googleads.g.doubleclick.net","doubleclick.net"],"fingerprints":["AW-\\d{6,}"],"cookies":[{"name":"_gcl_au","duration":"90 days"}],"purpose":"measures ad conversions and personalises ads","policyUrl":"https://policies.google.com/privacy"},
- {"id":"meta-pixel","name":"Meta Pixel","provider":"Meta Platforms Ireland Ltd","category":"marketing","domains":["connect.facebook.net","facebook.com/tr"],"fingerprints":["fbq("],"cookies":[{"name":"_fbp","duration":"90 days"}],"purpose":"measures ad conversions and builds audiences for Facebook and Instagram ads","policyUrl":"https://www.facebook.com/privacy/policy/"},
- {"id":"tiktok-pixel","name":"TikTok Pixel","provider":"TikTok Technology Ltd","category":"marketing","domains":["analytics.tiktok.com"],"fingerprints":["ttq.load"],"cookies":[{"name":"_ttp","duration":"13 months"}],"purpose":"measures ad conversions for TikTok ads","policyUrl":"https://www.tiktok.com/legal/privacy-policy-eea"},
- {"id":"linkedin-insight","name":"LinkedIn Insight Tag","provider":"LinkedIn Ireland","category":"marketing","domains":["snap.licdn.com","px.ads.linkedin.com"],"fingerprints":["_linkedin_partner_id"],"cookies":[{"name":"li_sugr","duration":"90 days"},{"name":"bcookie","duration":"1 year"}],"purpose":"measures ad conversions and audience for LinkedIn campaigns","policyUrl":"https://www.linkedin.com/legal/privacy-policy"},
- {"id":"pinterest-tag","name":"Pinterest Tag","provider":"Pinterest Europe Ltd","category":"marketing","domains":["s.pinimg.com/ct","ct.pinterest.com"],"fingerprints":["pintrk("],"cookies":[{"name":"_pin_unauth","duration":"1 year"}],"purpose":"measures ad conversions for Pinterest ads","policyUrl":"https://policy.pinterest.com/en/privacy-policy"},
- {"id":"x-pixel","name":"X (Twitter) pixel","provider":"X Corp.","category":"marketing","domains":["static.ads-twitter.com","analytics.twitter.com"],"fingerprints":["twq("],"cookies":[{"name":"muc_ads","duration":"2 years"}],"purpose":"measures ad conversions for X ads","policyUrl":"https://x.com/en/privacy"},
- {"id":"hotjar","name":"Hotjar","provider":"Hotjar Ltd","category":"analytics","domains":["static.hotjar.com","script.hotjar.com"],"fingerprints":["hj("],"cookies":[{"name":"_hjSessionUser_*","duration":"1 year"},{"name":"_hjSession_*","duration":"30 minutes"}],"purpose":"records heatmaps and anonymised sessions to improve usability","policyUrl":"https://www.hotjar.com/legal/policies/privacy/"},
- {"id":"clarity","name":"Microsoft Clarity","provider":"Microsoft Corporation","category":"analytics","domains":["clarity.ms"],"fingerprints":["clarity("],"cookies":[{"name":"_clck","duration":"1 year"},{"name":"_clsk","duration":"1 day"}],"purpose":"records heatmaps and sessions to improve usability","policyUrl":"https://privacy.microsoft.com/privacystatement"},
- {"id":"plausible","name":"Plausible Analytics","provider":"Plausible Insights OÜ","category":"necessary","domains":["plausible.io/js"],"fingerprints":[],"cookies":[],"purpose":"cookieless, anonymous visit statistics","policyUrl":"https://plausible.io/data-policy","note":"Cookieless; treated as not needing consent. Review for your own case."},
- {"id":"matomo","name":"Matomo","provider":"self-hosted or Matomo Cloud","category":"analytics","domains":["matomo.cloud","matomo.js","piwik.js"],"fingerprints":["_paq.push"],"cookies":[{"name":"_pk_id.*","duration":"13 months"},{"name":"_pk_ses.*","duration":"30 minutes"}],"purpose":"measures how visitors use the site","policyUrl":"https://matomo.org/privacy-policy/"},
- {"id":"youtube","name":"YouTube video","provider":"Google LLC","category":"embedded-media","domains":["youtube.com/embed","youtube-nocookie.com","youtube.com/iframe_api"],"fingerprints":[],"cookies":[{"name":"VISITOR_INFO1_LIVE","duration":"6 months"},{"name":"YSC","duration":"session"}],"purpose":"plays embedded videos","policyUrl":"https://policies.google.com/privacy"},
- {"id":"vimeo","name":"Vimeo video","provider":"Vimeo Inc.","category":"embedded-media","domains":["player.vimeo.com"],"fingerprints":[],"cookies":[{"name":"vuid","duration":"2 years"}],"purpose":"plays embedded videos","policyUrl":"https://vimeo.com/privacy"},
- {"id":"google-maps","name":"Google Maps","provider":"Google LLC","category":"embedded-media","domains":["google.com/maps","maps.googleapis.com","maps.google.com"],"fingerprints":[],"cookies":[{"name":"NID","duration":"6 months"}],"purpose":"shows embedded maps","policyUrl":"https://policies.google.com/privacy"},
- {"id":"openstreetmap","name":"OpenStreetMap","provider":"OpenStreetMap Foundation","category":"embedded-media","domains":["openstreetmap.org/export/embed","tile.openstreetmap.org"],"fingerprints":[],"cookies":[],"purpose":"shows embedded maps (sends the visitor IP address to the tile server)","policyUrl":"https://osmfoundation.org/wiki/Privacy_Policy"},
- {"id":"spotify","name":"Spotify embed","provider":"Spotify AB","category":"embedded-media","domains":["open.spotify.com/embed"],"fingerprints":[],"cookies":[],"purpose":"plays embedded music","policyUrl":"https://www.spotify.com/legal/privacy-policy/"},
- {"id":"soundcloud","name":"SoundCloud embed","provider":"SoundCloud Global","category":"embedded-media","domains":["w.soundcloud.com"],"fingerprints":[],"cookies":[],"purpose":"plays embedded audio","policyUrl":"https://soundcloud.com/pages/privacy"},
- {"id":"instagram-embed","name":"Instagram embed","provider":"Meta Platforms Ireland Ltd","category":"embedded-media","domains":["instagram.com/embed.js","instagram.com/p/"],"fingerprints":[],"cookies":[],"purpose":"shows embedded Instagram posts","policyUrl":"https://privacycenter.instagram.com/policy"},
- {"id":"google-fonts","name":"Google Fonts (remote)","provider":"Google LLC","category":"preferences","domains":["fonts.googleapis.com","fonts.gstatic.com"],"fingerprints":[],"cookies":[],"purpose":"loads fonts from Google servers, which receive the visitor IP address. Self-hosting the fonts avoids this.","policyUrl":"https://policies.google.com/privacy"},
- {"id":"recaptcha","name":"Google reCAPTCHA","provider":"Google LLC","category":"necessary","domains":["google.com/recaptcha","gstatic.com/recaptcha"],"fingerprints":["grecaptcha"],"cookies":[{"name":"_GRECAPTCHA","duration":"6 months"}],"purpose":"protects forms from spam and abuse","policyUrl":"https://policies.google.com/privacy","note":"Usually treated as necessary (security); review for your own case."},
- {"id":"hcaptcha","name":"hCaptcha","provider":"Intuition Machines Inc.","category":"necessary","domains":["hcaptcha.com"],"fingerprints":["hcaptcha"],"cookies":[],"purpose":"protects forms from spam and abuse","policyUrl":"https://www.hcaptcha.com/privacy"},
- {"id":"turnstile","name":"Cloudflare Turnstile","provider":"Cloudflare Inc.","category":"necessary","domains":["challenges.cloudflare.com"],"fingerprints":["turnstile"],"cookies":[],"purpose":"protects forms from spam and abuse","policyUrl":"https://www.cloudflare.com/privacypolicy/"},
- {"id":"stripe","name":"Stripe","provider":"Stripe Payments Europe Ltd","category":"necessary","domains":["js.stripe.com","m.stripe.network"],"fingerprints":[],"cookies":[{"name":"__stripe_mid","duration":"1 year"},{"name":"__stripe_sid","duration":"30 minutes"}],"purpose":"processes payments and prevents fraud","policyUrl":"https://stripe.com/privacy"},
- {"id":"paypal","name":"PayPal","provider":"PayPal (Europe) S.à r.l.","category":"necessary","domains":["paypal.com/sdk","paypalobjects.com"],"fingerprints":[],"cookies":[],"purpose":"processes payments","policyUrl":"https://www.paypal.com/privacy"},
- {"id":"mailchimp","name":"Mailchimp","provider":"Intuit Mailchimp","category":"marketing","domains":["chimpstatic.com","list-manage.com"],"fingerprints":["mc4wp","mcjs"],"cookies":[],"purpose":"newsletter signup forms and campaign tracking","policyUrl":"https://www.intuit.com/privacy/statement/"},
- {"id":"hubspot","name":"HubSpot","provider":"HubSpot Ireland Ltd","category":"marketing","domains":["js.hs-scripts.com","js.hs-analytics.net","js.hsforms.net","hs-banner.com"],"fingerprints":["_hsq"],"cookies":[{"name":"hubspotutk","duration":"6 months"},{"name":"__hstc","duration":"6 months"}],"purpose":"tracks visitors, forms and chat for marketing","policyUrl":"https://legal.hubspot.com/privacy-policy"},
- {"id":"intercom","name":"Intercom","provider":"Intercom R&D Unlimited Company","category":"marketing","domains":["widget.intercom.io","js.intercomcdn.com"],"fingerprints":["Intercom("],"cookies":[{"name":"intercom-id-*","duration":"9 months"}],"purpose":"live chat and customer messaging","policyUrl":"https://www.intercom.com/legal/privacy"},
- {"id":"crisp","name":"Crisp chat","provider":"Crisp IM SAS","category":"preferences","domains":["client.crisp.chat"],"fingerprints":["CRISP_WEBSITE_ID"],"cookies":[{"name":"crisp-client/*","duration":"6 months"}],"purpose":"live chat","policyUrl":"https://crisp.chat/en/privacy/"},
- {"id":"cloudflare-insights","name":"Cloudflare Web Analytics","provider":"Cloudflare Inc.","category":"analytics","domains":["static.cloudflareinsights.com"],"fingerprints":[],"cookies":[],"purpose":"cookieless traffic statistics","policyUrl":"https://www.cloudflare.com/privacypolicy/"}
+ {
+  "id": "ga4",
+  "name": "Google Analytics 4",
+  "provider": "Google LLC",
+  "category": "analytics",
+  "domains": [
+   "googletagmanager.com/gtag",
+   "google-analytics.com",
+   "analytics.google.com"
+  ],
+  "fingerprints": [
+   "gtag(",
+   "G-[A-Z0-9]{6,}",
+   "UA-\\d+-\\d+"
+  ],
+  "cookies": [
+   {
+    "name": "_ga",
+    "duration": "2 years"
+   },
+   {
+    "name": "_ga_*",
+    "duration": "2 years"
+   }
+  ],
+  "purpose": "measures how visitors use the site (pages, sessions, traffic sources)",
+  "policyUrl": "https://policies.google.com/privacy",
+  "ocdb": [
+   "Google Analytics"
+  ]
+ },
+ {
+  "id": "gtm",
+  "name": "Google Tag Manager",
+  "provider": "Google LLC",
+  "category": "marketing",
+  "domains": [
+   "googletagmanager.com/gtm.js",
+   "googletagmanager.com/ns.html"
+  ],
+  "fingerprints": [
+   "GTM-[A-Z0-9]{4,}"
+  ],
+  "cookies": [],
+  "purpose": "loads other tags; what it sets depends on the tags configured inside it",
+  "policyUrl": "https://policies.google.com/privacy",
+  "ocdb": [
+   "Google Tag Manager"
+  ]
+ },
+ {
+  "id": "google-ads",
+  "name": "Google Ads conversion",
+  "provider": "Google LLC",
+  "category": "marketing",
+  "domains": [
+   "googleadservices.com",
+   "googleads.g.doubleclick.net",
+   "doubleclick.net"
+  ],
+  "fingerprints": [
+   "AW-\\d{6,}"
+  ],
+  "cookies": [
+   {
+    "name": "_gcl_au",
+    "duration": "90 days"
+   }
+  ],
+  "purpose": "measures ad conversions and personalises ads",
+  "policyUrl": "https://policies.google.com/privacy",
+  "ocdb": [
+   "Google Ads",
+   "DoubleClick/Google Marketing"
+  ]
+ },
+ {
+  "id": "meta-pixel",
+  "name": "Meta Pixel",
+  "provider": "Meta Platforms Ireland Ltd",
+  "category": "marketing",
+  "domains": [
+   "connect.facebook.net",
+   "facebook.com/tr"
+  ],
+  "fingerprints": [
+   "fbq("
+  ],
+  "cookies": [
+   {
+    "name": "_fbp",
+    "duration": "90 days"
+   }
+  ],
+  "purpose": "measures ad conversions and builds audiences for Facebook and Instagram ads",
+  "policyUrl": "https://www.facebook.com/privacy/policy/",
+  "ocdb": [
+   "Facebook"
+  ]
+ },
+ {
+  "id": "tiktok-pixel",
+  "name": "TikTok Pixel",
+  "provider": "TikTok Technology Ltd",
+  "category": "marketing",
+  "domains": [
+   "analytics.tiktok.com"
+  ],
+  "fingerprints": [
+   "ttq.load"
+  ],
+  "cookies": [
+   {
+    "name": "_ttp",
+    "duration": "13 months"
+   }
+  ],
+  "purpose": "measures ad conversions for TikTok ads",
+  "policyUrl": "https://www.tiktok.com/legal/privacy-policy-eea",
+  "ocdb": [
+   "TikTok"
+  ]
+ },
+ {
+  "id": "linkedin-insight",
+  "name": "LinkedIn Insight Tag",
+  "provider": "LinkedIn Ireland",
+  "category": "marketing",
+  "domains": [
+   "snap.licdn.com",
+   "px.ads.linkedin.com"
+  ],
+  "fingerprints": [
+   "_linkedin_partner_id"
+  ],
+  "cookies": [
+   {
+    "name": "li_sugr",
+    "duration": "90 days"
+   },
+   {
+    "name": "bcookie",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "measures ad conversions and audience for LinkedIn campaigns",
+  "policyUrl": "https://www.linkedin.com/legal/privacy-policy",
+  "ocdb": [
+   "LinkedIn"
+  ]
+ },
+ {
+  "id": "pinterest-tag",
+  "name": "Pinterest Tag",
+  "provider": "Pinterest Europe Ltd",
+  "category": "marketing",
+  "domains": [
+   "s.pinimg.com/ct",
+   "ct.pinterest.com"
+  ],
+  "fingerprints": [
+   "pintrk("
+  ],
+  "cookies": [
+   {
+    "name": "_pin_unauth",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "measures ad conversions for Pinterest ads",
+  "policyUrl": "https://policy.pinterest.com/en/privacy-policy",
+  "ocdb": [
+   "Pinterest"
+  ]
+ },
+ {
+  "id": "x-pixel",
+  "name": "X (Twitter) pixel",
+  "provider": "X Corp.",
+  "category": "marketing",
+  "domains": [
+   "static.ads-twitter.com",
+   "analytics.twitter.com"
+  ],
+  "fingerprints": [
+   "twq("
+  ],
+  "cookies": [
+   {
+    "name": "muc_ads",
+    "duration": "2 years"
+   }
+  ],
+  "purpose": "measures ad conversions for X ads",
+  "policyUrl": "https://x.com/en/privacy"
+ },
+ {
+  "id": "hotjar",
+  "name": "Hotjar",
+  "provider": "Hotjar Ltd",
+  "category": "analytics",
+  "domains": [
+   "static.hotjar.com",
+   "script.hotjar.com"
+  ],
+  "fingerprints": [
+   "hj("
+  ],
+  "cookies": [
+   {
+    "name": "_hjSessionUser_*",
+    "duration": "1 year"
+   },
+   {
+    "name": "_hjSession_*",
+    "duration": "30 minutes"
+   }
+  ],
+  "purpose": "records heatmaps and anonymised sessions to improve usability",
+  "policyUrl": "https://www.hotjar.com/legal/policies/privacy/",
+  "ocdb": [
+   "Hotjar"
+  ]
+ },
+ {
+  "id": "clarity",
+  "name": "Microsoft Clarity",
+  "provider": "Microsoft Corporation",
+  "category": "analytics",
+  "domains": [
+   "clarity.ms"
+  ],
+  "fingerprints": [
+   "clarity("
+  ],
+  "cookies": [
+   {
+    "name": "_clck",
+    "duration": "1 year"
+   },
+   {
+    "name": "_clsk",
+    "duration": "1 day"
+   }
+  ],
+  "purpose": "records heatmaps and sessions to improve usability",
+  "policyUrl": "https://privacy.microsoft.com/privacystatement"
+ },
+ {
+  "id": "plausible",
+  "name": "Plausible Analytics",
+  "provider": "Plausible Insights OÜ",
+  "category": "necessary",
+  "domains": [
+   "plausible.io/js"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "cookieless, anonymous visit statistics",
+  "policyUrl": "https://plausible.io/data-policy",
+  "note": "Cookieless; treated as not needing consent. Review for your own case.",
+  "ocdb": [
+   "Plausible Analytics"
+  ]
+ },
+ {
+  "id": "matomo",
+  "name": "Matomo",
+  "provider": "self-hosted or Matomo Cloud",
+  "category": "analytics",
+  "domains": [
+   "matomo.cloud",
+   "matomo.js",
+   "piwik.js"
+  ],
+  "fingerprints": [
+   "_paq.push"
+  ],
+  "cookies": [
+   {
+    "name": "_pk_id.*",
+    "duration": "13 months"
+   },
+   {
+    "name": "_pk_ses.*",
+    "duration": "30 minutes"
+   }
+  ],
+  "purpose": "measures how visitors use the site",
+  "policyUrl": "https://matomo.org/privacy-policy/",
+  "ocdb": [
+   "Matomo"
+  ]
+ },
+ {
+  "id": "youtube",
+  "name": "YouTube video",
+  "provider": "Google LLC",
+  "category": "embedded-media",
+  "domains": [
+   "youtube.com/embed",
+   "youtube-nocookie.com",
+   "youtube.com/iframe_api"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "VISITOR_INFO1_LIVE",
+    "duration": "6 months"
+   },
+   {
+    "name": "YSC",
+    "duration": "session"
+   }
+  ],
+  "purpose": "plays embedded videos",
+  "policyUrl": "https://policies.google.com/privacy",
+  "ocdb": [
+   "Youtube"
+  ]
+ },
+ {
+  "id": "vimeo",
+  "name": "Vimeo video",
+  "provider": "Vimeo Inc.",
+  "category": "embedded-media",
+  "domains": [
+   "player.vimeo.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "vuid",
+    "duration": "2 years"
+   }
+  ],
+  "purpose": "plays embedded videos",
+  "policyUrl": "https://vimeo.com/privacy",
+  "ocdb": [
+   "Vimeo"
+  ]
+ },
+ {
+  "id": "google-maps",
+  "name": "Google Maps",
+  "provider": "Google LLC",
+  "category": "embedded-media",
+  "domains": [
+   "google.com/maps",
+   "maps.googleapis.com",
+   "maps.google.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "NID",
+    "duration": "6 months"
+   }
+  ],
+  "purpose": "shows embedded maps",
+  "policyUrl": "https://policies.google.com/privacy",
+  "ocdb": [
+   "Google Maps"
+  ]
+ },
+ {
+  "id": "openstreetmap",
+  "name": "OpenStreetMap",
+  "provider": "OpenStreetMap Foundation",
+  "category": "embedded-media",
+  "domains": [
+   "openstreetmap.org/export/embed",
+   "tile.openstreetmap.org"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "shows embedded maps (sends the visitor IP address to the tile server)",
+  "policyUrl": "https://osmfoundation.org/wiki/Privacy_Policy"
+ },
+ {
+  "id": "spotify",
+  "name": "Spotify embed",
+  "provider": "Spotify AB",
+  "category": "embedded-media",
+  "domains": [
+   "open.spotify.com/embed"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "plays embedded music",
+  "policyUrl": "https://www.spotify.com/legal/privacy-policy/",
+  "ocdb": [
+   "Spotify"
+  ]
+ },
+ {
+  "id": "soundcloud",
+  "name": "SoundCloud embed",
+  "provider": "SoundCloud Global",
+  "category": "embedded-media",
+  "domains": [
+   "w.soundcloud.com"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "plays embedded audio",
+  "policyUrl": "https://soundcloud.com/pages/privacy"
+ },
+ {
+  "id": "instagram-embed",
+  "name": "Instagram embed",
+  "provider": "Meta Platforms Ireland Ltd",
+  "category": "embedded-media",
+  "domains": [
+   "instagram.com/embed.js",
+   "instagram.com/p/"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "shows embedded Instagram posts",
+  "policyUrl": "https://privacycenter.instagram.com/policy",
+  "ocdb": [
+   "Instagram"
+  ]
+ },
+ {
+  "id": "google-fonts",
+  "name": "Google Fonts (remote)",
+  "provider": "Google LLC",
+  "category": "preferences",
+  "domains": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "loads fonts from Google servers, which receive the visitor IP address. Self-hosting the fonts avoids this.",
+  "policyUrl": "https://policies.google.com/privacy"
+ },
+ {
+  "id": "recaptcha",
+  "name": "Google reCAPTCHA",
+  "provider": "Google LLC",
+  "category": "necessary",
+  "domains": [
+   "google.com/recaptcha",
+   "gstatic.com/recaptcha"
+  ],
+  "fingerprints": [
+   "grecaptcha"
+  ],
+  "cookies": [
+   {
+    "name": "_GRECAPTCHA",
+    "duration": "6 months"
+   }
+  ],
+  "purpose": "protects forms from spam and abuse",
+  "policyUrl": "https://policies.google.com/privacy",
+  "note": "Usually treated as necessary (security); review for your own case.",
+  "ocdb": [
+   "Google reCAPTCHA"
+  ]
+ },
+ {
+  "id": "hcaptcha",
+  "name": "hCaptcha",
+  "provider": "Intuition Machines Inc.",
+  "category": "necessary",
+  "domains": [
+   "hcaptcha.com"
+  ],
+  "fingerprints": [
+   "hcaptcha"
+  ],
+  "cookies": [],
+  "purpose": "protects forms from spam and abuse",
+  "policyUrl": "https://www.hcaptcha.com/privacy"
+ },
+ {
+  "id": "turnstile",
+  "name": "Cloudflare Turnstile",
+  "provider": "Cloudflare Inc.",
+  "category": "necessary",
+  "domains": [
+   "challenges.cloudflare.com"
+  ],
+  "fingerprints": [
+   "turnstile"
+  ],
+  "cookies": [],
+  "purpose": "protects forms from spam and abuse",
+  "policyUrl": "https://www.cloudflare.com/privacypolicy/"
+ },
+ {
+  "id": "stripe",
+  "name": "Stripe",
+  "provider": "Stripe Payments Europe Ltd",
+  "category": "necessary",
+  "domains": [
+   "js.stripe.com",
+   "m.stripe.network"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "__stripe_mid",
+    "duration": "1 year"
+   },
+   {
+    "name": "__stripe_sid",
+    "duration": "30 minutes"
+   }
+  ],
+  "purpose": "processes payments and prevents fraud",
+  "policyUrl": "https://stripe.com/privacy",
+  "ocdb": [
+   "Stripe"
+  ]
+ },
+ {
+  "id": "paypal",
+  "name": "PayPal",
+  "provider": "PayPal (Europe) S.à r.l.",
+  "category": "necessary",
+  "domains": [
+   "paypal.com/sdk",
+   "paypalobjects.com"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "processes payments",
+  "policyUrl": "https://www.paypal.com/privacy",
+  "ocdb": [
+   "PayPal"
+  ]
+ },
+ {
+  "id": "mailchimp",
+  "name": "Mailchimp",
+  "provider": "Intuit Mailchimp",
+  "category": "marketing",
+  "domains": [
+   "chimpstatic.com",
+   "list-manage.com"
+  ],
+  "fingerprints": [
+   "mc4wp",
+   "mcjs"
+  ],
+  "cookies": [],
+  "purpose": "newsletter signup forms and campaign tracking",
+  "policyUrl": "https://www.intuit.com/privacy/statement/",
+  "ocdb": [
+   "Mailchimp"
+  ]
+ },
+ {
+  "id": "hubspot",
+  "name": "HubSpot",
+  "provider": "HubSpot Ireland Ltd",
+  "category": "marketing",
+  "domains": [
+   "js.hs-scripts.com",
+   "js.hs-analytics.net",
+   "js.hsforms.net",
+   "hs-banner.com"
+  ],
+  "fingerprints": [
+   "_hsq"
+  ],
+  "cookies": [
+   {
+    "name": "hubspotutk",
+    "duration": "6 months"
+   },
+   {
+    "name": "__hstc",
+    "duration": "6 months"
+   }
+  ],
+  "purpose": "tracks visitors, forms and chat for marketing",
+  "policyUrl": "https://legal.hubspot.com/privacy-policy",
+  "ocdb": [
+   "Hubspot",
+   "HubSpot"
+  ]
+ },
+ {
+  "id": "intercom",
+  "name": "Intercom",
+  "provider": "Intercom R&D Unlimited Company",
+  "category": "marketing",
+  "domains": [
+   "widget.intercom.io",
+   "js.intercomcdn.com"
+  ],
+  "fingerprints": [
+   "Intercom("
+  ],
+  "cookies": [
+   {
+    "name": "intercom-id-*",
+    "duration": "9 months"
+   }
+  ],
+  "purpose": "live chat and customer messaging",
+  "policyUrl": "https://www.intercom.com/legal/privacy",
+  "ocdb": [
+   "Intercom"
+  ]
+ },
+ {
+  "id": "crisp",
+  "name": "Crisp chat",
+  "provider": "Crisp IM SAS",
+  "category": "preferences",
+  "domains": [
+   "client.crisp.chat"
+  ],
+  "fingerprints": [
+   "CRISP_WEBSITE_ID"
+  ],
+  "cookies": [
+   {
+    "name": "crisp-client/*",
+    "duration": "6 months"
+   }
+  ],
+  "purpose": "live chat",
+  "policyUrl": "https://crisp.chat/en/privacy/",
+  "ocdb": [
+   "Crisp"
+  ]
+ },
+ {
+  "id": "cloudflare-insights",
+  "name": "Cloudflare Web Analytics",
+  "provider": "Cloudflare Inc.",
+  "category": "analytics",
+  "domains": [
+   "static.cloudflareinsights.com"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "cookieless traffic statistics",
+  "policyUrl": "https://www.cloudflare.com/privacypolicy/",
+  "ocdb": [
+   "Cloudflare"
+  ]
+ }
 ]

@@ -12,6 +12,8 @@ export interface Service {
   cookies: CookieInfo[];
   purpose: string;
   policyUrl: string;
+  /** Platform names in the Open Cookie Database that belong to this service. */
+  ocdb?: string[];
   note?: string;
 }
 
@@ -38,10 +40,12 @@ export interface Config {
   ignore: string[];
   hosts: Record<string, HostInfo>;
   services: Record<string, ServiceOverride>;
+  cookieDatabaseUrl: string;
+  maxCookiesPerService: number;
 }
 
 export interface Detected {
-  service: Pick<Service, "id" | "name" | "provider" | "cookies" | "policyUrl" | "purpose">;
+  service: Pick<Service, "id" | "name" | "provider" | "cookies" | "policyUrl" | "purpose" | "ocdb">;
   category: Category;
   purpose: string;
   items: Resource[];
@@ -62,3 +66,6 @@ export interface Strings {
 }
 
 export interface Out { log(s: string): void; error(s: string): void }
+
+export interface DbCookie { name: string; wildcard: boolean; domain: string; description: string; retention: string; category: string; controller: string }
+export interface CookieDb { source: string; license: string; fetched: string; platforms: Record<string, DbCookie[]> }

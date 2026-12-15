@@ -30,7 +30,7 @@ framework independent (Astro, Vite, Next static export, plain HTML, PHP template
 - Optional later pass (`scan --browser`): headless browser loads the pages and records network
   requests and cookies set, to catch scripts injected at runtime.
 
-### Tracker database
+### Tracker database (implemented: Open Cookie Database via `update-db`)
 Bundled JSON, built from open data: Open Cookie Database (cookie names, purpose, duration),
 Disconnect tracker list, service lists from tarteaucitron. Each entry: id, name, provider,
 domains, fingerprints, default category, cookies, purpose text, retention, privacy-policy URL.

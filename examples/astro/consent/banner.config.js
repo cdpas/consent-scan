@@ -14,7 +14,49 @@ export default {
             "name": "_ga"
           },
           {
+            "name": "_gali"
+          },
+          {
             "name": /^_ga_.*/
+          },
+          {
+            "name": "_gid"
+          },
+          {
+            "name": /^_gat.*/
+          },
+          {
+            "name": /^_dc_gtm_.*/
+          },
+          {
+            "name": "AMP_TOKEN"
+          },
+          {
+            "name": /^_gat_gtag_.*/
+          },
+          {
+            "name": /^_gac_.*/
+          },
+          {
+            "name": "__utma"
+          },
+          {
+            "name": "__utmt"
+          },
+          {
+            "name": "__utmb"
+          },
+          {
+            "name": "__utmc"
+          },
+          {
+            "name": "__utmz"
+          },
+          {
+            "name": "__utmv"
+          },
+          {
+            "name": "… and 6 more"
           }
         ]
       }
@@ -25,10 +67,28 @@ export default {
       "autoClear": {
         "cookies": [
           {
+            "name": "GPS"
+          },
+          {
             "name": "VISITOR_INFO1_LIVE"
           },
           {
+            "name": "PREF"
+          },
+          {
             "name": "YSC"
+          },
+          {
+            "name": "DEVICE_INFO"
+          },
+          {
+            "name": "LOGIN_INFO"
+          },
+          {
+            "name": "VISITOR_PRIVACY_METADATA"
+          },
+          {
+            "name": "__Secure-ROLLOUT_TOKEN"
           }
         ]
       }

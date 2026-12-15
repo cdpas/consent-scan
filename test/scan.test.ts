@@ -8,6 +8,7 @@ import { scanDir } from "../src/scan.js";
 import { classify } from "../src/classify.js";
 import type { Result } from "../src/types.js";
 import { main } from "../src/cli.js";
+import { buildDb } from "../src/ocdb.js";
 
 const fx = (n: string) => join(PKG_ROOT, "test", "fixtures", n);
 const cfg = { siteUrl: "https://mysite.test", hosts: {}, ignore: [] as string[] };
@@ -40,16 +41,16 @@ test("config can classify unknown hosts and override services", () => {
   assert.ok(!ids(r).includes("google-fonts"));
 });
 
-test("check exits 1 on tracked, 0 on clean and blocked; generate writes English policy", () => {
+test("check exits 1 on tracked, 0 on clean and blocked; generate writes English policy", async () => {
   const d = mkdtempSync(join(tmpdir(), "cs-"));
   writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site" }));
   cpSync(fx("tracked"), join(d, "site"), { recursive: true });
-  assert.equal(main(["check"], d, quiet), 1);
+  assert.equal(await main(["check"], d, quiet), 1);
   cpSync(fx("blocked"), join(d, "site"), { recursive: true, force: true });
   // the tracked index.html was overwritten by the blocked one
-  assert.equal(main(["check"], d, quiet), 1); // not generated yet: stale
-  assert.equal(main(["generate"], d, quiet), 0);
-  assert.equal(main(["check"], d, quiet), 0);
+  assert.equal(await main(["check"], d, quiet), 1); // not generated yet: stale
+  assert.equal(await main(["generate"], d, quiet), 0);
+  assert.equal(await main(["check"], d, quiet), 0);
   const md = readFileSync(join(d, "consent", "policy.en.md"), "utf8");
   assert.match(md, /Google Analytics 4/);
   assert.match(md, /Stripe/);
@@ -58,11 +59,11 @@ test("check exits 1 on tracked, 0 on clean and blocked; generate writes English 
   assert.match(banner, /\/\^_ga/);
 });
 
-test("missing language file gives a helpful error", () => {
+test("missing language file gives a helpful error", async () => {
   const d = mkdtempSync(join(tmpdir(), "cs-"));
   writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site", languages: ["xx"] }));
   cpSync(fx("clean"), join(d, "site"), { recursive: true });
-  assert.throws(() => main(["generate"], d, quiet), /adding-a-language/);
+  await assert.rejects(async () => main(["generate"], d, quiet), /adding-a-language/);
 });
 
 test("every bundled language file has the same keys as en.json", async () => {
@@ -71,4 +72,27 @@ test("every bundled language file has the same keys as en.json", async () => {
   const keys = (o: Record<string, unknown>, p = ""): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && v ? keys(v as Record<string, unknown>, p + k + ".") : [p + k])).sort();
   const en = keys(JSON.parse(readFileSync(join(dir, "en.json"), "utf8")));
   for (const f of readdirSync(dir)) assert.deepEqual(keys(JSON.parse(readFileSync(join(dir, f), "utf8"))), en, f);
+});
+
+test("Open Cookie Database: CSV parsing, filtering, enrichment and stale detection", async () => {
+  const csv = 'ID,Platform,Category,Cookie / Data Key name,Domain,Description,Retention period,Data Controller,User Privacy & GDPR Rights Portals,Wildcard match\n' +
+    '1,Google Analytics,Analytics,_ga,,"Distinguishes users, with a comma",2 years,Google,https://x,0\n' +
+    '2,Google Analytics,Analytics,_gid,,Second,1 day,Google,https://x,0\n' +
+    '3,Google Analytics,Analytics,_gat_,,Wild,1 minute,Google,https://x,1\n' +
+    '4,Some Other Platform,Marketing,zzz,,Not ours,1 day,X,https://x,0\n';
+  const db = buildDb(csv, "test", "2026-01-01");
+  assert.deepEqual(Object.keys(db.platforms), ["Google Analytics"]);
+  assert.equal(db.platforms["Google Analytics"]?.[0]?.description, "Distinguishes users, with a comma");
+
+  const d = mkdtempSync(join(tmpdir(), "cs-"));
+  writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site" }));
+  writeFileSync(join(d, "db.csv"), csv);
+  cpSync(fx("blocked"), join(d, "site"), { recursive: true });
+  await main(["generate"], d, quiet);
+  assert.equal(await main(["check"], d, quiet), 0);
+  assert.equal(await main(["update-db", "--file", join(d, "db.csv")], d, quiet), 0);
+  assert.equal(await main(["check"], d, quiet), 1); // cookie list changed: policy is stale
+  await main(["generate"], d, quiet);
+  assert.equal(await main(["check"], d, quiet), 0);
+  assert.match(readFileSync(join(d, "consent", "policy.en.md"), "utf8"), /_gat_\* \(1 minute\)/);
 });

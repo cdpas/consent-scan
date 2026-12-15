@@ -11,7 +11,52 @@ export default {
       "autoClear": {
         "cookies": [
           {
-            "name": "_fbp"
+            "name": "lu"
+          },
+          {
+            "name": "xs"
+          },
+          {
+            "name": "c_user"
+          },
+          {
+            "name": "m_user"
+          },
+          {
+            "name": "pl"
+          },
+          {
+            "name": "dbln"
+          },
+          {
+            "name": "aks"
+          },
+          {
+            "name": "aksb"
+          },
+          {
+            "name": "sfau"
+          },
+          {
+            "name": "ick"
+          },
+          {
+            "name": "csm"
+          },
+          {
+            "name": "s"
+          },
+          {
+            "name": "datr"
+          },
+          {
+            "name": "sb"
+          },
+          {
+            "name": "fr"
+          },
+          {
+            "name": "… and 11 more"
           }
         ]
       }

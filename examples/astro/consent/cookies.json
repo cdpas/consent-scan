@@ -10,8 +10,64 @@
         "duration": "2 years"
       },
       {
+        "name": "_gali",
+        "duration": "30 seconds"
+      },
+      {
         "name": "_ga_*",
         "duration": "2 years"
+      },
+      {
+        "name": "_gid",
+        "duration": "24 hours"
+      },
+      {
+        "name": "_gat*",
+        "duration": "1 minute"
+      },
+      {
+        "name": "_dc_gtm_*",
+        "duration": "1 minute"
+      },
+      {
+        "name": "AMP_TOKEN",
+        "duration": "30 seconds till 1 year"
+      },
+      {
+        "name": "_gat_gtag_*",
+        "duration": "1 hour"
+      },
+      {
+        "name": "_gac_*",
+        "duration": "90 days"
+      },
+      {
+        "name": "__utma",
+        "duration": "2 years after last activity"
+      },
+      {
+        "name": "__utmt",
+        "duration": "10 minutes"
+      },
+      {
+        "name": "__utmb",
+        "duration": "30 minutes after last activity"
+      },
+      {
+        "name": "__utmc",
+        "duration": "End of session (browser)"
+      },
+      {
+        "name": "__utmz",
+        "duration": "6 months after last activity"
+      },
+      {
+        "name": "__utmv",
+        "duration": "2 years after last activity"
+      },
+      {
+        "name": "… and 6 more",
+        "duration": "see provider"
       }
     ],
     "pages": [
@@ -26,12 +82,36 @@
     "provider": "Google LLC",
     "cookies": [
       {
+        "name": "GPS",
+        "duration": "1 day"
+      },
+      {
         "name": "VISITOR_INFO1_LIVE",
-        "duration": "6 months"
+        "duration": "179 days"
+      },
+      {
+        "name": "PREF",
+        "duration": "10 years from set/ update"
       },
       {
         "name": "YSC",
-        "duration": "session"
+        "duration": "Session"
+      },
+      {
+        "name": "DEVICE_INFO",
+        "duration": "179 days"
+      },
+      {
+        "name": "LOGIN_INFO",
+        "duration": "2 years"
+      },
+      {
+        "name": "VISITOR_PRIVACY_METADATA",
+        "duration": "180 days"
+      },
+      {
+        "name": "__Secure-ROLLOUT_TOKEN",
+        "duration": "180 days"
       }
     ],
     "pages": [

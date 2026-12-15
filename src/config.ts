@@ -13,7 +13,9 @@ export const DEFAULT_CONFIG: Config = {
   controller: { name: "Your company", address: "Your address", email: "privacy@example.com" },
   ignore: [],
   hosts: {},
-  services: {}
+  services: {},
+  cookieDatabaseUrl: "https://raw.githubusercontent.com/jkwakman/Open-Cookie-Database/master/open-cookie-database.csv",
+  maxCookiesPerService: 15
 };
 
 export function loadConfig(cwd = process.cwd()): Config {

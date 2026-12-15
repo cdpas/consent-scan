@@ -6,8 +6,68 @@
     "provider": "Meta Platforms Ireland Ltd",
     "cookies": [
       {
-        "name": "_fbp",
+        "name": "lu",
+        "duration": "2 year"
+      },
+      {
+        "name": "xs",
         "duration": "90 days"
+      },
+      {
+        "name": "c_user",
+        "duration": "90 days"
+      },
+      {
+        "name": "m_user",
+        "duration": "90 days"
+      },
+      {
+        "name": "pl",
+        "duration": "90 days"
+      },
+      {
+        "name": "dbln",
+        "duration": "2 years"
+      },
+      {
+        "name": "aks",
+        "duration": "30 days"
+      },
+      {
+        "name": "aksb",
+        "duration": "30 minutes"
+      },
+      {
+        "name": "sfau",
+        "duration": "1 day"
+      },
+      {
+        "name": "ick",
+        "duration": "2 years"
+      },
+      {
+        "name": "csm",
+        "duration": "90 days"
+      },
+      {
+        "name": "s",
+        "duration": "90 days"
+      },
+      {
+        "name": "datr",
+        "duration": "2 years"
+      },
+      {
+        "name": "sb",
+        "duration": "2 years"
+      },
+      {
+        "name": "fr",
+        "duration": "90 days"
+      },
+      {
+        "name": "… and 11 more",
+        "duration": "see provider"
       }
     ],
     "pages": [
