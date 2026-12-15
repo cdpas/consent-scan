@@ -1,0 +1,68 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { CONFIG_FILE, DEFAULT_CONFIG, findBuildDir, loadConfig, saveConfig } from "./config.js";
+import { scanDir } from "./scan.js";
+import { classify } from "./classify.js";
+import { writeOutputs } from "./generate.js";
+
+const HELP = `consent-scan: find third-party scripts in your built site and generate consent config + policy.
+
+  consent-scan init       create ${CONFIG_FILE} and add scripts to package.json
+  consent-scan scan       list what the build loads from third parties
+  consent-scan generate   write banner config, cookie table and policy (see outDir)
+  consent-scan check      for postbuild/CI: exit 1 on unclassified or unblocked third-party resources
+
+Options: --dir <build folder>   --json`;
+
+function run(cwd, args) {
+  const cfg = loadConfig(cwd);
+  const di = args.indexOf("--dir");
+  const dir = di >= 0 ? join(cwd, args[di + 1]) : findBuildDir(cfg, cwd);
+  if (!dir || !existsSync(dir)) throw new Error("No build folder found. Build the site first or set buildDir in " + CONFIG_FILE + " (or use --dir).");
+  return { cfg, dir, result: classify(scanDir(dir), cfg) };
+}
+
+function printResult(result) {
+  for (const s of result.services) {
+    console.log(`  [${s.category}] ${s.service.name}  (${new Set(s.items.map((i) => i.file)).size} page(s))`);
+  }
+  for (const u of result.unclassified) console.log(`  [UNCLASSIFIED] ${u.host}  e.g. ${u.items[0].tag} on ${u.items[0].file}`);
+}
+
+export function main(args, cwd = process.cwd(), out = console) {
+  const cmd = args[0];
+  if (!cmd || cmd === "help" || cmd === "--help") { out.log(HELP); return 0; }
+  if (cmd === "init") {
+    if (!existsSync(join(cwd, CONFIG_FILE))) saveConfig(DEFAULT_CONFIG, cwd);
+    const pj = join(cwd, "package.json");
+    if (existsSync(pj)) {
+      const j = JSON.parse(readFileSync(pj, "utf8"));
+      j.scripts = j.scripts || {};
+      j.scripts["consent:scan"] ||= "consent-scan scan";
+      j.scripts["consent:build"] ||= "consent-scan generate";
+      j.scripts["postbuild"] ||= "consent-scan check";
+      writeFileSync(pj, JSON.stringify(j, null, 2) + "\n");
+    }
+    out.log(`Created ${CONFIG_FILE} (edit siteUrl and controller) and added scripts to package.json.`);
+    return 0;
+  }
+  const { cfg, dir, result } = run(cwd, args);
+  if (args.includes("--json") && cmd === "scan") { out.log(JSON.stringify({ services: result.services.map((s) => ({ id: s.service.id, category: s.category })), unclassified: result.unclassified.map((u) => u.host) }, null, 2)); return 0; }
+  if (cmd === "scan") { out.log(`Scanned ${dir}`); printResult(result); if (!result.services.length && !result.unclassified.length) out.log("  no third-party resources found"); return 0; }
+  if (cmd === "generate") {
+    const o = writeOutputs(result, cfg, cwd);
+    out.log(`Wrote ${o}`);
+    if (result.unclassified.length) out.log(`Warning: ${result.unclassified.length} unclassified host(s); add them to "hosts" in ${CONFIG_FILE}.`);
+    return 0;
+  }
+  if (cmd === "check") {
+    let bad = 0;
+    for (const u of result.unclassified) { out.error(`consent-scan: unclassified third-party host ${u.host} (${u.items[0].tag} in ${u.items[0].file}). Add it to "hosts" or "ignore" in ${CONFIG_FILE}.`); bad++; }
+    const seen = new Set();
+    for (const b of result.unblocked) { const k = b.service.id + b.item.file + b.item.tag; if (seen.has(k)) continue; seen.add(k); out.error(`consent-scan: ${b.service.name} loads before consent (${b.item.tag} in ${b.item.file}). Block it until consent: scripts need type="text/plain" data-category="...", iframes need data-src instead of src. Or set "enabled": false for it in ${CONFIG_FILE}.`); bad++; }
+    if (!bad) out.log(`consent-scan: ok (${result.services.length} service(s) classified, all blocked until consent)`);
+    return bad ? 1 : 0;
+  }
+  out.error(`Unknown command: ${cmd}\n`); out.log(HELP);
+  return 2;
+}

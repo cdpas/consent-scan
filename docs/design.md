@@ -11,14 +11,14 @@ consent. Paid tools (Cookiebot, CookieYes) crawl the live site and write the pol
 and subscription based. Nobody covers the build-time, in-repo version.
 
 ## Shape
-npm dev dependency, TypeScript, MIT, Node >= 20. Works on the build output folder, so it is
+npm dev dependency, plain ES modules (JavaScript, zero runtime dependencies, tests with node:test), MIT, Node >= 20. Works on the build output folder, so it is
 framework independent (Astro, Vite, Next static export, plain HTML, PHP templates later).
 
 ### Commands
 - `init`: writes `consent.config.json`, adds scripts to `package.json`.
 - `scan`: walks the build folder, parses HTML (and inline scripts / linked JS for known loaders),
   prints every third-party resource found and its classification.
-- `generate`: writes the banner config, a cookie table and a privacy-policy section.
+- `generate`: writes the banner config, a cookie table and a privacy-policy section (English only in v1; see docs/adding-a-language.md).
 - `check`: for `postbuild` and CI. Exit code 1 if any third-party resource is unclassified or if a
   blocked script is still loaded without the consent attribute.
 
@@ -59,11 +59,11 @@ Runtime crawling, WordPress plugin, hosted dashboard, cookie lifetime measuremen
 README states clearly: generated text is a template, the site owner is responsible.
 
 ## Milestones
-1. Fixture sites + HTML scanner + tracker DB with ~30 common services (GA4, GTM, Meta Pixel,
+1. (done) Fixture sites + HTML scanner + tracker DB with ~30 common services (GA4, GTM, Meta Pixel,
    YouTube, Vimeo, Hotjar, Clarity, Google Fonts, Maps, Stripe, Mailchimp, ...).
 2. `check` with exit codes and readable report; GitHub Action example.
 3. Banner config + script blocking for vanilla-cookieconsent.
-4. Policy generator (English, Greek, Italian first).
+4. Policy generator, English only in v1, with a guide for adding languages (docs/adding-a-language.md).
 5. `scan --browser` runtime pass.
 6. Publish to npm after review by the owner.
 

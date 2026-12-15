@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync, cpSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { scanDir } from "../src/scan.js";
+import { classify } from "../src/classify.js";
+import { main } from "../src/cli.js";
+
+const fx = (n) => new URL(`./fixtures/${n}/`, import.meta.url).pathname;
+const cfg = { siteUrl: "https://mysite.test", hosts: {}, ignore: [] };
+const ids = (r) => r.services.map((s) => s.service.id).sort();
+const quiet = { log() {}, error() {} };
+
+test("clean site has no third-party resources", () => {
+  const r = classify(scanDir(fx("clean")), cfg);
+  assert.deepEqual(r.services, []);
+  assert.deepEqual(r.unclassified, []);
+});
+
+test("tracked site: finds known services and the unknown host", () => {
+  const r = classify(scanDir(fx("tracked")), cfg);
+  assert.deepEqual(ids(r), ["ga4", "google-fonts", "meta-pixel", "youtube"]);
+  assert.deepEqual(r.unclassified.map((u) => u.host), ["cdn.unknown-tracker.io"]);
+  assert.ok(r.unblocked.length >= 3);
+});
+
+test("blocked site: non-necessary services are blocked, necessary ones are not flagged", () => {
+  const r = classify(scanDir(fx("blocked")), cfg);
+  assert.deepEqual(ids(r), ["ga4", "stripe", "youtube"]);
+  assert.deepEqual(r.unblocked, []);
+});
+
+test("config can classify unknown hosts and override services", () => {
+  const c = { ...cfg, hosts: { "cdn.unknown-tracker.io": { name: "Mystery", category: "analytics" } }, services: { "google-fonts": { enabled: false } } };
+  const r = classify(scanDir(fx("tracked")), c);
+  assert.deepEqual(r.unclassified, []);
+  assert.ok(!ids(r).includes("google-fonts"));
+});
+
+test("check exits 1 on tracked, 0 on clean and blocked; generate writes English policy", () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-"));
+  writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site" }));
+  cpSync(fx("tracked"), join(d, "site"), { recursive: true });
+  assert.equal(main(["check"], d, quiet), 1);
+  cpSync(fx("blocked"), join(d, "site"), { recursive: true, force: true });
+  // the tracked index.html was overwritten by the blocked one
+  assert.equal(main(["check"], d, quiet), 0);
+  assert.equal(main(["generate"], d, quiet), 0);
+  const md = readFileSync(join(d, "consent", "policy.en.md"), "utf8");
+  assert.match(md, /Google Analytics 4/);
+  assert.match(md, /Stripe/);
+  const banner = readFileSync(join(d, "consent", "banner.config.js"), "utf8");
+  assert.match(banner, /"analytics"/);
+  assert.match(banner, /\/\^_ga/);
+});
+
+test("missing language file gives a helpful error", () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-"));
+  writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site", languages: ["xx"] }));
+  cpSync(fx("clean"), join(d, "site"), { recursive: true });
+  assert.throws(() => main(["generate"], d, quiet), /adding-a-language/);
+});
+
+test("every bundled language file has the same keys as en.json", async () => {
+  const { readdirSync } = await import("node:fs");
+  const dir = new URL("../src/i18n/", import.meta.url).pathname;
+  const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" ? keys(v, p + k + ".") : [p + k])).sort();
+  const en = keys(JSON.parse(readFileSync(join(dir, "en.json"), "utf8")));
+  for (const f of readdirSync(dir)) assert.deepEqual(keys(JSON.parse(readFileSync(join(dir, f), "utf8"))), en, f);
+});

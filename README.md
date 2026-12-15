@@ -1,6 +1,6 @@
 # consent-scan
 
-> Status: design stage. Nothing works yet. See [docs/design.md](docs/design.md).
+> Status: early prototype (milestone 1). Scan, check and generate work on built HTML. Design: [docs/design.md](docs/design.md).
 
 A build-time consent scanner for frontend projects. It reads the built site, finds every
 third-party script, iframe and pixel, matches them against a tracker database, and generates:
@@ -22,3 +22,26 @@ Meant to be added as a dev dependency, with a few scripts in `package.json`:
 ```
 
 Not legal advice: the generated text is a template built from what the scan detected.
+
+## Try it
+
+```
+npm i -D consent-scan        # not published yet; use a local checkout for now
+npx consent-scan init        # writes consent.config.json, adds scripts to package.json
+npm run build && npx consent-scan scan
+npx consent-scan generate    # writes ./consent/ (banner config, cookie table, policy.en.md/html)
+```
+
+`check` runs as `postbuild` and fails the build when it finds a third-party host it does not know
+or a non-necessary service that is not blocked until consent.
+
+## Languages
+
+English only. Adding another language needs no code, see [docs/adding-a-language.md](docs/adding-a-language.md).
+
+## Limits
+
+- Static scan of built HTML only (runtime-injected scripts are not seen yet).
+- The service database (`src/data/services.json`, 30 entries) was written from public provider
+  documentation and must be verified before relying on it. Cookie names and durations change.
+- Output targets vanilla-cookieconsent v3 first.

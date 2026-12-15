@@ -1,0 +1,39 @@
+{
+  "language": "en",
+  "banner": {
+    "title": "We use cookies",
+    "description": "This site uses cookies and similar technologies. Necessary ones keep the site working. Others are only used if you agree. You can change your choice at any time.",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "showPreferences": "Choose"
+  },
+  "preferences": {
+    "title": "Cookie preferences",
+    "intro": "Choose which categories you allow. Necessary cookies cannot be switched off.",
+    "save": "Save choices",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "close": "Close"
+  },
+  "categories": {
+    "necessary": { "title": "Necessary", "description": "Needed for the site to work and to keep it secure. No consent is required." },
+    "preferences": { "title": "Preferences", "description": "Remember your settings and load things such as fonts or chat." },
+    "analytics": { "title": "Analytics", "description": "Help us understand how the site is used so we can improve it." },
+    "marketing": { "title": "Marketing", "description": "Measure advertising and show you relevant ads." },
+    "embedded-media": { "title": "Embedded media", "description": "Videos, maps and posts from other sites. These providers may set cookies and receive your IP address." }
+  },
+  "policy": {
+    "heading": "Cookies and similar technologies",
+    "intro": "This website uses the services listed below. Each is placed in a category. Except for necessary ones, a service is only loaded after you agree in the cookie banner. You can change or withdraw your choice at any time.",
+    "controller": "Controller: {name}, {address}. Contact: {email}.",
+    "category": "Category",
+    "service": "Service",
+    "provider": "Provider",
+    "purpose": "Purpose",
+    "cookies": "Cookies (duration)",
+    "moreInfo": "Provider privacy policy",
+    "none": "No cookies set by this service, but your IP address is sent to the provider.",
+    "noServices": "No third-party services were detected on this website.",
+    "generated": "Generated on {date} by consent-scan from the site content. Review it before publishing."
+  }
+}
