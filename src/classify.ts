@@ -64,6 +64,12 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
       }
     }
   }
+  // Services the owner declared (seen only at runtime, e.g. embeds rendered by Vue/React).
+  for (const [id, o] of Object.entries(config.services ?? {})) {
+    const svc = SERVICES.find((s) => s.id === id);
+    if (o.include && o.enabled !== false && svc && !byService.has(id))
+      byService.set(id, { service: svc, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] });
+  }
   const services = [...byService.values()];
   const all = [...unknown.values()];
   const images = config.imageHosts === "fail" ? [] : all.filter((u) => u.items.every((i) => i.tag === "img"));

@@ -291,6 +291,49 @@ Cookiebot automatic mode, it does not report "loads before consent" and prints a
 every service, so you can use the generated cookie table for your policy. Set `"blocking": "manual"`
 to always check the markup, or `"blocking": "external"` if some other tool does the blocking.
 
+### Nuxt (SPA or static generate)
+
+Working example: [`examples/nuxt`](examples/nuxt). Three pieces:
+
+```ts
+// nuxt.config.ts: the generated head snippet must be the first script in <head>
+import { readFileSync, existsSync } from "node:fs";
+const head = existsSync("consent/head.html") ? readFileSync("consent/head.html", "utf8") : "";
+export default defineNuxtConfig({
+  css: ["vanilla-cookieconsent/dist/cookieconsent.css", "~/consent/theme.css"],
+  app: { head: { script: [{ innerHTML: head.replace(/^\s*<script>|<\/script>\s*$/g, ""), tagPriority: "critical" }] } }
+});
+```
+
+```ts
+// plugins/consent.client.ts: banner, Consent Mode, delayed tags, embeds
+import "~/consent/init.js";
+export default defineNuxtPlugin(() => {});
+```
+
+```vue
+<!-- pages/cookies.vue: the generated policy section -->
+<script setup lang="ts">import policy from "~/consent/policy.en.html?raw";</script>
+<template><div v-html="policy" /></template>
+```
+
+Use `"buildDir": ".output/public"` and run the check after `nuxt generate` (`"postgenerate": "consent-scan check"`).
+
+### Vite / React / Vue / Svelte (single-page app)
+
+Working example: [`examples/vite-spa`](examples/vite-spa). Put `consent/head.html`'s script first in `index.html`,
+`import "../consent/init.js"` (plus the two CSS files) in your entry file, and render `consent/policy.en.html` on your policy route.
+
+### What a static scan cannot see in an SPA
+
+Components render embeds and tags with JavaScript, so they are not in the built HTML. Run `consent-scan runtime`: it opens the
+app, reports every service found only at runtime, and fails when an embed or tag waits for a category the banner does not have
+(nobody could ever allow it). List those services in `consent.config.json` so the banner and the policy include them:
+
+```json
+{ "services": { "youtube": { "include": true } } }
+```
+
 ## Adjust the results (`consent.config.json`)
 
 ```json

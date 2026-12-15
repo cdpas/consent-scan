@@ -6,7 +6,7 @@ import { hostOf, walk } from "./scan.js";
 import type { Category, Config } from "./types.js";
 
 /** What the browser did in one scenario (nothing chosen, accepted all, rejected all). */
-export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[]; storage?: string[] }
+export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[]; storage?: string[]; waitingCategories?: string[] }
 
 export interface HostInfoRt { host: string; service?: string; category?: Category; url?: string }
 export interface RuntimeFindings {
@@ -83,7 +83,7 @@ function trackerKey(name: string): boolean {
 }
 
 export function analyze(before: Observation, accepted: Observation, rejected: Observation, firstParty: string[], known: Config["hosts"] = {}, necessaryStorageKeys: string[] = []): RuntimeFindings {
-  const necessaryStorage = necessaryStorageKeys.map((k) => new RegExp("^" + k.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$"));
+  const necessaryStorage = [...necessaryStorageKeys, "vue-router:*", "nuxt*", "__nuxt*", "astro:*", "cc_cookie"].map((k) => new RegExp("^" + k.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$"));
   const nonNecessary = (h: HostInfoRt) => h.category !== undefined && h.category !== "necessary";
   const unknown = (h: HostInfoRt) => h.category === undefined;
   const b = thirdParties(before.requests, firstParty, known);
@@ -204,14 +204,17 @@ async function observe(browser: any, base: string, path: string, action: "none" 
     const keys = (s: Storage, p: string) => { const o: string[] = []; for (let i = 0; i < s.length; i++) o.push(p + s.key(i)); return o; };
     try { return [...keys(localStorage, "local:"), ...keys(sessionStorage, "session:")]; } catch { return []; }
   }).catch(() => []);
+  // Categories that tags and embeds on the page wait for (they must exist in the banner, or nobody can allow them).
+  const waitingCategories: string[] = await page.$$eval('iframe[data-src]:not([src]), script[type="text/plain"][data-category]',
+    (els: any[]) => els.map((e) => e.getAttribute("data-category") || "embedded-media")).catch(() => []);
   // Same-site links, to find more pages (single-page apps have only one HTML file).
   const links: string[] = await page.$$eval("a[href]", (as: any[]) => as.map((a) => a.href)).catch(() => []);
   await ctx.close();
   const ownLinks = links.filter((l) => hostOf(l) === siteHost).map((l) => l.replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0] || "/");
-  return { requests, cookies, storage, links: [...new Set(ownLinks)], images: [...new Set(images)] };
+  return { requests, cookies, storage, links: [...new Set(ownLinks)], images: [...new Set(images)], waitingCategories: [...new Set(waitingCategories)] };
 }
 
-export interface PageResult { path: string; banner: boolean; findings: RuntimeFindings; imageHosts: string[] }
+export interface PageResult { path: string; banner: boolean; findings: RuntimeFindings; imageHosts: string[]; waitingCategories: string[] }
 
 /** Scan the build folder (served locally) or, with `url`, a deployed site. */
 export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOptions & { url?: string } = {}): Promise<PageResult[]> {
@@ -235,7 +238,7 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
       const banner = !accepted.bannerMissing;
       // No banner: what loads without any choice is all there is.
       const rejected = banner ? await observe(browser, srv.url, p, "reject", cfg, opt, firstParty) : before;
-      out.push({ path: p, banner, imageHosts: [...new Set([...(before.images ?? []), ...(accepted.images ?? [])])].filter((h) => !firstParty.some((f) => h === f || h.endsWith("." + f))), findings: analyze(before, banner ? accepted : before, rejected, firstParty, cfg.hosts, cfg.runtime.necessaryStorage) });
+      out.push({ path: p, banner, waitingCategories: before.waitingCategories ?? [], imageHosts: [...new Set([...(before.images ?? []), ...(accepted.images ?? [])])].filter((h) => !firstParty.some((f) => h === f || h.endsWith("." + f))), findings: analyze(before, banner ? accepted : before, rejected, firstParty, cfg.hosts, cfg.runtime.necessaryStorage) });
       if (!fixed.length) for (const l of before.links ?? []) if (!done.has(l) && !/\.(?!html?$)[a-z0-9]{1,5}$/i.test(l)) queue.push(l);
     }
     return out;

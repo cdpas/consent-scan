@@ -1,0 +1,20 @@
+{
+  "siteUrl": "https://nuxt-example.test",
+  "buildDir": ".output/public",
+  "languages": [
+    "en"
+  ],
+  "outDir": "consent",
+  "controller": {
+    "name": "Example Ltd",
+    "address": "1 Main St, Athens",
+    "email": "privacy@nuxt-example.test"
+  },
+  "ignore": [],
+  "hosts": {},
+  "services": {
+    "youtube": {
+      "include": true
+    }
+  }
+}

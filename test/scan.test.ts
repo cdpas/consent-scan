@@ -213,3 +213,9 @@ test("runtime: tracker storage is a violation, other storage is to review", () =
   assert.deepEqual(f.storageToReview, ["local:theme"]);
   assert.ok(hasViolations(f));
 });
+
+test("services can be included although the static scan cannot see them", () => {
+  const r = classify([], { ...cfg, services: { youtube: { include: true } } });
+  assert.deepEqual(ids(r), ["youtube"]);
+  assert.equal(r.services[0]?.category, "embedded-media");
+});

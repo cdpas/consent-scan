@@ -5,7 +5,7 @@ import { scanDir } from "./scan.js";
 import { classify } from "./classify.js";
 import { manifest, writeOutputs } from "./generate.js";
 import { enrich, loadDb, updateDb } from "./ocdb.js";
-import { hasViolations, runtimeScan } from "./runtime.js";
+import { runtimeScan } from "./runtime.js";
 import type { Config, Out, Result } from "./types.js";
 
 const HELP = `consent-scan: find third-party scripts in your built site and generate consent config + policy.
@@ -94,6 +94,13 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
       f.unknownCookies.forEach((c) => unknownCookies.add(c));
       f.servicesAfterAccept.forEach((s) => services.add(s));
     }
+    // Every category a tag or embed waits for must exist in the banner, or visitors can never allow it.
+    const bannerFile = join(cwd, cfg0.outDir, "banner.config.js");
+    const bannerCats = existsSync(bannerFile) ? [...readFileSync(bannerFile, "utf8").matchAll(/^    "([\w-]+)": \{/gm)].map((m) => m[1]!) : [];
+    if (bannerCats.length) for (const p of pages) for (const c of p.waitingCategories) if (!bannerCats.includes(c)) {
+      out.error(`runtime: ${p.path}: something waits for "${c}" consent, but the banner has no "${c}" category, so visitors can never allow it. List the service under "services" with "include": true (e.g. "youtube": {"include": true}) and run consent:build.`);
+      bad++;
+    }
     const imgHosts = [...new Set(pages.flatMap((p) => p.imageHosts))];
     if (imgHosts.length) out.log(`Image-only hosts (they see the visitor IP address, set no cookies): ${imgHosts.join(", ")}`);
     const noBanner = pages.filter((p) => !p.banner).map((p) => p.path);
@@ -106,11 +113,11 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
     out.log(`After "accept all": services seen: ${[...services].join(", ") || "none"}`);
     const static0 = new Set(dir0 && existsSync(dir0) ? classify(scanDir(dir0), cfg0).services.map((s) => s.service.id) : []);
     const injected = [...services].filter((s) => !static0.has(s));
-    if (injected.length && static0.size) out.log(`Found only at runtime (not in the static scan): ${injected.join(", ")}. List them under "hosts"/"services" or load them with consent.`);
+    if (injected.length) out.log(`Found only at runtime (not in the static scan): ${injected.join(", ")}. Add each under "services" with "include": true, e.g. "${injected[0]}": {"include": true}, so the banner and the policy list it.`);
     if (unknownHosts.size) out.log(`Unknown hosts after accept: ${[...unknownHosts].join(", ")}. Add them under "hosts" in ${CONFIG_FILE}.`);
     if (unknownCookies.size) out.log(`Cookies not explained by any known service: ${[...unknownCookies].join(", ")}`);
     if (!args.includes("--live")) out.log("Note: third-party requests were recorded and blocked (no test hits in your analytics). Tags that third-party scripts load themselves are not seen; use --live for that on a staging copy.");
-    out.log(hasViolations({ beforeConsent: pages.flatMap((p) => p.findings.beforeConsent), afterReject: pages.flatMap((p) => p.findings.afterReject), cookiesBeforeConsent: pages.flatMap((p) => p.findings.cookiesBeforeConsent), cookiesAfterReject: pages.flatMap((p) => p.findings.cookiesAfterReject), trackerStorage: pages.flatMap((p) => p.findings.trackerStorage), storageToReview: [], unknownAfterAccept: [], unknownBeforeConsent: [], unknownAfterReject: [], unknownCookies: [], servicesAfterAccept: [] }) ? `consent-scan runtime: ${bad} problem(s)` : (pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${pages.length} page(s): nothing before consent, nothing after reject)`));
+    out.log(bad ? `consent-scan runtime: ${bad} problem(s)` : pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${pages.length} page(s): nothing before consent, nothing after reject)`);
     return bad ? 1 : 0;
   }
   const { cfg, dir, result } = run(cwd, args);

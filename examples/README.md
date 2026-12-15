@@ -1,6 +1,7 @@
 # Examples
 
 - [`astro/`](astro): static site generation (SSG) with Astro. Policy page is an Astro page.
+- [`nuxt/`](nuxt): Nuxt (SPA / static generate); `npm run generate` instead of build.
 - [`vite-spa/`](vite-spa): single-page app with Vite (works the same for React, Vue, Svelte).
 
 Both use `"consent-scan": "file:../.."` so they run against this checkout. In your own project use the published package.
