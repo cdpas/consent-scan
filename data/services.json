@@ -649,5 +649,74 @@
   "ocdb": [
    "Cloudflare"
   ]
+ },
+ {
+  "id": "iubenda",
+  "name": "iubenda (consent manager)",
+  "provider": "iubenda S.r.l.",
+  "category": "necessary",
+  "domains": [
+   "cs.iubenda.com",
+   "cdn.iubenda.com",
+   "iubenda.com"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "stores your cookie choice",
+  "policyUrl": "https://www.iubenda.com/en/privacy-and-cookie-policy-generator/"
+ },
+ {
+  "id": "cookiebot",
+  "name": "Cookiebot (consent manager)",
+  "provider": "Usercentrics A/S",
+  "category": "necessary",
+  "domains": [
+   "consent.cookiebot.com",
+   "consentcdn.cookiebot.com"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "stores your cookie choice",
+  "policyUrl": "https://www.cookiebot.com/en/privacy-policy/"
+ },
+ {
+  "id": "onetrust",
+  "name": "OneTrust (consent manager)",
+  "provider": "OneTrust",
+  "category": "necessary",
+  "domains": [
+   "cdn.cookielaw.org",
+   "onetrust.com"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "stores your cookie choice",
+  "policyUrl": "https://www.onetrust.com/privacy/"
+ },
+ {
+  "id": "usercentrics",
+  "name": "Usercentrics (consent manager)",
+  "provider": "Usercentrics GmbH",
+  "category": "necessary",
+  "domains": [
+   "app.usercentrics.eu"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "stores your cookie choice",
+  "policyUrl": "https://usercentrics.com/privacy-policy/"
+ },
+ {
+  "id": "cookieyes",
+  "name": "CookieYes (consent manager)",
+  "provider": "CookieYes Ltd",
+  "category": "necessary",
+  "domains": [
+   "cdn-cookieyes.com"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "stores your cookie choice",
+  "policyUrl": "https://www.cookieyes.com/privacy-policy/"
  }
 ]

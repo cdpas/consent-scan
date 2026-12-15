@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync, cpSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PKG_ROOT } from "../src/paths.js";
-import { scanDir } from "../src/scan.js";
+import { scanDir, scanHtml } from "../src/scan.js";
 import { classify } from "../src/classify.js";
 import type { Result } from "../src/types.js";
 import { main } from "../src/cli.js";
@@ -95,4 +95,15 @@ test("Open Cookie Database: CSV parsing, filtering, enrichment and stale detecti
   await main(["generate"], d, quiet);
   assert.equal(await main(["check"], d, quiet), 0);
   assert.match(readFileSync(join(d, "consent", "policy.en.md"), "utf8"), /_gat_\* \(1 minute\)/);
+});
+
+test("a runtime blocker (iubenda auto-blocking) is detected, so unblocked tags are not reported", () => {
+  const html = '<script src="https://cs.iubenda.com/autoblocking/1.js"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-ABC123DEF4"></script>';
+  const res = scanHtml(html, "i.html");
+  const auto = classify(res, cfg);
+  assert.equal(auto.externalBlocking, "iubenda auto-blocking");
+  assert.deepEqual(auto.unblocked, []);
+  assert.ok(ids(auto).includes("iubenda") && ids(auto).includes("ga4"));
+  const manual = classify(res, { ...cfg, blocking: "manual" as const });
+  assert.equal(manual.unblocked.length, 1);
 });

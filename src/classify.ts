@@ -56,6 +56,18 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
     }
   }
   const services = [...byService.values()];
-  const unblocked = services.filter((s) => s.category !== "necessary").flatMap((s) => s.items.filter((i) => !i.blocked).map((i) => ({ service: s.service, item: i })));
-  return { services, unclassified: [...unknown.values()], unblocked };
+  const external = externalBlocker(resources, config.blocking ?? "detect");
+  const unblocked = external ? [] : services.filter((s) => s.category !== "necessary").flatMap((s) => s.items.filter((i) => !i.blocked).map((i) => ({ service: s.service, item: i })));
+  return { services, unclassified: [...unknown.values()], unblocked, ...(external ? { externalBlocking: external } : {}) };
+}
+
+/** A consent manager that blocks third-party scripts in the browser (so the static HTML shows them unblocked). */
+function externalBlocker(resources: Resource[], mode: "detect" | "manual" | "external"): string {
+  if (mode === "manual") return "";
+  if (mode === "external") return "an external consent manager";
+  for (const r of resources) {
+    if (r.url.includes("iubenda.com/autoblocking")) return "iubenda auto-blocking";
+    if (r.tag === "script" && r.url.includes("consent.cookiebot.com") && (r.attrs["data-blockingmode"] || "").toLowerCase() === "auto") return "Cookiebot automatic blocking";
+  }
+  return "";
 }

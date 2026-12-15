@@ -14,6 +14,7 @@ export const DEFAULT_CONFIG: Config = {
   ignore: [],
   hosts: {},
   services: {},
+  blocking: "detect",
   cookieDatabaseUrl: "https://raw.githubusercontent.com/jkwakman/Open-Cookie-Database/master/open-cookie-database.csv",
   maxCookiesPerService: 15
 };

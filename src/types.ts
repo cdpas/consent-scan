@@ -40,6 +40,8 @@ export interface Config {
   ignore: string[];
   hosts: Record<string, HostInfo>;
   services: Record<string, ServiceOverride>;
+  /** detect: notice a consent manager that blocks at runtime (iubenda, Cookiebot auto mode); manual: always require markup; external: blocking is handled elsewhere. */
+  blocking: "detect" | "manual" | "external";
   cookieDatabaseUrl: string;
   maxCookiesPerService: number;
 }
@@ -55,6 +57,8 @@ export interface Result {
   services: Detected[];
   unclassified: { host: string; items: Resource[] }[];
   unblocked: { service: Detected["service"]; item: Resource }[];
+  /** Set when something else blocks scripts at runtime, so `unblocked` is not reported. */
+  externalBlocking?: string;
 }
 
 export interface Strings {

@@ -223,6 +223,15 @@ git add consent && git commit -m "Update cookie database"
 - Another source: set `cookieDatabaseUrl` in `consent.config.json`. Long lists are cut after `maxCookiesPerService` (default 15) with "and N more".
 - Run the update now and then (for example monthly, or in a scheduled CI job that opens a pull request).
 
+## Sites that already use a consent manager (iubenda, Cookiebot, ...)
+
+Some managers block scripts **in the browser** (iubenda "auto-blocking", Cookiebot automatic mode), so the
+static HTML still shows the tags unblocked. consent-scan recognises these (iubenda, Cookiebot, OneTrust,
+Usercentrics, CookieYes are in the service list as "necessary") and, when it sees iubenda auto-blocking or
+Cookiebot automatic mode, it does not report "loads before consent" and prints a note instead. It still lists
+every service, so you can use the generated cookie table for your policy. Set `"blocking": "manual"`
+to always check the markup, or `"blocking": "external"` if some other tool does the blocking.
+
 ## Adjust the results (`consent.config.json`)
 
 ```json

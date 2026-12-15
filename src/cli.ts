@@ -78,6 +78,7 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
       out.error(`consent-scan: ${cfg.outDir}/ is missing or out of date (the site now loads different services). Run "npm run consent:build" and commit ${cfg.outDir}/.`);
       bad++;
     }
+    if (result.externalBlocking) out.log(`consent-scan: note: blocking is done by ${result.externalBlocking} in the browser. It cannot be verified in the static HTML, so "loads before consent" is not reported. Set "blocking": "manual" in ${CONFIG_FILE} to check the markup instead.`);
     if (!bad) out.log(`consent-scan: ok (${result.services.length} service(s) classified, all blocked until consent)`);
     return bad ? 1 : 0;
   }
