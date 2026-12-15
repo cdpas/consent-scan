@@ -5,7 +5,7 @@ comes from one JSON file per language, so adding a language is a translation job
 
 ## Steps
 
-1. Copy `src/i18n/en.json` to a new file named with the language code, for example `el.json`
+1. Copy `i18n/en.json` to a new file named with the language code, for example `el.json`
    (Greek) or `it.json` (Italian). Use the same two-letter code the banner library expects.
 2. Translate the **values**. Do not change the keys. Keep placeholders such as `{name}`, `{address}`,
    `{email}` and `{date}` exactly as they are.
@@ -33,12 +33,12 @@ If you do not want to change this package, put the file in your project and poin
 
 ## Contributing a language
 
-Open a pull request that adds `src/i18n/<code>.json`. Please have a native speaker read the
+Open a pull request that adds `i18n/<code>.json`. Please have a native speaker read the
 `policy` section: it is legal-adjacent text, so wording matters more than in the banner.
 The tests check that every language file has exactly the same keys as `en.json`.
 
 ## What is not translated
 
 Service names, provider names, cookie names and the short "purpose" of each service in
-`src/data/services.json` are in English for now. Translating those is planned as a separate
+`data/services.json` are in English for now. Translating those is planned as a separate
 step, because there are many of them and they change often.

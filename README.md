@@ -42,6 +42,10 @@ English only. Adding another language needs no code, see [docs/adding-a-language
 ## Limits
 
 - Static scan of built HTML only (runtime-injected scripts are not seen yet).
-- The service database (`src/data/services.json`, 30 entries) was written from public provider
+- The service database (`data/services.json`, 30 entries) was written from public provider
   documentation and must be verified before relying on it. Cookie names and durations change.
 - Output targets vanilla-cookieconsent v3 first.
+
+## Development
+
+TypeScript (strict). `npm run build` compiles to `dist/`, `npm test` builds and runs the tests.

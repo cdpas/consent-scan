@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync, cpSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { PKG_ROOT } from "../src/paths.js";
 import { scanDir } from "../src/scan.js";
 import { classify } from "../src/classify.js";
+import type { Result } from "../src/types.js";
 import { main } from "../src/cli.js";
 
-const fx = (n) => new URL(`./fixtures/${n}/`, import.meta.url).pathname;
-const cfg = { siteUrl: "https://mysite.test", hosts: {}, ignore: [] };
-const ids = (r) => r.services.map((s) => s.service.id).sort();
+const fx = (n: string) => join(PKG_ROOT, "test", "fixtures", n);
+const cfg = { siteUrl: "https://mysite.test", hosts: {}, ignore: [] as string[] };
+const ids = (r: Result) => r.services.map((s) => s.service.id).sort();
 const quiet = { log() {}, error() {} };
 
 test("clean site has no third-party resources", () => {
@@ -32,7 +34,7 @@ test("blocked site: non-necessary services are blocked, necessary ones are not f
 });
 
 test("config can classify unknown hosts and override services", () => {
-  const c = { ...cfg, hosts: { "cdn.unknown-tracker.io": { name: "Mystery", category: "analytics" } }, services: { "google-fonts": { enabled: false } } };
+  const c = { ...cfg, hosts: { "cdn.unknown-tracker.io": { name: "Mystery", category: "analytics" as const } }, services: { "google-fonts": { enabled: false } } };
   const r = classify(scanDir(fx("tracked")), c);
   assert.deepEqual(r.unclassified, []);
   assert.ok(!ids(r).includes("google-fonts"));
@@ -64,8 +66,8 @@ test("missing language file gives a helpful error", () => {
 
 test("every bundled language file has the same keys as en.json", async () => {
   const { readdirSync } = await import("node:fs");
-  const dir = new URL("../src/i18n/", import.meta.url).pathname;
-  const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" ? keys(v, p + k + ".") : [p + k])).sort();
+  const dir = join(PKG_ROOT, "i18n");
+  const keys = (o: Record<string, unknown>, p = ""): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && v ? keys(v as Record<string, unknown>, p + k + ".") : [p + k])).sort();
   const en = keys(JSON.parse(readFileSync(join(dir, "en.json"), "utf8")));
   for (const f of readdirSync(dir)) assert.deepEqual(keys(JSON.parse(readFileSync(join(dir, f), "utf8"))), en, f);
 });

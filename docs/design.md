@@ -11,7 +11,7 @@ consent. Paid tools (Cookiebot, CookieYes) crawl the live site and write the pol
 and subscription based. Nobody covers the build-time, in-repo version.
 
 ## Shape
-npm dev dependency, plain ES modules (JavaScript, zero runtime dependencies, tests with node:test), MIT, Node >= 20. Works on the build output folder, so it is
+npm dev dependency, TypeScript (strict), zero runtime dependencies, tests with node:test, MIT, Node >= 20. Works on the build output folder, so it is
 framework independent (Astro, Vite, Next static export, plain HTML, PHP templates later).
 
 ### Commands

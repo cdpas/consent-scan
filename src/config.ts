@@ -1,9 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Config } from "./types.js";
 
 export const CONFIG_FILE = "consent.config.json";
 
-export const DEFAULT_CONFIG = {
+export const DEFAULT_CONFIG: Config = {
   siteUrl: "https://example.com",
   buildDir: "",
   languages: ["en"],
@@ -15,18 +16,17 @@ export const DEFAULT_CONFIG = {
   services: {}
 };
 
-export function loadConfig(cwd = process.cwd()) {
+export function loadConfig(cwd = process.cwd()): Config {
   const p = join(cwd, CONFIG_FILE);
-  if (!existsSync(p)) return { ...DEFAULT_CONFIG, _missing: true };
+  if (!existsSync(p)) return { ...DEFAULT_CONFIG };
   return { ...DEFAULT_CONFIG, ...JSON.parse(readFileSync(p, "utf8")) };
 }
 
-export function saveConfig(cfg, cwd = process.cwd()) {
-  const { _missing, ...rest } = cfg;
-  writeFileSync(join(cwd, CONFIG_FILE), JSON.stringify(rest, null, 2) + "\n");
+export function saveConfig(cfg: Config, cwd = process.cwd()): void {
+  writeFileSync(join(cwd, CONFIG_FILE), JSON.stringify(cfg, null, 2) + "\n");
 }
 
-export function findBuildDir(cfg, cwd = process.cwd()) {
+export function findBuildDir(cfg: Config, cwd = process.cwd()): string {
   if (cfg.buildDir) return join(cwd, cfg.buildDir);
   for (const d of ["dist", "build", "out", "public", "_site"]) if (existsSync(join(cwd, d))) return join(cwd, d);
   return "";
