@@ -181,6 +181,28 @@ To run it as its own step:
 - run: npm run build        # includes postbuild: consent-scan check
 ```
 
+## Examples: SSG (Astro) and SPA (Vite / React / Vue)
+
+Two small, working projects are in [`examples/`](examples): [`astro/`](examples/astro) and [`vite-spa/`](examples/vite-spa).
+Each has the `package.json` scripts, a layout or `index.html` with a blocked script, the banner
+set-up, and a cookie-policy page that shows the generated table. Both were built and checked end to end.
+
+**SSG (Astro, Eleventy, Hugo, Next static export):** the build writes one HTML file per page, so the
+scanner sees everything you put in layouts and pages. Astro detail: use `is:inline` on third-party
+`<script>` tags (otherwise Astro bundles them and ignores `type="text/plain"`).
+
+**SPA (Vite + React/Vue/Svelte, CRA):** the build writes a single `index.html`. The scanner reads that
+file, so declare third-party tags **in `index.html`** with `type="text/plain" data-category`, not in
+JavaScript. Trackers that your own JS code loads at runtime (for example an `import` of an analytics
+SDK, or `document.createElement("script")`) are invisible to a static scan: start those from a
+`CookieConsent` callback (`onConsent`) and list the service under `hosts` in `consent.config.json`,
+so it still appears in the policy. The policy page in an SPA is just a route that renders
+`consent/policy.en.html`.
+
+First build in a fresh project: `npx consent-scan init` creates starter files in `consent/` so
+the `import ... from "../consent/banner.config.js"` line resolves. After that, the first
+`npm run build` tells you to run `npm run consent:build`, and from then on the loop in section 4 applies.
+
 ## Adjust the results (`consent.config.json`)
 
 ```json

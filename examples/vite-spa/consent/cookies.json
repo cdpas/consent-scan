@@ -1,0 +1,17 @@
+[
+  {
+    "id": "meta-pixel",
+    "name": "Meta Pixel",
+    "category": "marketing",
+    "provider": "Meta Platforms Ireland Ltd",
+    "cookies": [
+      {
+        "name": "_fbp",
+        "duration": "90 days"
+      }
+    ],
+    "pages": [
+      "index.html"
+    ]
+  }
+]

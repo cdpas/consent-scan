@@ -1,0 +1,32 @@
+---
+const { title } = Astro.props;
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+
+    <!--
+      Third-party scripts: "is:inline" keeps Astro from bundling them, and
+      type="text/plain" + data-category keeps them off until the visitor accepts that category.
+    -->
+    <script is:inline type="text/plain" data-category="analytics" async src="https://www.googletagmanager.com/gtag/js?id=G-EXAMPLE123"></script>
+    <script is:inline type="text/plain" data-category="analytics">
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments)}
+      gtag('js', new Date()); gtag('config', 'G-EXAMPLE123');
+    </script>
+
+    <!-- The banner: Astro bundles this, including the generated config. -->
+    <script>
+      import * as CookieConsent from "vanilla-cookieconsent";
+      import "vanilla-cookieconsent/dist/cookieconsent.css";
+      import config from "../../consent/banner.config.js";
+      CookieConsent.run(config);
+    </script>
+  </head>
+  <body>
+    <slot />
+    <footer><a href="/cookies">Cookie policy</a> · <button type="button" data-cc="show-preferencesModal">Cookie settings</button></footer>
+  </body>
+</html>

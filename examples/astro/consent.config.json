@@ -1,0 +1,10 @@
+{
+  "siteUrl": "https://astro-example.test",
+  "buildDir": "dist",
+  "languages": ["en"],
+  "outDir": "consent",
+  "controller": { "name": "Example Ltd", "address": "1 Main St, Athens", "email": "privacy@astro-example.test" },
+  "ignore": [],
+  "hosts": {},
+  "services": {}
+}

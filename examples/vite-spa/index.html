@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SPA + consent-scan</title>
+    <!-- SPA rule: put third-party tags here in index.html, not in JavaScript code. The scanner reads the built HTML. -->
+    <script type="text/plain" data-category="marketing">
+      !function(f,b,e,v,n,t,s){/* Meta Pixel loader */}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1234567890'); fbq('track', 'PageView');
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

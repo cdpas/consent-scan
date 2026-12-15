@@ -1,0 +1,10 @@
+{
+  "siteUrl": "https://spa-example.test",
+  "buildDir": "dist",
+  "languages": ["en"],
+  "outDir": "consent",
+  "controller": { "name": "Example Ltd", "address": "1 Main St, Athens", "email": "privacy@spa-example.test" },
+  "ignore": [],
+  "hosts": {},
+  "services": {}
+}

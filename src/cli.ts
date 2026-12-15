@@ -44,7 +44,9 @@ export function main(args: string[], cwd = process.cwd(), out: Out = console): n
       sc["postbuild"] ||= "consent-scan check";
       writeFileSync(pj, JSON.stringify(j, null, 2) + "\n");
     }
-    out.log(`Created ${CONFIG_FILE} (edit siteUrl and controller) and added scripts to package.json.`);
+    const cfg = loadConfig(cwd);
+    if (!existsSync(join(cwd, cfg.outDir, "banner.config.js"))) writeOutputs(classify([], cfg), cfg, cwd); // starter files, so imports work before the first scan
+    out.log(`Created ${CONFIG_FILE} (edit siteUrl and controller), starter files in ${cfg.outDir}/ and scripts in package.json.`);
     return 0;
   }
   const { cfg, dir, result } = run(cwd, args);

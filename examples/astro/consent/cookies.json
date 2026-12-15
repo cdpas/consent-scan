@@ -1,0 +1,41 @@
+[
+  {
+    "id": "ga4",
+    "name": "Google Analytics 4",
+    "category": "analytics",
+    "provider": "Google LLC",
+    "cookies": [
+      {
+        "name": "_ga",
+        "duration": "2 years"
+      },
+      {
+        "name": "_ga_*",
+        "duration": "2 years"
+      }
+    ],
+    "pages": [
+      "cookies/index.html",
+      "index.html"
+    ]
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube video",
+    "category": "embedded-media",
+    "provider": "Google LLC",
+    "cookies": [
+      {
+        "name": "VISITOR_INFO1_LIVE",
+        "duration": "6 months"
+      },
+      {
+        "name": "YSC",
+        "duration": "session"
+      }
+    ],
+    "pages": [
+      "index.html"
+    ]
+  }
+]
