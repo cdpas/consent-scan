@@ -15,14 +15,17 @@
     "build": "tsc",
     "pretest": "tsc",
     "test": "node --test dist/test/*.test.js",
-    "prepublishOnly": "npm test"
+    "prepublishOnly": "npm test",
+    "licenses": "node scripts/check-licenses.mjs"
   },
   "files": [
     "bin",
     "dist/src",
     "data",
     "i18n",
-    "docs"
+    "docs",
+    "NOTICE",
+    "CHANGELOG.md"
   ],
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -37,5 +40,20 @@
     "playwright-core": {
       "optional": true
     }
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cdpas/consent-scan.git"
+  },
+  "keywords": [
+    "gdpr",
+    "cookie-consent",
+    "cookies",
+    "privacy-policy",
+    "consent-mode",
+    "vanilla-cookieconsent",
+    "astro",
+    "nuxt",
+    "vite"
+  ]
 }

@@ -407,5 +407,8 @@ English only for now. Adding another language needs no code: [docs/adding-a-lang
 
 ## Development
 
-TypeScript (strict). `npm run build` compiles to `dist/`, `npm test` builds and runs the tests.
-MIT licence.
+TypeScript (strict). `npm run build` compiles to `dist/`, `npm test` builds and runs the tests,
+`npm run licenses` checks the licences of everything installed (consent-scan itself has no runtime dependencies).
+CI runs all three on Node 20, 22 and 24. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+MIT licence. Third-party data and tools are credited in [NOTICE](NOTICE).

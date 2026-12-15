@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+First version, not yet published to npm.
+
+### Added
+- `consent-scan scan | generate | check`: static scan of the built site (scripts, iframes, pixels, inline loaders),
+  classification against `data/services.json`, and a postbuild gate that fails when a tracker loads without consent
+  or the generated files are stale.
+- Generated files for [vanilla-cookieconsent](https://github.com/orestbida/cookieconsent) v3: banner config with
+  auto-clear of withdrawn cookies, `head.html` with Google Consent Mode v2 defaults, `init.js` (delayed tags with
+  `consentScan.whenAllowed`, Consent Mode updates, embed placeholders, floating settings button, reload on withdrawal),
+  `theme.css`, and the cookie policy section in Markdown and HTML (the consent cookie `cc_cookie` included).
+- `consent-scan update-db`: local copy of the Open Cookie Database (Apache-2.0) to complete cookie lists.
+- `consent-scan runtime`: opens the built site (or a deployed one with `--url`) in a headless browser, checks that
+  nothing third-party loads before consent or after "reject all", and reports cookies, localStorage and
+  sessionStorage set by trackers. Fails when an embed waits for a category the banner does not have.
+- Consent managers recognised (iubenda, Cookiebot, OneTrust, Usercentrics, CookieYes) with their own consent cookies.
+- Service list: 77 services (analytics, ad pixels, session recording, chat, forms, video and social embeds, CAPTCHAs,
+  payments, cookieless analytics). Services found only at runtime can be added with `"include": true`.
+- Examples for Astro (static), Vite single-page app and Nuxt; guide for adding languages (English included).
+- CI on Node 20, 22 and 24; licence check (`npm run licenses`): no runtime dependencies.

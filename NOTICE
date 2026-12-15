@@ -1,0 +1,19 @@
+consent-scan
+Copyright (c) 2026 cdpas. Licensed under the MIT License (see LICENSE).
+
+Third-party data and software used by consent-scan:
+
+- Open Cookie Database, by Jarnick Kwakman and contributors
+  https://github.com/jkwakman/Open-Cookie-Database
+  Licensed under the Apache License 2.0.
+  Not bundled: `consent-scan update-db` downloads it into your project
+  (consent/open-cookie-database.json, which records its source and licence).
+  data/services.json refers to its platform names only.
+
+- vanilla-cookieconsent, by Orest Bida
+  https://github.com/orestbida/cookieconsent
+  Licensed under the MIT License.
+  Not bundled: your site installs it; consent-scan generates its configuration.
+
+- playwright-core, by Microsoft Corporation (optional peer dependency, `consent-scan runtime` only)
+  Licensed under the Apache License 2.0.
