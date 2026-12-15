@@ -205,3 +205,11 @@ test("runtime: two services on one host are both reported", () => {
   const f = analyze({ requests: [], cookies: [] }, acc, { requests: [], cookies: [] }, ["mysite.test"]);
   assert.deepEqual(f.servicesAfterAccept.sort(), ["ga4", "gtm"]);
 });
+
+test("runtime: tracker storage is a violation, other storage is to review", () => {
+  const none = { requests: [], cookies: [], storage: ["local:_hjSessionUser_123", "local:theme", "session:cart"] };
+  const f = analyze(none, none, { requests: [], cookies: [], storage: [] }, ["mysite.test"], {}, ["cart"]);
+  assert.deepEqual(f.trackerStorage, ["local:_hjSessionUser_123"]);
+  assert.deepEqual(f.storageToReview, ["local:theme"]);
+  assert.ok(hasViolations(f));
+});

@@ -50,7 +50,7 @@ export interface Config {
   theme: Record<string, string>;
   /** Unknown hosts that only serve <img>: "warn" lists them without failing the check, "fail" treats them like any unknown host. */
   imageHosts: "warn" | "fail";
-  runtime: { acceptSelector: string; rejectSelector: string; pages: string[]; maxPages: number; wait: number };
+  runtime: { acceptSelector: string; rejectSelector: string; pages: string[]; maxPages: number; wait: number; necessaryStorage: string[] };
   blocking: "detect" | "manual" | "external";
   cookieDatabaseUrl: string;
   maxCookiesPerService: number;

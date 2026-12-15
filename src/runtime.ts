@@ -6,9 +6,9 @@ import { hostOf, walk } from "./scan.js";
 import type { Category, Config } from "./types.js";
 
 /** What the browser did in one scenario (nothing chosen, accepted all, rejected all). */
-export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[] }
+export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[]; storage?: string[] }
 
-export interface HostInfoRt { host: string; service?: string; category?: Category }
+export interface HostInfoRt { host: string; service?: string; category?: Category; url?: string }
 export interface RuntimeFindings {
   /** Non-necessary third parties contacted before the visitor chose anything. */
   beforeConsent: HostInfoRt[];
@@ -26,6 +26,10 @@ export interface RuntimeFindings {
   /** Cookies that remain after reject. */
   cookiesAfterReject: string[];
   servicesAfterAccept: string[];
+  /** localStorage/sessionStorage keys of known non-necessary services before consent or after reject (violation, like cookies). */
+  trackerStorage: string[];
+  /** Other storage keys present before consent: fine only if strictly necessary (ePrivacy covers storage, not only cookies). */
+  storageToReview: string[];
 }
 
 const OWN_COOKIES = [/^cc_cookie$/];
@@ -47,7 +51,8 @@ function cookieKnown(name: string): boolean {
 
 function cookieNecessary(name: string): boolean {
   if (OWN_COOKIES.some((r) => r.test(name))) return true;
-  for (const s of SERVICES) if (s.category === "necessary") for (const c of s.cookies) if (c.name === name) return true;
+  for (const s of SERVICES) if (s.category === "necessary") for (const c of s.cookies)
+    if (new RegExp("^" + c.name.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$").test(name)) return true;
   return false;
 }
 
@@ -62,13 +67,23 @@ export function thirdParties(requests: string[], firstParty: string[], known: Co
     const k = known[host];
     const key = host + "|" + (m?.id ?? "");
     if (seen.has(key)) continue; // one host can serve several services (googletagmanager.com: gtag and gtm)
-    seen.set(key, { host, ...(m ? { service: m.id, category: m.category } : k ? { service: "host:" + host, category: k.category } : {}) });
+    seen.set(key, { host, url: r.slice(0, 120), ...(m ? { service: m.id, category: m.category } : k ? { service: "host:" + host, category: k.category } : {}) });
   }
   return [...seen.values()];
 }
 
 /** Pure analysis of the three scenarios; unit-testable without a browser. */
-export function analyze(before: Observation, accepted: Observation, rejected: Observation, firstParty: string[], known: Config["hosts"] = {}): RuntimeFindings {
+/** A storage key that matches a cookie name of a known non-necessary service (Hotjar, Clarity, GA ... also use storage). */
+function trackerKey(name: string): boolean {
+  for (const s of SERVICES) if (s.category !== "necessary") for (const c of s.cookies) {
+    const re = new RegExp("^" + c.name.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
+    if (re.test(name)) return true;
+  }
+  return /^(_hj|_cl[ks]|_ga|_fb|_tt|_pin|_uet|amplitude|mp_|ajs_)/i.test(name);
+}
+
+export function analyze(before: Observation, accepted: Observation, rejected: Observation, firstParty: string[], known: Config["hosts"] = {}, necessaryStorageKeys: string[] = []): RuntimeFindings {
+  const necessaryStorage = necessaryStorageKeys.map((k) => new RegExp("^" + k.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$"));
   const nonNecessary = (h: HostInfoRt) => h.category !== undefined && h.category !== "necessary";
   const unknown = (h: HostInfoRt) => h.category === undefined;
   const b = thirdParties(before.requests, firstParty, known);
@@ -83,12 +98,14 @@ export function analyze(before: Observation, accepted: Observation, rejected: Ob
     unknownCookies: [...new Set(accepted.cookies.filter((c) => !cookieKnown(c)))],
     cookiesBeforeConsent: [...new Set(before.cookies.filter((c) => !cookieNecessary(c)))],
     cookiesAfterReject: [...new Set(rejected.cookies.filter((c) => !cookieNecessary(c)))],
-    servicesAfterAccept: [...new Set(afterAccept.flatMap((h) => (h.service ? [h.service] : [])))]
+    servicesAfterAccept: [...new Set(afterAccept.flatMap((h) => (h.service ? [h.service] : [])))],
+    trackerStorage: [...new Set([...(before.storage ?? []), ...(rejected.storage ?? [])].filter((k) => trackerKey(k.replace(/^(local|session):/, ""))))],
+    storageToReview: [...new Set((before.storage ?? []).filter((k) => !trackerKey(k.replace(/^(local|session):/, "")) && !necessaryStorage.some((re) => re.test(k.replace(/^(local|session):/, "")))))]
   };
 }
 
 export function hasViolations(f: RuntimeFindings): boolean {
-  return f.beforeConsent.length > 0 || f.afterReject.length > 0 || f.cookiesBeforeConsent.length > 0 || f.cookiesAfterReject.length > 0;
+  return f.beforeConsent.length > 0 || f.afterReject.length > 0 || f.cookiesBeforeConsent.length > 0 || f.cookiesAfterReject.length > 0 || f.trackerStorage.length > 0;
 }
 
 const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon" };
@@ -145,7 +162,7 @@ async function launch(pw: any): Promise<any> {
 }
 
 /** Runs one page through the three scenarios. External requests are recorded and blocked unless allowNetwork. */
-async function observe(browser: any, base: string, path: string, action: "none" | "accept" | "reject", cfg: Config, opt: RuntimeOptions): Promise<Observation> {
+async function observe(browser: any, base: string, path: string, action: "none" | "accept" | "reject", cfg: Config, opt: RuntimeOptions, firstParty: string[] = []): Promise<Observation> {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   // Banner libraries hide the banner from automated browsers by default; present as a normal one.
   await ctx.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
@@ -153,15 +170,17 @@ async function observe(browser: any, base: string, path: string, action: "none" 
   const requests: string[] = [];
   const images: string[] = [];
   const siteHost = hostOf(base);
+  const own = (h: string) => h === siteHost || firstParty.some((f) => f && (h === f || h.endsWith("." + f)));
   await page.route("**/*", (route: any) => {
     const url: string = route.request().url();
     if (/^https?:/i.test(url)) {
       const h = hostOf(url);
-      if (h !== siteHost) {
+      if (!own(h)) {
         // Plain images (no tracker domain) only reveal the IP address: listed apart, like the static scan does.
         if (route.request().resourceType() === "image" && !matchHost(url)) images.push(h);
         else requests.push(url);
-        return opt.allowNetwork ? route.continue() : route.abort();
+        // Necessary services (consent managers, captchas, payments) must run, or the page cannot ask for consent at all.
+        return opt.allowNetwork || matchHost(url)?.category === "necessary" ? route.continue() : route.abort();
       }
     }
     return route.continue();
@@ -181,24 +200,29 @@ async function observe(browser: any, base: string, path: string, action: "none" 
   await page.keyboard.press("Tab");
   await page.waitForTimeout(opt.wait ?? cfg.runtime.wait);
   const cookies = (await ctx.cookies()).map((c: any) => c.name as string);
+  const storage: string[] = await page.evaluate(() => {
+    const keys = (s: Storage, p: string) => { const o: string[] = []; for (let i = 0; i < s.length; i++) o.push(p + s.key(i)); return o; };
+    try { return [...keys(localStorage, "local:"), ...keys(sessionStorage, "session:")]; } catch { return []; }
+  }).catch(() => []);
   // Same-site links, to find more pages (single-page apps have only one HTML file).
   const links: string[] = await page.$$eval("a[href]", (as: any[]) => as.map((a) => a.href)).catch(() => []);
   await ctx.close();
-  const own = links.filter((l) => hostOf(l) === siteHost).map((l) => l.replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0] || "/");
-  return { requests, cookies, links: [...new Set(own)], images: [...new Set(images)] };
+  const ownLinks = links.filter((l) => hostOf(l) === siteHost).map((l) => l.replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0] || "/");
+  return { requests, cookies, storage, links: [...new Set(ownLinks)], images: [...new Set(images)] };
 }
 
 export interface PageResult { path: string; banner: boolean; findings: RuntimeFindings; imageHosts: string[] }
 
-export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOptions = {}): Promise<PageResult[]> {
+/** Scan the build folder (served locally) or, with `url`, a deployed site. */
+export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOptions & { url?: string } = {}): Promise<PageResult[]> {
   const pw = await loadPlaywright();
   const browser = await launch(pw);
-  const srv = await serve(buildDir);
-  const firstParty = [hostOf(cfg.siteUrl)].filter(Boolean);
+  const srv = opt.url ? { url: new URL(opt.url).origin, close: () => undefined } : await serve(buildDir);
+  const firstParty = [hostOf(cfg.siteUrl), opt.url ? hostOf(opt.url) : ""].filter(Boolean);
   try {
     const fixed = opt.pages?.length ? opt.pages : cfg.runtime.pages;
     const max = opt.maxPages ?? cfg.runtime.maxPages;
-    const queue = fixed.length ? [...fixed] : pagePaths(buildDir, max);
+    const queue = fixed.length ? [...fixed] : opt.url ? [new URL(opt.url).pathname || "/"] : pagePaths(buildDir, max);
     const done = new Set<string>();
     const out: PageResult[] = [];
     while (queue.length && out.length < (fixed.length || max)) {
@@ -206,12 +230,12 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
       if (done.has(p)) continue;
       done.add(p);
       opt.log?.(`  ${p}`);
-      const before = await observe(browser, srv.url, p, "none", cfg, opt);
-      const accepted = await observe(browser, srv.url, p, "accept", cfg, opt);
+      const before = await observe(browser, srv.url, p, "none", cfg, opt, firstParty);
+      const accepted = await observe(browser, srv.url, p, "accept", cfg, opt, firstParty);
       const banner = !accepted.bannerMissing;
       // No banner: what loads without any choice is all there is.
-      const rejected = banner ? await observe(browser, srv.url, p, "reject", cfg, opt) : before;
-      out.push({ path: p, banner, imageHosts: [...new Set([...(before.images ?? []), ...(accepted.images ?? [])])].filter((h) => !firstParty.some((f) => h === f || h.endsWith("." + f))), findings: analyze(before, banner ? accepted : before, rejected, firstParty, cfg.hosts) });
+      const rejected = banner ? await observe(browser, srv.url, p, "reject", cfg, opt, firstParty) : before;
+      out.push({ path: p, banner, imageHosts: [...new Set([...(before.images ?? []), ...(accepted.images ?? [])])].filter((h) => !firstParty.some((f) => h === f || h.endsWith("." + f))), findings: analyze(before, banner ? accepted : before, rejected, firstParty, cfg.hosts, cfg.runtime.necessaryStorage) });
       if (!fixed.length) for (const l of before.links ?? []) if (!done.has(l) && !/\.(?!html?$)[a-z0-9]{1,5}$/i.test(l)) queue.push(l);
     }
     return out;
