@@ -182,6 +182,63 @@ To run it as its own step:
 - run: npm run build        # includes postbuild: consent-scan check
 ```
 
+## The simple way: `consent/init.js` (banner, Consent Mode, delayed tags, embeds)
+
+`generate` also writes a ready-to-use set of files, so a site needs three small additions:
+
+```astro
+---
+import consentHead from "../../consent/head.html?raw";   // 1. first thing in <head>
+---
+<head>
+  <Fragment set:html={consentHead} />
+  ...
+  <script>                                                // 2. banner + logic (bundled)
+    import "vanilla-cookieconsent/dist/cookieconsent.css";
+    import "../../consent/theme.css";
+    import "../../consent/init.js";
+  </script>
+</head>
+```
+
+| File | What it does |
+|---|---|
+| `consent/head.html` | tiny inline script that must run first: queue for tags that wait for consent, and **Google Consent Mode v2** defaults (everything denied) when Google tags are detected |
+| `consent/init.js` | starts the banner, sends Consent Mode updates when the visitor chooses, runs tags that waited, loads embeds, adds a floating cookie button |
+| `consent/theme.css` | your colours (from `theme` in `consent.config.json`) and the floating button style |
+
+**Tags that your own code loads later** (for example "after the first scroll"): wrap them so they start only
+after the category is accepted. Calls made before the banner code has loaded are queued.
+
+```js
+window.consentScan.whenAllowed("analytics", function () {
+  var s = document.createElement("script");
+  s.src = "https://www.googletagmanager.com/gtag/js?id=G-XXXX";
+  document.head.appendChild(s);
+});
+```
+
+`check` accepts a script that contains `consentScan.whenAllowed(` as "waits for consent".
+
+**Embeds** (YouTube, Maps, podcasts): use `data-src` instead of `src`. `init.js` shows a short notice with a settings
+button and sets `src` once "embedded-media" is accepted (also for iframes added later by Vue/React):
+
+```html
+<iframe data-src="https://www.google.com/maps/embed?..." width="600" height="450"></iframe>
+```
+
+**Colours:** put vanilla-cookieconsent CSS variables under `theme` in `consent.config.json`:
+
+```json
+{ "theme": { "--cc-bg": "#ffffff", "--cc-primary-color": "#252a34", "--cc-btn-primary-bg": "#252a34", "--cc-btn-primary-color": "#ffffff" } }
+```
+
+(all variables: https://cookieconsent.orestbida.com/advanced/ui-customization.html). Other options: `"floatingButton": false`,
+`"googleConsentMode": false`, `"imageHosts": "fail"` (treat unknown image-only hosts as unknown; default is a warning).
+
+Things this does **not** do (iubenda does): a server-side consent log (proof of consent), automatic legal text for the whole
+privacy policy (only the cookie/service part is generated), and TCF for ad networks.
+
 ## Examples: SSG (Astro) and SPA (Vite / React / Vue)
 
 Two small, working projects are in [`examples/`](examples): [`astro/`](examples/astro) and [`vite-spa/`](examples/vite-spa).

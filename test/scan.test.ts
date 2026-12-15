@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync, cpSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, cpSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PKG_ROOT } from "../src/paths.js";
@@ -106,4 +106,27 @@ test("a runtime blocker (iubenda auto-blocking) is detected, so unblocked tags a
   assert.ok(ids(auto).includes("iubenda") && ids(auto).includes("ga4"));
   const manual = classify(res, { ...cfg, blocking: "manual" as const });
   assert.equal(manual.unblocked.length, 1);
+});
+
+test("generate writes init.js with Consent Mode for Google tags and a theme file", async () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-"));
+  writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site", theme: { "--cc-bg": "#101010" } }));
+  cpSync(fx("blocked"), join(d, "site"), { recursive: true });
+  await main(["generate"], d, quiet);
+  const init = readFileSync(join(d, "consent", "init.js"), "utf8");
+  assert.match(init, /const MODE = true;/);
+  assert.match(init, /gtag\("consent", "default"/);
+  assert.match(init, /whenAllowed/);
+  assert.match(readFileSync(join(d, "consent", "theme.css"), "utf8"), /--cc-bg: #101010;/);
+  cpSync(fx("clean"), join(d, "site"), { recursive: true, force: true });
+  rmSync(join(d, "site", "index.html")); writeFileSync(join(d, "site", "index.html"), "<html></html>");
+  await main(["generate"], d, quiet);
+  assert.match(readFileSync(join(d, "consent", "init.js"), "utf8"), /const MODE = false;/);
+});
+
+test("inline loaders gated with consentScan.whenAllowed count as blocked", () => {
+  const html = '<script>window.consentScan.whenAllowed("analytics", function(){ var s=document.createElement("script"); s.src="https://www.googletagmanager.com/gtag/js?id=G-ABC123DEF4"; document.head.appendChild(s); });</script>';
+  const r = classify(scanHtml(html, "a.html"), cfg);
+  assert.deepEqual(ids(r), ["ga4"]);
+  assert.deepEqual(r.unblocked, []);
 });

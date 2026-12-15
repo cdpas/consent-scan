@@ -41,7 +41,7 @@ export function scanHtml(html: string, file = ""): Resource[] {
       if (end > 0) inline = html.slice(re.lastIndex, end).slice(0, 20000);
     }
     if (!url && !inline) continue;
-    const textPlain = (attrs["type"] || "").toLowerCase() === "text/plain" && "data-category" in attrs;
+    const textPlain = ((attrs["type"] || "").toLowerCase() === "text/plain" && "data-category" in attrs) || /consentScan\s*\.\s*whenAllowed\s*\(/.test(inline);
     const lazyFrame = tag !== "script" && !attrs["src"] && !!attrs["data-src"];
     found.push({ file, tag, url, inline, attrs, blocked: textPlain || lazyFrame });
   }

@@ -5,7 +5,9 @@
     "description": "This site uses cookies and similar technologies. Necessary ones keep the site working. Others are only used if you agree. You can change your choice at any time.",
     "acceptAll": "Accept all",
     "rejectAll": "Reject all",
-    "showPreferences": "Choose"
+    "showPreferences": "Choose",
+    "settingsLabel": "Cookie settings",
+    "embedPlaceholder": "This content is provided by a third party. To view it, allow \"Embedded media\" in the cookie settings."
   },
   "preferences": {
     "title": "Cookie preferences",
@@ -16,11 +18,26 @@
     "close": "Close"
   },
   "categories": {
-    "necessary": { "title": "Necessary", "description": "Needed for the site to work and to keep it secure. No consent is required." },
-    "preferences": { "title": "Preferences", "description": "Remember your settings and load things such as fonts or chat." },
-    "analytics": { "title": "Analytics", "description": "Help us understand how the site is used so we can improve it." },
-    "marketing": { "title": "Marketing", "description": "Measure advertising and show you relevant ads." },
-    "embedded-media": { "title": "Embedded media", "description": "Videos, maps and posts from other sites. These providers may set cookies and receive your IP address." }
+    "necessary": {
+      "title": "Necessary",
+      "description": "Needed for the site to work and to keep it secure. No consent is required."
+    },
+    "preferences": {
+      "title": "Preferences",
+      "description": "Remember your settings and load things such as fonts or chat."
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "Help us understand how the site is used so we can improve it."
+    },
+    "marketing": {
+      "title": "Marketing",
+      "description": "Measure advertising and show you relevant ads."
+    },
+    "embedded-media": {
+      "title": "Embedded media",
+      "description": "Videos, maps and posts from other sites. These providers may set cookies and receive your IP address."
+    }
   },
   "policy": {
     "heading": "Cookies and similar technologies",

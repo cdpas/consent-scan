@@ -14,6 +14,10 @@ export const DEFAULT_CONFIG: Config = {
   ignore: [],
   hosts: {},
   services: {},
+  googleConsentMode: "auto",
+  floatingButton: true,
+  theme: {},
+  imageHosts: "warn",
   blocking: "detect",
   cookieDatabaseUrl: "https://raw.githubusercontent.com/jkwakman/Open-Cookie-Database/master/open-cookie-database.csv",
   maxCookiesPerService: 15

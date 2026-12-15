@@ -29,6 +29,7 @@ function printResult(result: Result): void {
   for (const s of result.services) {
     console.log(`  [${s.category}] ${s.service.name}  (${new Set(s.items.map((i) => i.file)).size} page(s))`);
   }
+  for (const u of result.images) console.log(`  [image host] ${u.host}  (${u.items.length} image(s))`);
   for (const u of result.unclassified) console.log(`  [UNCLASSIFIED] ${u.host}  e.g. ${u.items[0]?.tag} on ${u.items[0]?.file}`);
 }
 
@@ -71,6 +72,7 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
   if (cmd === "check") {
     let bad = 0;
     for (const u of result.unclassified) { out.error(`consent-scan: unclassified third-party host ${u.host} (${u.items[0]?.tag} in ${u.items[0]?.file}). Add it to "hosts" or "ignore" in ${CONFIG_FILE}.`); bad++; }
+    if (result.images.length) out.log(`consent-scan: note: ${result.images.length} host(s) only serve images (${result.images.map((i) => i.host).join(", ")}). They see the visitor IP address but set no cookies. Set "imageHosts": "fail" in ${CONFIG_FILE} to treat them as unknown.`);
     const seen = new Set<string>();
     for (const b of result.unblocked) { const k = b.service.id + b.item.file + b.item.tag; if (seen.has(k)) continue; seen.add(k); out.error(`consent-scan: ${b.service.name} loads before consent (${b.item.tag} in ${b.item.file}). Block it until consent: scripts need type="text/plain" data-category="...", iframes need data-src instead of src. Or set "enabled": false for it in ${CONFIG_FILE}.`); bad++; }
     const mf = join(cwd, cfg.outDir, "cookies.json");

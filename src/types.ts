@@ -41,6 +41,13 @@ export interface Config {
   hosts: Record<string, HostInfo>;
   services: Record<string, ServiceOverride>;
   /** detect: notice a consent manager that blocks at runtime (iubenda, Cookiebot auto mode); manual: always require markup; external: blocking is handled elsewhere. */
+  /** Google Consent Mode v2: "auto" turns it on when Google tags are detected. */
+  googleConsentMode: "auto" | boolean;
+  floatingButton: boolean;
+  /** CSS variables of vanilla-cookieconsent, e.g. {"--cc-bg": "#fff", "--cc-btn-primary-bg": "#252a34"}. */
+  theme: Record<string, string>;
+  /** Unknown hosts that only serve <img>: "warn" lists them without failing the check, "fail" treats them like any unknown host. */
+  imageHosts: "warn" | "fail";
   blocking: "detect" | "manual" | "external";
   cookieDatabaseUrl: string;
   maxCookiesPerService: number;
@@ -59,11 +66,13 @@ export interface Result {
   unblocked: { service: Detected["service"]; item: Resource }[];
   /** Set when something else blocks scripts at runtime, so `unblocked` is not reported. */
   externalBlocking?: string;
+  /** Hosts that only serve images (they see the visitor IP address but set no cookies). */
+  images: { host: string; items: Resource[] }[];
 }
 
 export interface Strings {
   language: string;
-  banner: Record<"title" | "description" | "acceptAll" | "rejectAll" | "showPreferences", string>;
+  banner: Record<"title" | "description" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder", string>;
   preferences: Record<"title" | "intro" | "save" | "acceptAll" | "rejectAll" | "close", string>;
   categories: Record<Category, { title: string; description: string }>;
   policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "cookies" | "moreInfo" | "none" | "noServices" | "generated", string>;

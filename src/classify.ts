@@ -11,13 +11,14 @@ function fingerprint(f: string): RegExp {
   return new RegExp(f.replace(/\($/, "\\("));
 }
 
-function matchService(res: Resource): Service | null {
+/** `loads`: the tag mentions the provider's domain, so it can load something. A fingerprint-only match (e.g. `gtag("config", ...)`) just configures a tag. */
+function matchService(res: Resource): { svc: Service; loads: boolean } | null {
   const url = res.url.replace(/^https?:\/\//i, "").replace(/^\/\//, "");
   for (const s of SERVICES) {
-    if (s.domains.some((d) => url.includes(d) || (res.inline && res.inline.includes(d)))) return s;
+    if (s.domains.some((d) => url.includes(d) || (res.inline && res.inline.includes(d)))) return { svc: s, loads: true };
   }
   if (res.inline) {
-    for (const s of SERVICES) if (s.fingerprints.some((f) => fingerprint(f).test(res.inline))) return s;
+    for (const s of SERVICES) if (s.fingerprints.some((f) => fingerprint(f).test(res.inline))) return { svc: s, loads: false };
   }
   return null;
 }
@@ -27,10 +28,13 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   const ignore = config.ignore || [];
   const byService = new Map<string, Detected>();
   const unknown = new Map<string, { host: string; items: Resource[] }>();
+  const configOnly = new WeakSet<Resource>();
   for (const r of resources) {
     const host = hostOf(r.url);
     const external = !!host && host !== siteHost && !host.endsWith("." + siteHost);
-    const svc = matchService(r);
+    const m = matchService(r);
+    const svc = m?.svc;
+    if (m && !m.loads) configOnly.add(r);
     if (!svc && !external) continue;
     if (ignore.some((i) => r.url.includes(i) || host === i)) continue;
     if (svc) {
@@ -56,9 +60,12 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
     }
   }
   const services = [...byService.values()];
+  const all = [...unknown.values()];
+  const images = config.imageHosts === "fail" ? [] : all.filter((u) => u.items.every((i) => i.tag === "img"));
+  const unclassified = all.filter((u) => !images.includes(u));
   const external = externalBlocker(resources, config.blocking ?? "detect");
-  const unblocked = external ? [] : services.filter((s) => s.category !== "necessary").flatMap((s) => s.items.filter((i) => !i.blocked).map((i) => ({ service: s.service, item: i })));
-  return { services, unclassified: [...unknown.values()], unblocked, ...(external ? { externalBlocking: external } : {}) };
+  const unblocked = external ? [] : services.filter((s) => s.category !== "necessary").flatMap((s) => s.items.filter((i) => !i.blocked && !configOnly.has(i)).map((i) => ({ service: s.service, item: i })));
+  return { services, unclassified, images, unblocked, ...(external ? { externalBlocking: external } : {}) };
 }
 
 /** A consent manager that blocks third-party scripts in the browser (so the static HTML shows them unblocked). */
