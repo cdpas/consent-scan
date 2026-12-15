@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { CONFIG_FILE, DEFAULT_CONFIG, findBuildDir, loadConfig, saveConfig } from "./config.js";
 import { scanDir } from "./scan.js";
 import { classify } from "./classify.js";
-import { writeOutputs } from "./generate.js";
+import { manifest, writeOutputs } from "./generate.js";
 import type { Config, Out, Result } from "./types.js";
 
 const HELP = `consent-scan: find third-party scripts in your built site and generate consent config + policy.
@@ -11,7 +11,7 @@ const HELP = `consent-scan: find third-party scripts in your built site and gene
   consent-scan init       create ${CONFIG_FILE} and add scripts to package.json
   consent-scan scan       list what the build loads from third parties
   consent-scan generate   write banner config, cookie table and policy (see outDir)
-  consent-scan check      for postbuild/CI: exit 1 on unclassified or unblocked third-party resources
+  consent-scan check      for postbuild/CI: exit 1 on unclassified or unblocked resources, or when the generated files are out of date
 
 Options: --dir <build folder>   --json`;
 
@@ -61,6 +61,11 @@ export function main(args: string[], cwd = process.cwd(), out: Out = console): n
     for (const u of result.unclassified) { out.error(`consent-scan: unclassified third-party host ${u.host} (${u.items[0]?.tag} in ${u.items[0]?.file}). Add it to "hosts" or "ignore" in ${CONFIG_FILE}.`); bad++; }
     const seen = new Set<string>();
     for (const b of result.unblocked) { const k = b.service.id + b.item.file + b.item.tag; if (seen.has(k)) continue; seen.add(k); out.error(`consent-scan: ${b.service.name} loads before consent (${b.item.tag} in ${b.item.file}). Block it until consent: scripts need type="text/plain" data-category="...", iframes need data-src instead of src. Or set "enabled": false for it in ${CONFIG_FILE}.`); bad++; }
+    const mf = join(cwd, cfg.outDir, "cookies.json");
+    if (!bad && (!existsSync(mf) || readFileSync(mf, "utf8") !== manifest(result))) {
+      out.error(`consent-scan: ${cfg.outDir}/ is missing or out of date (the site now loads different services). Run "npm run consent:build" and commit ${cfg.outDir}/.`);
+      bad++;
+    }
     if (!bad) out.log(`consent-scan: ok (${result.services.length} service(s) classified, all blocked until consent)`);
     return bad ? 1 : 0;
   }

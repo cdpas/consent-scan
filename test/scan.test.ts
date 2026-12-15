@@ -47,8 +47,9 @@ test("check exits 1 on tracked, 0 on clean and blocked; generate writes English 
   assert.equal(main(["check"], d, quiet), 1);
   cpSync(fx("blocked"), join(d, "site"), { recursive: true, force: true });
   // the tracked index.html was overwritten by the blocked one
-  assert.equal(main(["check"], d, quiet), 0);
+  assert.equal(main(["check"], d, quiet), 1); // not generated yet: stale
   assert.equal(main(["generate"], d, quiet), 0);
+  assert.equal(main(["check"], d, quiet), 0);
   const md = readFileSync(join(d, "consent", "policy.en.md"), "utf8");
   assert.match(md, /Google Analytics 4/);
   assert.match(md, /Stripe/);

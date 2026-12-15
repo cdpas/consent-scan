@@ -1,19 +1,44 @@
 # consent-scan
 
-> Status: early prototype (milestone 1). Scan, check and generate work on built HTML. Design: [docs/design.md](docs/design.md).
+Build-time consent scanner for frontend projects. It reads your **built site**, finds every
+third-party script, iframe, pixel and font, and keeps three things in sync with it:
 
-A build-time consent scanner for frontend projects. It reads the built site, finds every
-third-party script, iframe and pixel, matches them against a tracker database, and generates:
+1. the **banner config** for [vanilla-cookieconsent](https://github.com/orestbida/cookieconsent) v3 (one switch per category),
+2. the **cookie table / privacy-policy section** (what each service is, who runs it, which cookies, how long),
+3. a **build check** that fails when something is loaded without consent or is not classified yet.
 
-- the cookie-consent banner config (granular categories, scripts blocked until consent),
-- the cookie table and privacy-policy section (purpose, provider, cookie names, duration),
-- a CI check that fails the build when a new, unclassified third-party resource shows up.
+> Status: early prototype. Not on npm yet. The generated policy text is a template built from what
+> was detected. It is not legal advice, review it before publishing.
 
-Meant to be added as a dev dependency, with a few scripts in `package.json`:
+## How the pieces fit
+
+```
+ your build ──► consent-scan check ──► fails if a new/unknown/unblocked service appears
+                     │
+     you fix it ──► consent-scan generate ──► consent/banner.config.js   (used by the banner)
+                                              consent/policy.en.html|md  (pasted/imported in your policy page)
+                                              consent/cookies.json       (what was found, used by check)
+                     │
+        commit consent/ ──► next build is green
+```
+
+The generated files are **committed to your repo**. That is deliberate: the site build can use them
+(the banner and the policy page need them *before* the final build), and `check` fails when they
+no longer match what the site loads, so the policy can never silently go stale.
+
+## 1. Add it to your project (5 minutes)
+
+```bash
+npm i -D consent-scan vanilla-cookieconsent     # consent-scan is not published yet: use a local checkout
+npx consent-scan init
+```
+
+`init` creates `consent.config.json` and adds these scripts to your `package.json`:
 
 ```json
 {
   "scripts": {
+    "build": "<your existing build>",
     "postbuild": "consent-scan check",
     "consent:scan": "consent-scan scan",
     "consent:build": "consent-scan generate"
@@ -21,31 +46,175 @@ Meant to be added as a dev dependency, with a few scripts in `package.json`:
 }
 ```
 
-Not legal advice: the generated text is a template built from what the scan detected.
+`postbuild` runs automatically after `npm run build`, so the check is part of your normal build and
+of any CI pipeline that runs `npm run build`. Open `consent.config.json` and set at least:
 
-## Try it
-
+```json
+{
+  "siteUrl": "https://www.your-site.com",
+  "buildDir": "dist",
+  "controller": { "name": "Your Company Ltd", "address": "1 Main St, Athens", "email": "privacy@your-site.com" }
+}
 ```
-npm i -D consent-scan        # not published yet; use a local checkout for now
-npx consent-scan init        # writes consent.config.json, adds scripts to package.json
-npm run build && npx consent-scan scan
-npx consent-scan generate    # writes ./consent/ (banner config, cookie table, policy.en.md/html)
+
+`buildDir` is where your build writes the HTML (`dist`, `build`, `out`, `_site`, `public`). If you
+leave it empty, those folders are tried in that order.
+
+## 2. Connect it to the cookie banner
+
+Run `npm run build`, then `npm run consent:build`. This writes `consent/banner.config.js`.
+Hand that config to vanilla-cookieconsent:
+
+```js
+// e.g. src/consent.js (loaded on every page)
+import * as CookieConsent from "vanilla-cookieconsent";
+import "vanilla-cookieconsent/dist/cookieconsent.css";
+import config from "../consent/banner.config.js";
+
+CookieConsent.run(config);
 ```
 
-`check` runs as `postbuild` and fails the build when it finds a third-party host it does not know
-or a non-necessary service that is not blocked until consent.
+Add a link so visitors can change their choice later (put it in your footer or on the policy page):
+
+```html
+<button type="button" data-cc="show-preferencesModal">Cookie settings</button>
+```
+
+The generated config contains only the categories your site really uses, the texts from the
+language file, and an `autoClear` list so cookies of a category are removed when consent is withdrawn.
+
+### Make the scripts wait for consent
+
+vanilla-cookieconsent only starts a script when its category is accepted. For that, mark the script
+in your HTML. `consent-scan check` tells you exactly which ones are missing:
+
+```html
+<!-- before: loads for everyone -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXX"></script>
+
+<!-- after: starts only after "analytics" is accepted -->
+<script type="text/plain" data-category="analytics" async src="https://www.googletagmanager.com/gtag/js?id=G-XXXX"></script>
+<script type="text/plain" data-category="analytics">
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)}
+  gtag('js', new Date()); gtag('config', 'G-XXXX');
+</script>
+```
+
+Embeds (YouTube, Maps, ...) use `data-src` instead of `src`, and a tiny script sets `src` after
+consent (or use [iframemanager](https://github.com/orestbida/iframemanager), same author):
+
+```html
+<iframe data-src="https://www.youtube.com/embed/VIDEO_ID" title="Video"></iframe>
+```
+
+Category names to use in `data-category`: `analytics`, `marketing`, `preferences`, `embedded-media`.
+The category of each detected service is shown by `npx consent-scan scan`.
+
+## 3. Put the findings into your cookie policy page
+
+`generate` writes the policy section in two formats, per language:
+
+| File | Use it when |
+|---|---|
+| `consent/policy.en.html` | your page is HTML/Astro/PHP/React: insert it as-is |
+| `consent/policy.en.md`   | your page is Markdown/MDX |
+
+It contains the intro, who the controller is (from `consent.config.json`), and a table with
+category, service, provider, purpose, and cookie names with their durations, plus a link to each
+provider's privacy policy. It is regenerated every time, so do not edit it by hand: change
+`consent.config.json` instead (see "Adjust the results" below).
+
+Include it in your policy page:
+
+```astro
+---
+// Astro: src/pages/cookies.astro
+import policy from "../../consent/policy.en.html?raw";
+---
+<h1>Cookie policy</h1>
+<p>Your own text above the generated part ...</p>
+<Fragment set:html={policy} />
+```
+
+```js
+// Vite / any bundler
+import policy from "../consent/policy.en.html?raw";
+document.querySelector("#cookie-policy").innerHTML = policy;
+```
+
+```jsx
+// React / Next (server component or build time)
+import { readFileSync } from "node:fs";
+const policy = readFileSync("consent/policy.en.html", "utf8");
+export default () => <div dangerouslySetInnerHTML={{ __html: policy }} />;
+```
+
+```php
+<?php readfile(__DIR__ . "/consent/policy.en.html"); ?>
+```
+
+Plain static HTML: paste the file's content into your policy page, or let a build step copy it in.
+You write the rest of the policy page yourself (your own intro, retention, rights of the visitor).
+The generated part is the list of services, which is the part that changes whenever a developer
+adds a pixel.
+
+## 4. The everyday workflow
+
+A developer adds a Meta Pixel:
+
+1. `npm run build` ends with an error from the `postbuild` check, for example
+   `Meta Pixel loads before consent (script in index.html). Block it until consent: ...`
+2. They mark the script with `type="text/plain" data-category="marketing"` (step 2 above).
+3. `npm run build && npm run consent:build` regenerates `consent/` (banner config, cookie table, policy).
+4. They commit the code change **and** the `consent/` folder. The next build and the CI are green.
+
+If the build says `consent/ is missing or out of date`, step 3 is all you need.
+
+### In CI (GitHub Actions)
+
+No extra step is needed when your pipeline runs `npm run build`, because `postbuild` runs the check.
+To run it as its own step:
+
+```yaml
+- run: npm ci
+- run: npm run build        # includes postbuild: consent-scan check
+```
+
+## Adjust the results (`consent.config.json`)
+
+```json
+{
+  "ignore": ["cdn.my-own-cdn.com"],
+  "hosts": {
+    "cdn.some-widget.io": { "name": "Some Widget", "category": "preferences", "provider": "Widget Inc.", "purpose": "shows the chat box" }
+  },
+  "services": {
+    "google-fonts": { "enabled": false },
+    "stripe": { "purpose": "processes card payments at checkout" }
+  }
+}
+```
+
+- **Unknown host** (not in the built-in database): add it under `hosts` with a category, or under `ignore`.
+- **Not applicable / self-hosted**: `"enabled": false` for a built-in service.
+- **Change category or wording**: `category` / `purpose` under `services`.
+- Your edits survive: the tool never rewrites `consent.config.json` after `init`.
 
 ## Languages
 
-English only. Adding another language needs no code, see [docs/adding-a-language.md](docs/adding-a-language.md).
+English only for now. Adding another language needs no code: [docs/adding-a-language.md](docs/adding-a-language.md).
 
 ## Limits
 
-- Static scan of built HTML only (runtime-injected scripts are not seen yet).
+- Static scan of built HTML only. Scripts that other scripts inject at runtime are not seen yet
+  (a headless-browser pass is planned, see [docs/design.md](docs/design.md)).
 - The service database (`data/services.json`, 30 entries) was written from public provider
   documentation and must be verified before relying on it. Cookie names and durations change.
-- Output targets vanilla-cookieconsent v3 first.
+- iframes need `data-src` handling (own snippet or iframemanager); vanilla-cookieconsent itself only blocks scripts.
+- The banner output targets vanilla-cookieconsent v3 first.
 
 ## Development
 
 TypeScript (strict). `npm run build` compiles to `dist/`, `npm test` builds and runs the tests.
+MIT licence.

@@ -85,6 +85,14 @@ export function writeOutputs(result: Result, cfg: Config, cwd = process.cwd()): 
     writeFileSync(join(out, `policy.${l}.html`), p.html);
   }
   writeFileSync(join(out, "banner.config.js"), serialize(bannerConfig(result, strings)));
-  writeFileSync(join(out, "cookies.json"), JSON.stringify(result.services.map((s) => ({ id: s.service.id, name: s.service.name, category: s.category, provider: s.service.provider, cookies: s.service.cookies, pages: [...new Set(s.items.map((i) => i.file))] })), null, 2) + "\n");
+  writeFileSync(join(out, "cookies.json"), manifest(result));
   return out;
+}
+
+/** Stable summary of what was found. `check` compares it with the committed copy to catch a stale policy. */
+export function manifest(result: Result): string {
+  const list = result.services
+    .map((s) => ({ id: s.service.id, name: s.service.name, category: s.category, provider: s.service.provider, cookies: s.service.cookies, pages: [...new Set(s.items.map((i) => i.file))].sort() }))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  return JSON.stringify(list, null, 2) + "\n";
 }
