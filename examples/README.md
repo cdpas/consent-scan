@@ -4,7 +4,7 @@
 - [`nuxt/`](nuxt): Nuxt (SPA / static generate); `npm run generate` instead of build.
 - [`vite-spa/`](vite-spa): single-page app with Vite (works the same for React, Vue, Svelte).
 
-Both use `"consent-scan": "file:../.."` so they run against this checkout. In your own project use the published package.
+The examples use `"consent-scan": "file:../.."` so they run against this checkout. In your own project install the published package: `npm i -D consent-scan`.
 
 ```bash
 cd examples/astro            # or examples/vite-spa

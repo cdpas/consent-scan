@@ -1,6 +1,6 @@
 {
   "name": "consent-scan",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Build-time consent scanner: finds third-party scripts, iframes and pixels in your built site and generates the cookie-consent config and the privacy-policy section.",
   "license": "MIT",
   "type": "module",

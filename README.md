@@ -9,7 +9,7 @@ third-party script, iframe, pixel and font, and keeps three things in sync with 
 2. the **cookie table / privacy-policy section** (what each service is, who runs it, which cookies, how long),
 3. a **build check** that fails when something is loaded without consent or is not classified yet.
 
-> Status: early prototype. Not on npm yet. The generated policy text is a template built from what
+> Status: early version (0.x). The generated policy text is a template built from what
 > was detected. It is not legal advice, review it before publishing.
 
 ## How the pieces fit
