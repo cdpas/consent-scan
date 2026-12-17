@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "consent-scan": "./bin/consent-scan.js"
+    "consent-scan": "bin/consent-scan.js"
   },
   "engines": {
     "node": ">=20"
@@ -55,5 +55,9 @@
     "astro",
     "nuxt",
     "vite"
-  ]
+  ],
+  "homepage": "https://github.com/cdpas/consent-scan#readme",
+  "bugs": {
+    "url": "https://github.com/cdpas/consent-scan/issues"
+  }
 }
