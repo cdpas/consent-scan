@@ -220,22 +220,78 @@ export default {
             {
               "title": "Necessary",
               "description": "Needed for the site to work and to keep it secure. No consent is required.",
-              "linkedCategory": "necessary"
+              "linkedCategory": "necessary",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "Cookie consent (this website)",
+                    "purpose": "remembers your cookie choices",
+                    "cookies": "cc_cookie (6 months)"
+                  }
+                ]
+              }
             },
             {
               "title": "Analytics",
               "description": "Help us understand how the site is used so we can improve it.",
-              "linkedCategory": "analytics"
+              "linkedCategory": "analytics",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "Google Analytics 4 (Google LLC)",
+                    "purpose": "measures how visitors use the site (pages, sessions, traffic sources)",
+                    "cookies": "_ga (2 years), _gali (30 seconds), _ga_* (2 years), _gid (24 hours), _gat* (1 minute), and 16 more"
+                  }
+                ]
+              }
             },
             {
               "title": "Marketing",
               "description": "Measure advertising and show you relevant ads.",
-              "linkedCategory": "marketing"
+              "linkedCategory": "marketing",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "Meta Pixel (Meta Platforms Ireland Ltd)",
+                    "purpose": "measures ad conversions and builds audiences for Facebook and Instagram ads",
+                    "cookies": "lu (2 year), xs (90 days), c_user (90 days), m_user (90 days), pl (90 days), and 21 more"
+                  }
+                ]
+              }
             },
             {
               "title": "Embedded media",
               "description": "Videos, maps and posts from other sites. These providers may set cookies and receive your IP address.",
-              "linkedCategory": "embedded-media"
+              "linkedCategory": "embedded-media",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "YouTube video (Google LLC)",
+                    "purpose": "plays embedded videos",
+                    "cookies": "GPS (1 day), VISITOR_INFO1_LIVE (179 days), PREF (10 years from set/ update), YSC (Session), DEVICE_INFO (179 days), and 3 more"
+                  }
+                ]
+              }
             }
           ]
         }
@@ -261,22 +317,78 @@ export default {
             {
               "title": "Necessari",
               "description": "Servono al funzionamento e alla sicurezza del sito. Non richiedono consenso.",
-              "linkedCategory": "necessary"
+              "linkedCategory": "necessary",
+              "cookieTable": {
+                "headers": {
+                  "service": "Servizio",
+                  "purpose": "Finalità",
+                  "cookies": "Cookie (durata)"
+                },
+                "body": [
+                  {
+                    "service": "Consenso cookie (questo sito)",
+                    "purpose": "ricorda le tue scelte sui cookie",
+                    "cookies": "cc_cookie (6 mesi)"
+                  }
+                ]
+              }
             },
             {
               "title": "Statistiche",
               "description": "Ci aiutano a capire come viene usato il sito per migliorarlo.",
-              "linkedCategory": "analytics"
+              "linkedCategory": "analytics",
+              "cookieTable": {
+                "headers": {
+                  "service": "Servizio",
+                  "purpose": "Finalità",
+                  "cookies": "Cookie (durata)"
+                },
+                "body": [
+                  {
+                    "service": "Google Analytics 4 (Google LLC)",
+                    "purpose": "misura come i visitatori usano il sito (pagine, sessioni, provenienza del traffico)",
+                    "cookies": "_ga (2 anni), _gali (30 secondi), _ga_* (2 anni), _gid (24 ore), _gat* (1 minuto), e altri 16"
+                  }
+                ]
+              }
             },
             {
               "title": "Marketing",
               "description": "Misurano la pubblicità e ti mostrano annunci pertinenti.",
-              "linkedCategory": "marketing"
+              "linkedCategory": "marketing",
+              "cookieTable": {
+                "headers": {
+                  "service": "Servizio",
+                  "purpose": "Finalità",
+                  "cookies": "Cookie (durata)"
+                },
+                "body": [
+                  {
+                    "service": "Meta Pixel (Meta Platforms Ireland Ltd)",
+                    "purpose": "misura le conversioni pubblicitarie e crea pubblici per gli annunci su Facebook e Instagram",
+                    "cookies": "lu (2 anni), xs (90 giorni), c_user (90 giorni), m_user (90 giorni), pl (90 giorni), e altri 21"
+                  }
+                ]
+              }
             },
             {
               "title": "Contenuti incorporati",
               "description": "Video, mappe e post di altri siti. Questi fornitori possono impostare cookie e ricevere il tuo indirizzo IP.",
-              "linkedCategory": "embedded-media"
+              "linkedCategory": "embedded-media",
+              "cookieTable": {
+                "headers": {
+                  "service": "Servizio",
+                  "purpose": "Finalità",
+                  "cookies": "Cookie (durata)"
+                },
+                "body": [
+                  {
+                    "service": "YouTube video (Google LLC)",
+                    "purpose": "riproduce video incorporati",
+                    "cookies": "GPS (1 giorno), VISITOR_INFO1_LIVE (179 giorni), PREF (10 years from set/ update), YSC (sessione), DEVICE_INFO (179 giorni), e altri 3"
+                  }
+                ]
+              }
             }
           ]
         }

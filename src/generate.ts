@@ -62,7 +62,7 @@ export function policy(result: Result, t: Strings, cfg: Config, today = new Date
 }
 
 /** Config for vanilla-cookieconsent v3 (https://github.com/orestbida/cookieconsent). */
-export function bannerConfig(result: Result, strings: Record<string, Strings>) {
+export function bannerConfig(result: Result, strings: Record<string, Strings>, cfg?: Pick<Config, "maxCookiesPerService" | "controller">) {
   const used = new Set(["necessary", ...result.services.map((s) => s.category)]);
   const categories: Record<string, any> = {};
   for (const c of CATEGORIES) {
@@ -78,12 +78,26 @@ export function bannerConfig(result: Result, strings: Record<string, Strings>) {
       consentModal: { title: t.banner.title, description: t.banner.description, acceptAllBtn: t.banner.acceptAll, acceptNecessaryBtn: t.banner.rejectAll, showPreferencesBtn: t.banner.showPreferences },
       preferencesModal: {
         title: t.preferences.title, acceptAllBtn: t.preferences.acceptAll, acceptNecessaryBtn: t.preferences.rejectAll, savePreferencesBtn: t.preferences.save, closeIconLabel: t.preferences.close,
-        sections: [{ description: t.preferences.intro }, ...(Object.keys(categories) as Category[]).map((c) => ({ title: t.categories[c].title, description: t.categories[c].description, linkedCategory: c }))]
+        sections: [{ description: t.preferences.intro }, ...(Object.keys(categories) as Category[]).map((c) => ({ title: t.categories[c].title, description: t.categories[c].description, linkedCategory: c, cookieTable: cookieTable(c, result, t, cfg) }))]
       }
     };
   }
   const langs = Object.keys(strings);
   return { categories, language: { default: langs[0], autoDetect: "browser", translations } };
+}
+
+/** The services of one category, shown inside its section of the preferences window: what it is and which cookies. */
+function cookieTable(c: Category, result: Result, t: Strings, cfg?: Pick<Config, "maxCookiesPerService" | "controller">) {
+  const p = t.policy;
+  const max = cfg?.maxCookiesPerService || 15;
+  const purpose = (s: Result["services"][number]) => (s.purpose && s.purpose !== s.service.purpose ? s.purpose : t.services?.[s.service.id] || s.purpose || s.service.purpose);
+  const body = result.services.filter((s) => s.category === c).map((s) => {
+    const list = s.service.cookies.slice(0, max).map((k) => `${k.name} (${duration(k.duration, t)})`);
+    if (s.service.cookies.length > max) list.push(fill(p.more, { n: String(s.service.cookies.length - max) }));
+    return { service: s.service.provider ? `${s.service.name} (${s.service.provider})` : s.service.name, purpose: purpose(s), cookies: list.length ? list.join(", ") : p.none };
+  });
+  if (c === "necessary") body.unshift({ service: p.consentName, purpose: p.consentPurpose, cookies: `cc_cookie (${duration("6 months", t)})` });
+  return body.length ? { headers: { service: p.service, purpose: p.purpose, cookies: p.cookies }, body } : undefined;
 }
 
 export function serialize(cfg: unknown): string {
@@ -288,7 +302,7 @@ export function writeOutputs(result: Result, cfg: Config, cwd = process.cwd()): 
     writeFileSync(join(out, `policy.${l}.md`), p.md);
     writeFileSync(join(out, `policy.${l}.html`), p.html);
   }
-  const banner = serialize(bannerConfig(result, strings));
+  const banner = serialize(bannerConfig(result, strings, cfg));
   const bannerVersion = createHash("sha256").update(banner).digest("hex").slice(0, 12);
   writeFileSync(join(out, "banner.config.js"), banner);
   writeFileSync(join(out, "head.html"), headSnippet(result, cfg));

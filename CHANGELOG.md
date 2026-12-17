@@ -3,6 +3,11 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- The preferences window lists, under each category, the services it covers, their purpose and their cookies with durations (the same data as the cookie policy).
+
 ## [0.2.0] - 2026-12-17
 
 ### Added

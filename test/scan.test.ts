@@ -58,6 +58,10 @@ test("check exits 1 on tracked, 0 on clean and blocked; generate writes English 
   const banner = readFileSync(join(d, "consent", "banner.config.js"), "utf8");
   assert.match(banner, /"analytics"/);
   assert.match(banner, /\/\^_ga/);
+  // each category lists its services and cookies in the preferences window
+  assert.match(banner, /"cookieTable"/);
+  assert.match(banner, /"service": "Google Analytics 4/);
+  assert.match(banner, /cc_cookie \(6 months\)/);
 });
 
 test("missing language file gives a helpful error", async () => {

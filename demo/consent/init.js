@@ -5,7 +5,7 @@ import config from "./banner.config.js";
 const MODE = true;
 const FLOATING_BUTTON = true;
 const LOG_ENDPOINT = "";
-const BANNER_VERSION = "d63be96aa8a8";
+const BANNER_VERSION = "88bf9a13b919";
 const w = window;
 
 // Tags that wait for consent. Inline scripts in <head> can register before this module has loaded:
