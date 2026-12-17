@@ -3,6 +3,11 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-17
+
+### Changed
+- README, package description and screenshot mention the services and cookies table in the preferences window.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added
