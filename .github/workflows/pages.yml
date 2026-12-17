@@ -27,7 +27,7 @@ jobs:
       - run: npm ci && npm run build
       - name: Build the demo (the postbuild check runs too)
         working-directory: demo
-        run: npm ci && npm run consent:build && npm run build
+        run: npm ci && npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: demo/dist
