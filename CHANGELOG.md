@@ -3,6 +3,15 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-17
+
+### Fixed
+- The floating cookie button hides while the banner or the preferences are open (it covered the banner's buttons on phones).
+- The policy's controller line reads cleanly when no address is set.
+
+### Changed
+- Package metadata: homepage, issues link, README badges.
+
 ## [0.1.0] - 2026-12-17
 
 First release.
