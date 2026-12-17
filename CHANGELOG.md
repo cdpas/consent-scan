@@ -3,6 +3,16 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- `check` without `consent.config.json` says to run `npx consent-scan init` (it said "consent/ is missing or out of date").
+- The "ok" line no longer says "all blocked until consent" when a necessary service loads: it counts services that wait for consent and necessary ones separately.
+- Matomo's provider is "InnoCraft Ltd" (no English text in translated tables).
+
+### Added
+- `provider` under `services` in `consent.config.json`, for example your own company for self-hosted Matomo.
+
 ## [0.3.2] - 2026-12-17
 
 ### Fixed

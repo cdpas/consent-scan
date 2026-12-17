@@ -54,7 +54,7 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
       const o = config.services?.[svc.id] ?? {};
       if (o.enabled === false) continue;
       if (!loads) configOnly.set(r, (configOnly.get(r) ?? new Set()).add(svc.id));
-      const e = byService.get(svc.id) ?? { service: svc, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] };
+      const e = byService.get(svc.id) ?? { service: o.provider ? { ...svc, provider: o.provider } : svc, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] };
       e.items.push(r);
       byService.set(svc.id, e);
     }
@@ -78,7 +78,7 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   for (const [id, o] of Object.entries(config.services ?? {})) {
     const svc = SERVICES.find((s) => s.id === id);
     if (o.include && o.enabled !== false && svc && !byService.has(id))
-      byService.set(id, { service: svc, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] });
+      byService.set(id, { service: o.provider ? { ...svc, provider: o.provider } : svc, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] });
   }
   const services = [...byService.values()];
   const all = [...unknown.values()];

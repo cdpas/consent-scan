@@ -367,10 +367,10 @@ app, reports every service found only at runtime, and fails when an embed or tag
 
 ## Known services
 
-`data/services.json` knows 77 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
+`data/services.json` knows 78 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
 
-- **necessary**: Cloudflare Turnstile, Cookiebot (consent manager), CookieYes (consent manager), Fathom Analytics, Google reCAPTCHA, hCaptcha, iubenda (consent manager), OneTrust (consent manager), PayPal, Plausible Analytics, Sentry, Stripe, Umami, Usercentrics (consent manager)
-- **preferences**: Crisp chat, Google Fonts (remote), tawk.to chat, Tidio chat, UserWay, Zendesk chat
+- **necessary**: Cloudflare Turnstile, Cookiebot (consent manager), CookieYes (consent manager), Fathom Analytics, Google reCAPTCHA, hCaptcha, iubenda (consent manager), Lorem Picsum, OneTrust (consent manager), PayPal, Plausible Analytics, Sentry, Stripe, Umami, Usercentrics (consent manager)
+- **preferences**: Crisp chat, Google Fonts, tawk.to chat, Tidio chat, UserWay, Zendesk chat
 - **analytics**: Amplitude, Cloudflare Web Analytics, Crazy Egg, FullStory, Google Analytics 4, Heap, Hotjar, Lucky Orange, Matomo, Microsoft Clarity, Mixpanel, Mouseflow, Optimizely, PostHog, Segment, Smartlook, VWO, Yandex Metrica
 - **marketing**: Brevo (Sendinblue), Criteo, Drift, Google Ads conversion, Google AdSense, Google Tag Manager, HubSpot, Intercom, Klaviyo, LinkedIn Insight Tag, Mailchimp, Meta Pixel, Microsoft Advertising (UET), Outbrain, Pinterest Tag, Reddit Pixel, ShareThis, Snap Pixel, Taboola, TikTok Pixel, X (Twitter) pixel
 - **embedded-media**: Calendly, Dailymotion video, Disqus comments, Facebook posts and plugins, Google Maps, Instagram embed, Jotform, OpenStreetMap, SoundCloud embed, Spotify embed, TikTok videos, Trustpilot widget, Twitch, Typeform, Vimeo video, Wistia video, X (Twitter) posts, YouTube video
@@ -387,14 +387,15 @@ Categories are defaults. Override any of them in `consent.config.json` (`service
   },
   "services": {
     "google-fonts": { "enabled": false },
-    "stripe": { "purpose": "processes card payments at checkout" }
+    "stripe": { "purpose": "processes card payments at checkout" },
+    "matomo": { "provider": "Your company (self-hosted)" }
   }
 }
 ```
 
 - **Unknown host** (not in the built-in database): add it under `hosts` with a category, or under `ignore`.
 - **Not applicable / self-hosted**: `"enabled": false` for a built-in service.
-- **Change category or wording**: `category` / `purpose` under `services`.
+- **Change category or wording**: `category` / `purpose` / `provider` under `services` (for example your own company for self-hosted Matomo).
 - Your edits survive: the tool never rewrites `consent.config.json` after `init`.
 
 ## Consent log (optional)

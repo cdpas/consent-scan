@@ -126,6 +126,10 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
     out.log(bad ? `consent-scan runtime: ${bad} problem(s)` : pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${pages.length} page(s): nothing before consent, nothing after reject)`);
     return bad ? 1 : 0;
   }
+  if (cmd === "check" && !existsSync(join(cwd, CONFIG_FILE))) {
+    out.error(`consent-scan: no ${CONFIG_FILE} in ${cwd}. Create it once with "npx consent-scan init", then run "npm run consent:build" and commit both.`);
+    return 1;
+  }
   const { cfg, dir, result } = run(cwd, args);
   if (args.includes("--json") && cmd === "scan") { out.log(JSON.stringify({ services: result.services.map((s) => ({ id: s.service.id, category: s.category })), unclassified: result.unclassified.map((u) => u.host) }, null, 2)); return 0; }
   if (cmd === "scan") { out.log(`Scanned ${dir}`); printResult(result); if (!result.services.length && !result.unclassified.length) out.log("  no third-party resources found"); return 0; }
@@ -163,8 +167,11 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
       bad++;
     }
     if (result.externalBlocking) out.log(`consent-scan: note: blocking is done by ${result.externalBlocking} in the browser. It cannot be verified in the static HTML, so "loads before consent" is not reported. Set "blocking": "manual" in ${CONFIG_FILE} to check the markup instead.`);
+    const nec = result.services.filter((s) => s.category === "necessary").length;
+    const waiting = result.services.length - nec;
+    const parts = [waiting ? `${waiting} wait${waiting === 1 ? "s" : ""} for consent` : "", nec ? `${nec} necessary, load${nec === 1 ? "s" : ""} without consent` : ""].filter(Boolean);
     if (!bad) out.log(result.services.length
-      ? `consent-scan: ok (${result.services.length} service(s) classified, all blocked until consent)`
+      ? `consent-scan: ok (${result.services.length} service(s) classified: ${parts.join(", ")})`
       : "consent-scan: ok (no third-party services found)");
     return bad ? 1 : 0;
   }

@@ -264,7 +264,7 @@
  {
   "id": "matomo",
   "name": "Matomo",
-  "provider": "self-hosted or Matomo Cloud",
+  "provider": "InnoCraft Ltd",
   "category": "analytics",
   "domains": [
    "matomo.cloud",
@@ -288,7 +288,8 @@
   "policyUrl": "https://matomo.org/privacy-policy/",
   "ocdb": [
    "Matomo"
-  ]
+  ],
+  "note": "Matomo Cloud is run by InnoCraft Ltd. Self-hosted Matomo: put your own organisation as provider under \"services\" in consent.config.json."
  },
  {
   "id": "youtube",

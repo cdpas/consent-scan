@@ -322,3 +322,22 @@ test("consent log: off by default, endpoint and banner version in init.js when s
   assert.match(init, /onFirstConsent: \(\) => logConsent\("first"\)/);
   rmSync(dir, { recursive: true, force: true });
 });
+
+test("check without consent.config.json says how to start", async () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-"));
+  cpSync(fx("blocked"), join(d, "dist"), { recursive: true });
+  const errors: string[] = [];
+  assert.equal(await main(["check"], d, { log() {}, error: (s: string) => errors.push(s) }), 1);
+  assert.match(errors.join("\n"), /no consent\.config\.json.*consent-scan init/);
+});
+
+test("check ok line separates services that wait for consent from necessary ones; provider override", async () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-"));
+  writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site", services: { matomo: { include: true, provider: "Me (self-hosted)" } } }));
+  cpSync(fx("blocked"), join(d, "site"), { recursive: true });
+  await main(["generate"], d, quiet);
+  const logs: string[] = [];
+  assert.equal(await main(["check"], d, { log: (s: string) => logs.push(s), error() {} }), 0);
+  assert.match(logs.join("\n"), /ok \(\d+ service\(s\) classified: \d+ waits? for consent, 1 necessary, loads without consent\)/);
+  assert.match(readFileSync(join(d, "consent", "policy.en.md"), "utf8"), /Matomo.*\| Me \(self-hosted\) \|/);
+});

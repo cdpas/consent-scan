@@ -30,7 +30,7 @@ export interface Resource {
 
 export interface HostInfo { name?: string; provider?: string; category: Category; purpose?: string; policyUrl?: string; cookies?: CookieInfo[] }
 
-export interface ServiceOverride { category?: Category; enabled?: boolean; purpose?: string; /** List the service even if the static scan cannot see it (loaded by JavaScript, found by the runtime scan). */ include?: boolean }
+export interface ServiceOverride { category?: Category; enabled?: boolean; purpose?: string; /** Who runs it on this site, e.g. your own organisation for self-hosted Matomo. */ provider?: string; /** List the service even if the static scan cannot see it (loaded by JavaScript, found by the runtime scan). */ include?: boolean }
 
 export interface Config {
   siteUrl: string;
