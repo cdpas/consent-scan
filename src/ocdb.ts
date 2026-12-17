@@ -71,15 +71,21 @@ export async function updateDb(cfg: Config, cwd: string, file?: string): Promise
   return { platforms: Object.keys(db.platforms).length, cookies: Object.values(db.platforms).reduce((n, l) => n + l.length, 0), path };
 }
 
-/** Replace the built-in cookie list of each detected service with the database entries, when there are any (full list: autoClear needs all of them). */
+/**
+ * Add the database entries to the built-in cookie list of each detected service. The built-in cookies come first:
+ * they are the service's own, while the database groups by company (the "Facebook" platform also holds facebook.com
+ * login cookies). The full list is kept: autoClear needs every name.
+ */
 export function enrich(result: Result, db: CookieDb | null): Result {
   if (!db) return result;
   for (const d of result.services) {
     const names = d.service.ocdb ?? [];
-    const seen = new Set<string>();
-    const cookies = names.flatMap((n) => db.platforms[n] ?? []).filter((c) => (seen.has(c.name) ? false : (seen.add(c.name), true)));
-    if (!cookies.length) continue;
-    d.service = { ...d.service, cookies: cookies.map((c) => ({ name: c.wildcard && !c.name.includes("*") ? c.name + "*" : c.name, duration: c.retention })) };
+    const own = d.service.cookies;
+    const key = (n: string) => n.replace(/\.?\*$/, ""); // "_pk_id.*" and "_pk_id" (wildcard) are the same cookie
+    const seen = new Set(own.map((c) => key(c.name)));
+    const extra = names.flatMap((n) => db.platforms[n] ?? []).filter((c) => (seen.has(key(c.name)) ? false : (seen.add(key(c.name)), true)));
+    if (!extra.length) continue;
+    d.service = { ...d.service, cookies: [...own, ...extra.map((c) => ({ name: c.wildcard && !c.name.includes("*") ? c.name + "*" : c.name, duration: c.retention }))] };
   }
   return result;
 }

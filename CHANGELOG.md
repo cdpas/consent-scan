@@ -3,6 +3,22 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Cookie lists: each service's own cookies come first, then the Open Cookie Database entries (Meta Pixel starts with _fbp, not facebook.com login cookies). Names like "_pk_id.*" and "_pk_id" are no longer listed twice.
+- Cloudflare Web Analytics and Google Tag Manager no longer borrow cookies from other Cloudflare and Google products.
+- Durations from the database are cleaned up: "2 year", "90 Days", "Session", "10 years from set/ update" become "2 years", "90 days", "session", "10 years" (and are translated).
+- Phones: the "Cookies (duration)" label wraps instead of being cut off.
+- Themes where the category arrow had the same colour as its circle get a visible arrow.
+
+### Added
+- Lorem Picsum (picsum.photos) as a known service: no cookies, IP address sent.
+
+### Changed
+- "Google Fonts (remote)" is now "Google Fonts".
+- Demo page works on phones.
+
 ## [0.3.1] - 2026-12-17
 
 ### Changed

@@ -44,10 +44,7 @@
   ],
   "cookies": [],
   "purpose": "loads other tags; what it sets depends on the tags configured inside it",
-  "policyUrl": "https://policies.google.com/privacy",
-  "ocdb": [
-   "Google Tag Manager"
-  ]
+  "policyUrl": "https://policies.google.com/privacy"
  },
  {
   "id": "google-ads",
@@ -426,7 +423,7 @@
  },
  {
   "id": "google-fonts",
-  "name": "Google Fonts (remote)",
+  "name": "Google Fonts",
   "provider": "Google LLC",
   "category": "preferences",
   "domains": [
@@ -645,10 +642,7 @@
   "fingerprints": [],
   "cookies": [],
   "purpose": "cookieless traffic statistics",
-  "policyUrl": "https://www.cloudflare.com/privacypolicy/",
-  "ocdb": [
-   "Cloudflare"
-  ]
+  "policyUrl": "https://www.cloudflare.com/privacypolicy/"
  },
  {
   "id": "iubenda",
@@ -1394,6 +1388,21 @@
   "purpose": "reports technical errors so they can be fixed",
   "policyUrl": "https://sentry.io/privacy/",
   "note": "Sets no cookies; error reports can contain IP addresses. Mention it in your privacy policy."
+ },
+ {
+  "id": "lorem-picsum",
+  "name": "Lorem Picsum",
+  "provider": "picsum.photos",
+  "category": "necessary",
+  "domains": [
+   "picsum.photos",
+   "fastly.picsum.photos"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "loads placeholder photos; the image server receives the visitor IP address",
+  "policyUrl": "https://picsum.photos/",
+  "note": "Sets no cookies; the image server receives IP addresses. Mention it in your privacy policy, or host the images yourself."
  },
  {
   "id": "tawk",

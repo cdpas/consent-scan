@@ -205,9 +205,32 @@ test("policy shows at most maxCookiesPerService cookies, banner autoClear keeps 
   await main(["update-db", "--file", join(d, "db.csv")], d, quiet);
   await main(["generate"], d, quiet);
   const md = readFileSync(join(d, "consent", "policy.en.md"), "utf8");
-  assert.match(md, /_c0 \(1 day\), _c1 \(1 day\), and 3 more/);
+  // the service's own cookies come first, database entries after (7 in all, 2 shown)
+  assert.match(md, /_ga \(2 years\), _ga_\* \(2 years\), and 5 more/);
   const banner = readFileSync(join(d, "consent", "banner.config.js"), "utf8");
   for (let i = 0; i < 5; i++) assert.match(banner, new RegExp(`"_c${i}"`));
+});
+
+test("durations from the database are normalised and translated", async () => {
+  const { duration } = await import("../src/generate.js");
+  const en = JSON.parse(readFileSync(new URL("../../i18n/en.json", import.meta.url), "utf8"));
+  const it = JSON.parse(readFileSync(new URL("../../i18n/it.json", import.meta.url), "utf8"));
+  assert.equal(duration("2 year", en), "2 years");
+  assert.equal(duration("90 Days", en), "90 days");
+  assert.equal(duration("Session", en), "session");
+  assert.equal(duration("1 years", en), "1 year");
+  assert.equal(duration("10 years from set/ update", en), "10 years");
+  assert.equal(duration("10 years from set/ update", it), "10 anni");
+  assert.equal(duration("until the browser closes", en), "until the browser closes");
+  assert.equal(duration("2 year", { ...en, units: undefined }), "2 years");
+});
+
+test("theme: arrow gets a visible colour only when it matches its circle", async () => {
+  const { arrowFix } = await import("../src/generate.js");
+  assert.equal(arrowFix({}), "");
+  assert.equal(arrowFix({ "--cc-primary-color": "#111" }), "");
+  assert.match(arrowFix({ "--cc-btn-secondary-color": "#15161A", "--cc-toggle-readonly-bg": "#15161a" }), /pm__section-arrow svg/);
+  assert.match(arrowFix({ "--cc-primary-color": "#222", "--cc-toggle-readonly-bg": "#222" }), /pm__section-arrow svg/);
 });
 
 test("runtime: two services on one host are both reported", () => {

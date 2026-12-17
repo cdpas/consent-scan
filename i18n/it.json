@@ -165,6 +165,7 @@
     "typeform": "moduli e sondaggi incorporati",
     "jotform": "moduli incorporati",
     "disqus": "commenti",
-    "trustpilot": "mostra le recensioni dei clienti"
+    "trustpilot": "mostra le recensioni dei clienti",
+    "lorem-picsum": "carica foto segnaposto; il server delle immagini riceve l'indirizzo IP del visitatore"
   }
 }
