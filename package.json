@@ -1,6 +1,6 @@
 {
   "name": "consent-scan",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Free, build-time cookie consent for static sites and SPAs: finds trackers in your built site, generates the vanilla-cookieconsent banner, Google Consent Mode and the cookie policy, and fails the build when something loads without consent. A local alternative to iubenda and Cookiebot.",
   "license": "MIT",
   "type": "module",
