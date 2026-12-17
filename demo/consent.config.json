@@ -1,0 +1,51 @@
+{
+  "siteUrl": "https://cdpas.github.io",
+  "buildDir": "dist",
+  "languages": [
+    "en",
+    "it"
+  ],
+  "controller": {
+    "name": "Brightloom Studio",
+    "address": "12 Harbour Lane, Lisbon",
+    "email": "privacy@brightloom.example"
+  },
+  "services": {
+    "youtube": {
+      "include": true
+    },
+    "ga4": {
+      "include": true
+    },
+    "meta-pixel": {
+      "include": true
+    }
+  },
+  "floatingButton": true,
+  "theme": {
+    "--cc-font-family": "Inter, ui-sans-serif, system-ui, sans-serif",
+    "--cc-bg": "#fffdf8",
+    "--cc-primary-color": "#1d1b2f",
+    "--cc-secondary-color": "#57536e",
+    "--cc-btn-primary-bg": "#5b4cf0",
+    "--cc-btn-primary-color": "#ffffff",
+    "--cc-btn-primary-border-color": "#5b4cf0",
+    "--cc-btn-primary-hover-bg": "#4335d6",
+    "--cc-btn-primary-hover-border-color": "#4335d6",
+    "--cc-btn-secondary-bg": "#efecff",
+    "--cc-btn-secondary-color": "#3b2fc9",
+    "--cc-btn-secondary-border-color": "#efecff",
+    "--cc-btn-secondary-hover-bg": "#e2ddff",
+    "--cc-btn-secondary-hover-border-color": "#e2ddff",
+    "--cc-toggle-on-bg": "#5b4cf0",
+    "--cc-cookie-category-block-bg": "#f6f4ff",
+    "--cc-cookie-category-block-border": "#f6f4ff",
+    "--cc-cookie-category-block-hover-bg": "#efecff",
+    "--cc-cookie-category-block-hover-border": "#efecff",
+    "--cc-separator-border-color": "#ece9f5",
+    "--cc-modal-border-radius": "18px",
+    "--cc-btn-border-radius": "12px",
+    "--cc-overlay-bg": "rgba(29, 27, 47, 0.45)"
+  },
+  "maxCookiesPerService": 5
+}

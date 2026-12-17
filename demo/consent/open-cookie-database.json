@@ -1,0 +1,5027 @@
+{
+ "source": "https://raw.githubusercontent.com/jkwakman/Open-Cookie-Database/master/open-cookie-database.csv",
+ "license": "Apache-2.0, https://github.com/jkwakman/Open-Cookie-Database",
+ "fetched": "2026-12-17",
+ "platforms": {
+  "Google Tag Manager": [
+   {
+    "name": "cookiePreferences",
+    "wildcard": false,
+    "domain": "",
+    "description": "Registers cookie preferences of a user",
+    "retention": "2 years",
+    "category": "Functional",
+    "controller": "Google"
+   },
+   {
+    "name": "td",
+    "wildcard": false,
+    "domain": "www.googletagmanager.com",
+    "description": "Registers statistical data on users' behaviour on the website. Used for internal analytics by the website operator.",
+    "retention": "session",
+    "category": "Analytics",
+    "controller": "Google"
+   }
+  ],
+  "Cookiebot": [
+   {
+    "name": "CookieConsent",
+    "wildcard": false,
+    "domain": "",
+    "description": "Stores the user's cookie consent state for the current domain",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Cookiebot"
+   },
+   {
+    "name": "CookieConsentBulkTicket",
+    "wildcard": false,
+    "domain": "cookiebot.com (3rd party)",
+    "description": "Enables sharing cookie preferences across domains / websites",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Cookiebot"
+   },
+   {
+    "name": "userlang",
+    "wildcard": true,
+    "domain": "cookiebot.com (3rd party)",
+    "description": "Saves language preferences of user for a website",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Cookiebot"
+   },
+   {
+    "name": "consentUUID",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used as a unique identification for the users who has accepted the cookie consent box.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Cookiebot"
+   },
+   {
+    "name": "CrossConsent",
+    "wildcard": false,
+    "domain": "",
+    "description": "Stores the user's cookie consent state for the current domain",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Cookiebot"
+   },
+   {
+    "name": "1.gif",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used to count the number of sessions to the website, necessary for optimizing CMP product delivery.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Cookiebot"
+   },
+   {
+    "name": "cb-currency",
+    "wildcard": false,
+    "domain": "",
+    "description": "Stores the user's currency preference",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Cookiebot"
+   },
+   {
+    "name": "CookieConsentBulkSetting-",
+    "wildcard": true,
+    "domain": "",
+    "description": "Enables cookie consent across multiple websites",
+    "retention": "1 Year",
+    "category": "Functional",
+    "controller": "Cookiebot"
+   }
+  ],
+  "Google Analytics": [
+   {
+    "name": "_ga",
+    "wildcard": false,
+    "domain": "",
+    "description": "ID used to identify users",
+    "retention": "2 years",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "_gali",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used by Google Analytics to determine which links on a page are being clicked",
+    "retention": "30 seconds",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "_ga_",
+    "wildcard": true,
+    "domain": "",
+    "description": "ID used to identify users",
+    "retention": "2 years",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "_gid",
+    "wildcard": false,
+    "domain": "",
+    "description": "ID used to identify users for 24 hours after last activity",
+    "retention": "24 hours",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "_gat",
+    "wildcard": true,
+    "domain": "",
+    "description": "Used to monitor number of Google Analytics server requests when using Google Tag Manager",
+    "retention": "1 minute",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "_dc_gtm_",
+    "wildcard": true,
+    "domain": "",
+    "description": "Used to monitor number of Google Analytics server requests",
+    "retention": "1 minute",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "AMP_TOKEN",
+    "wildcard": false,
+    "domain": "",
+    "description": "Contains a token code that is used to read out a Client ID from the AMP Client ID Service. By matching this ID with that of Google Analytics, users can be matched when switching between AMP content and non-AMP content. Reference: https://support.google.com/analytics/answer/7486764?hl=en",
+    "retention": "30 seconds till 1 year",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "_gat_gtag_",
+    "wildcard": true,
+    "domain": "",
+    "description": "Used to set and get tracking data",
+    "retention": "1 hour",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "_gac_",
+    "wildcard": true,
+    "domain": "",
+    "description": "Contains information related to marketing campaigns of the user. These are shared with Google AdWords / Google Ads when the Google Ads and Google Analytics accounts are linked together.",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__utma",
+    "wildcard": false,
+    "domain": "",
+    "description": "ID used to identify users and sessions",
+    "retention": "2 years after last activity",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "__utmt",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used to monitor number of Google Analytics server requests",
+    "retention": "10 minutes",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "__utmb",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used to distinguish new sessions and visits. This cookie is set when the GA.js javascript library is loaded and there is no existing __utmb cookie. The cookie is updated every time data is sent to the Google Analytics server.",
+    "retention": "30 minutes after last activity",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "__utmc",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used only with old Urchin versions of Google Analytics and not with GA.js. Was used to distinguish between new sessions and visits at the end of a session.",
+    "retention": "End of session (browser)",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "__utmz",
+    "wildcard": false,
+    "domain": "",
+    "description": "Contains information about the traffic source or campaign that directed user to the website. The cookie is set when the GA.js javascript is loaded and updated when data is sent to the Google Analytics server",
+    "retention": "6 months after last activity",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "__utmv",
+    "wildcard": false,
+    "domain": "google-analytics.com (3rd party) or",
+    "description": "Contains custom information set by the web developer via the _setCustomVar method in Google Analytics. This cookie is updated every time new data is sent to the Google Analytics server.",
+    "retention": "2 years after last activity",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "__utmx",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used to determine whether a user is included in an A / B or Multivariate test.",
+    "retention": "18 months",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "__utmxx",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used to determine when the A / B or Multivariate test in which the user participates ends",
+    "retention": "18 months",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "FPAU",
+    "wildcard": false,
+    "domain": "",
+    "description": "Assigns a specific ID to the visitor. This allows the website to determine the number of specific user-visits for analysis and statistics.",
+    "retention": "session",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "FPID",
+    "wildcard": false,
+    "domain": "",
+    "description": "Registers statistical data on users' behaviour on the website. Used for internal analytics by the website operator.",
+    "retention": "session",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "FPLC",
+    "wildcard": false,
+    "domain": "",
+    "description": "This FPLC cookie is the cross-domain linker cookie hashed from the FPID cookie. It’s not HttpOnly, which means it can be read with JavaScript. It has a relatively short lifetime, just 20 hours.",
+    "retention": "session",
+    "category": "Analytics",
+    "controller": "Google"
+   },
+   {
+    "name": "GA_OPT_OUT",
+    "wildcard": false,
+    "domain": "google-analytics.com",
+    "description": "Cookies used for functionality allow users to interact with a service or site to access features that are fundamental to that service. Things considered fundamental to the service include preferences like the user's choice of language, product optimizations that help maintain and improve a service, and maintaining information relating to a user's session, such as the content of a shopping cart.",
+    "retention": "10 Nov 2030",
+    "category": "Functional",
+    "controller": "Google"
+   }
+  ],
+  "Google reCAPTCHA": [
+   {
+    "name": "_GRECAPTCHA",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "Google reCAPTCHA sets a necessary cookie (_GRECAPTCHA) when executed for the purpose of providing its risk analysis.",
+    "retention": "179 days",
+    "category": "Functional",
+    "controller": "Google"
+   }
+  ],
+  "Google AdSense": [
+   {
+    "name": "__eoi",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used for security authenticate users, prevent fraud, and protect users as they interact with a service.",
+    "retention": "3 Months",
+    "category": "Security",
+    "controller": "Google"
+   },
+   {
+    "name": "pm_sess",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used for functionality allow users to interact with a service or site to access features that are fundamental to that service. Things considered fundamental to the service include preferences like the user's choice of language, product optimizations that help maintain and improve a service, and maintaining information relating to a user's session, such as the content of a shopping cart.",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "Google"
+   },
+   {
+    "name": "pm_sess_NNN",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used for functionality allow users to interact with a service or site to access features that are fundamental to that service. Things considered fundamental to the service include preferences like the user's choice of language, product optimizations that help maintain and improve a service, and maintaining information relating to a user's session, such as the content of a shopping cart.",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "Google"
+   },
+   {
+    "name": "aboutads_sessNNN",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used for security authenticate users, prevent fraud, and protect users as they interact with a service.",
+    "retention": "30 minutes",
+    "category": "Security",
+    "controller": "Google"
+   },
+   {
+    "name": "ANID",
+    "wildcard": false,
+    "domain": "",
+    "description": "Cookies used for functionality allow users to interact with a service or site to access features that are fundamental to that service. Things considered fundamental to the service include preferences like the user's choice of language, product optimizations that help maintain and improve a service, and maintaining information relating to a user's session, such as the content of a shopping cart.",
+    "retention": "13 months",
+    "category": "Functional",
+    "controller": "Google"
+   },
+   {
+    "name": "__gsas",
+    "wildcard": false,
+    "domain": "",
+    "description": "Provides ad delivery or retargeting.",
+    "retention": "3 months",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__gpi",
+    "wildcard": false,
+    "domain": "",
+    "description": "Collects information on user behaviour on multiple websites. This information is used in order to optimize the relevance of advertisement on the website.",
+    "retention": "13 months",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__gpi_optout",
+    "wildcard": false,
+    "domain": "",
+    "description": "Collects information on user behaviour on multiple websites. This information is used in order to optimize the relevance of advertisement on the website.",
+    "retention": "13 months",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "GED_PLAYLIST_ACTIVITY",
+    "wildcard": false,
+    "domain": "",
+    "description": "Improves targeting/advertising within the website",
+    "retention": "session",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "ACLK_DATA",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used to help improve advertising. This targets advertising based on what's relevant to a user, to improve reporting on campaign performance.",
+    "retention": "5 minutes",
+    "category": "Marketing",
+    "controller": "Google"
+   }
+  ],
+  "Google Ads": [
+   {
+    "name": "Conversion",
+    "wildcard": false,
+    "domain": "www.googleadservices.com",
+    "description": "Google uses cookies for advertising, including serving and rendering ads, personalizing ads (depending on your ad settings at g.co/adsettings), limiting the number of times an ad is shown to a user, muting ads you have chosen to stop seeing, and measuring the effectiveness of ads.",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "_gcl_aw",
+    "wildcard": false,
+    "domain": "",
+    "description": "Google uses cookies for advertising, including serving and rendering ads, personalizing ads (depending on your ad settings at g.co/adsettings), limiting the number of times an ad is shown to a user, muting ads you have chosen to stop seeing, and measuring the effectiveness of ads.",
+    "retention": "90 Days",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "_gcl_gs",
+    "wildcard": false,
+    "domain": "",
+    "description": "Google uses cookies for advertising, including serving and rendering ads, personalizing ads (depending on your ad settings at g.co/adsettings), limiting the number of times an ad is shown to a user, muting ads you have chosen to stop seeing, and measuring the effectiveness of ads.",
+    "retention": "90 Days",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "_gcl_gb",
+    "wildcard": false,
+    "domain": "",
+    "description": "Google uses cookies for advertising, including serving and rendering ads, personalizing ads (depending on your ad settings at g.co/adsettings), limiting the number of times an ad is shown to a user, muting ads you have chosen to stop seeing, and measuring the effectiveness of ads.",
+    "retention": "90 Days",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "_gac_gb_",
+    "wildcard": true,
+    "domain": "",
+    "description": "Google uses cookies for advertising, including serving and rendering ads, personalizing ads (depending on your ad settings at g.co/adsettings), limiting the number of times an ad is shown to a user, muting ads you have chosen to stop seeing, and measuring the effectiveness of ads.",
+    "retention": "90 Days",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "FPGCLGB",
+    "wildcard": false,
+    "domain": "",
+    "description": "Google uses cookies for advertising, including serving and rendering ads, personalizing ads (depending on your ad settings at g.co/adsettings), limiting the number of times an ad is shown to a user, muting ads you have chosen to stop seeing, and measuring the effectiveness of ads.",
+    "retention": "90 Days",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "FPGCLAW",
+    "wildcard": false,
+    "domain": "",
+    "description": "Google uses cookies for advertising, including serving and rendering ads, personalizing ads (depending on your ad settings at g.co/adsettings), limiting the number of times an ad is shown to a user, muting ads you have chosen to stop seeing, and measuring the effectiveness of ads.",
+    "retention": "90 Days",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "AEC",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "AEC cookies ensure that requests within a browsing session are made by the user, and not by other sites. These cookies prevent malicious sites from acting on behalf of a user without that user's knowledge.",
+    "retention": "6 months",
+    "category": "Functional",
+    "controller": "Google"
+   },
+   {
+    "name": "ADS_VISITOR_ID",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "Cookie required to use the options and on-site web services",
+    "retention": "2 months",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__Secure-3PSIDCC",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "Targeting cookie. Used to create a user profile and display relevant and personalised Google Ads to the user.",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__Secure-3PSIDTS",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "Targeting cookie. Used to create a user profile and display relevant and personalised Google Ads to the user.",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__Secure-1PSIDTS",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "Targeting cookie. Used to create a user profile and display relevant and personalised Google Ads to the user.",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__Secure-1PAPISID",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "Targeting cookie. Used to create a user profile and display relevant and personalised Google Ads to the user.",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__Secure-3PSID",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "Targeting cookie. Used to profile the interests of website visitors and display relevant and personalised Google ads.",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__Secure-1PSID",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "Targeting cookie. Used to create a user profile and display relevant and personalised Google Ads to the user.",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__Secure-1PSIDCC",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "Targeting cookie. Used to create a user profile and display relevant and personalised Google Ads to the user.",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__Secure-3PAPISID",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "Profiles the interests of website visitors to serve relevant and personalised ads through retargeting.",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Google"
+   }
+  ],
+  "Google Maps": [
+   {
+    "name": "OGPC",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "These cookies are used by Google to store user preferences and information while viewing Google mapped pages.",
+    "retention": "1 month",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "OGP",
+    "wildcard": false,
+    "domain": "google.com",
+    "description": "This cookie is used by Google to activate and track the Google Maps functionality.",
+    "retention": "2 months",
+    "category": "Marketing",
+    "controller": "Google"
+   }
+  ],
+  "DoubleClick/Google Marketing": [
+   {
+    "name": "IDE",
+    "wildcard": false,
+    "domain": "doubleclick.net (3rd party)",
+    "description": "This cookie is used for targeting, analyzing and optimisation of ad campaigns in DoubleClick/Google Marketing Suite",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "DSID",
+    "wildcard": false,
+    "domain": "doubleclick.net (3rd party)",
+    "description": "This cookie is used for targeting, analyzing and optimisation of ad campaigns in DoubleClick/Google Marketing Suite",
+    "retention": "2 weeks",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "ID",
+    "wildcard": false,
+    "domain": "doubleclick.net (3rd party)",
+    "description": "This cookie is used for targeting, analyzing and optimisation of ad campaigns in DoubleClick/Google Marketing Suite",
+    "retention": "2 months",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "RUL",
+    "wildcard": false,
+    "domain": "doubleclick.net (3rd party)",
+    "description": "Used by DoubleClick to determine if the website ad was properly displayed. This is done to make their marketing efforts more efficient.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "FLC",
+    "wildcard": false,
+    "domain": "doubleclick.net (3rd party)",
+    "description": "This cookie is used to link your activity across devices if you’ve previously signed in to your Google Account on another device. We do this to coordinate that the ads you see across devices and measure conversion events.",
+    "retention": "10 seconds",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__gads",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used by Google for a variety of purposes (e.g., ensuring Frequency Caps work correctly). It includes AdSense if you have AdSense enabled. This cookie is associated with the DoubleClick for Publishers service from Google. Its purpose is to monitor the showing of advertisements on the site, for which the owner may earn some revenue. The main purpose of this cookie is targeting/advertising.",
+    "retention": "various",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "GoogleAdServingTest",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used to register what ads have been displayed to the user.",
+    "retention": "session",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "ar_debug",
+    "wildcard": false,
+    "domain": "doubleclick.net",
+    "description": "Store and track conversions",
+    "retention": "Persistent",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "test_cookie",
+    "wildcard": false,
+    "domain": "doubleclick.net",
+    "description": "This cookie is set by DoubleClick (which is owned by Google) to determine if the website visitor's browser supports cookies.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Google"
+   },
+   {
+    "name": "APC",
+    "wildcard": false,
+    "domain": "doubleclick.net",
+    "description": "This cookie is used for targeting, analyzing and optimisation of ad campaigns in DoubleClick/Google Marketing Suite",
+    "retention": "6 months",
+    "category": "Marketing",
+    "controller": "Google"
+   }
+  ],
+  "Facebook": [
+   {
+    "name": "lu",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Used to record whether the person chose to remain logged in Contents: User ID and miscellaneous log in information (e.g., number of logins per account, state of the \"remember me\" check box, etc.)",
+    "retention": "2 year",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "xs",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Used in conjunction with the c_user cookie to authenticate your identity to Facebook. Contents: Session ID, creation time, authentication value, secure session state, caching group ID",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "c_user",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Used in conjunction with the xs cookie to authenticate your identity to Facebook. Contents: User ID",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "m_user",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Used to authenticate your identity on Facebook's mobile website. Contents: Email, User ID, authentication value, version, user agent capability, creation time, Facebook version indicator",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "pl",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Used to record that a device or browser logged in via Facebook platform. Contents: Y/N",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "dbln",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Used to enable device-based logins Contents: Login authentication values",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "aks",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Determines the login state of a person visiting accountkit.com Contents: Account kit access token",
+    "retention": "30 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "aksb",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Authenticates logins using Account Kit Contents: Request time value",
+    "retention": "30 minutes",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "sfau",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Optimizes recovery flow after failed login attempts Contents: Encrypted user ID, contact point, time stamp, and other login information",
+    "retention": "1 day",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "ick",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Stores an encryption key used to encrypt cookies",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "csm",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Insecure indicator",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "s",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Facebook browser identification, authentication, marketing, and other Facebook-specific function cookies.",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "datr",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Used to prevent creation of fake / spammy accounts. Datr cookie is associated with a browser, not individual people.",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "sb",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Facebook browser identification, authentication, marketing, and other Facebook-specific function cookies.",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "fr",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Contains a unique browser and user ID, used for targeted advertising.",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "oo",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Ad optout cookie",
+    "retention": "5 years",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "ddid",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Used to open a specific location in an advertiser's app upon installation",
+    "retention": "28 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "locale",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "This cookie contains the display locale of the last logged in user on this browser. This cookie appears to only be set after the user logs out. The locale cookie has a lifetime of one week.",
+    "retention": "7 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "_fbp",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Used by Facebook to deliver a series of advertisement products such as real time bidding from third party advertisers",
+    "retention": "4 months",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "_fbc",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Used by Facebook to deliver a series of advertisement products such as real time bidding from third party advertisers",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "js_ver",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Records the age of Facebook javascript files.",
+    "retention": "7 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "rc",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Used to optimize site performance for advertisers",
+    "retention": "7 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "campaign_click_url",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Records the Facebook URL that an individual landed on after clicking on an ad promoting Facebook",
+    "retention": "30 days",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "wd",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "This cookie stores the browser window dimensions and is used by Facebook to optimise the rendering of the page.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Facebook"
+   },
+   {
+    "name": "usida",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "Collects a combination of the user’s browser and unique identifier, used to tailor advertising to users.",
+    "retention": "Session",
+    "category": "Marketing",
+    "controller": "Facebook"
+   },
+   {
+    "name": "presence",
+    "wildcard": false,
+    "domain": "facebook.com (3rd party)",
+    "description": "The presence cookie is used to contain the user’s chat state.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Facebook"
+   }
+  ],
+  "Bing / Microsoft": [
+   {
+    "name": "MR",
+    "wildcard": false,
+    "domain": ".bing.com (3rd party) or .microsoft.com (3rd party)",
+    "description": "Used to collect information for analytics purposes.",
+    "retention": "6 months",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "MUID",
+    "wildcard": false,
+    "domain": ".bing.com (3rd party) or .microsoft.com (3rd party)",
+    "description": "Identifies unique web browsers visiting Microsoft sites. These cookies are used for advertising, site analytics, and other operational purposes.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "MUIDB",
+    "wildcard": false,
+    "domain": ".bing.com (3rd party) or .microsoft.com (3rd party)",
+    "description": "Identifies unique web browsers visiting Microsoft sites. These cookies are used for advertising, site analytics, and other operational purposes.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "MC1",
+    "wildcard": false,
+    "domain": ".bing.com (3rd party) or .microsoft.com (3rd party)",
+    "description": "Identifies unique web browsers visiting Microsoft sites. These cookies are used for advertising, site analytics, and other operational purposes.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "MSFPC",
+    "wildcard": false,
+    "domain": ".bing.com (3rd party) or .microsoft.com (3rd party)",
+    "description": "Identifies unique web browsers visiting Microsoft sites. These cookies are used for advertising, site analytics, and other operational purposes.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "_uetsid",
+    "wildcard": false,
+    "domain": ".bing.com (3rd party) or .microsoft.com (3rd party)",
+    "description": "This cookie is used by Bing to determine what ads should be shown that may be relevant to the end user perusing the site.",
+    "retention": "30 minutes",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "_uetvid",
+    "wildcard": false,
+    "domain": ".bing.com (3rd party) or .microsoft.com (3rd party)",
+    "description": "This is a cookie utilised by Microsoft Bing Ads and is a tracking cookie. It allows us to engage with a user that has previously visited our website.",
+    "retention": "16 days",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "ANON",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Contains the A, a unique identifier derived from your Microsoft account, which is used for advertising, personalization, and operational purposes. It is also used to preserve your choice to opt out of interest-based advertising from Microsoft if you have chosen to associate the opt-out with your Microsoft account.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "ANONCHK",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Used to store session ID for a users session to ensure that clicks from adverts on the Bing search engine are verified for reporting purposes and for personalisation",
+    "retention": "10 minutes",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "CC",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Contains a country code as determined from your IP address.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "PPAuth",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Helps to authenticate you when you sign in with your Microsoft account.",
+    "retention": "5 years",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "MSPAuth",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Helps to authenticate you when you sign in with your Microsoft account.",
+    "retention": "5 years",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "MSNRPSAuth",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Helps to authenticate you when you sign in with your Microsoft account.",
+    "retention": "5 years",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "KievRPSAuth",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Helps to authenticate you when you sign in with your Microsoft account.",
+    "retention": "5 years",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "WLSSC",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Helps to authenticate you when you sign in with your Microsoft account.",
+    "retention": "5 years",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "MSPProf",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Helps to authenticate you when you sign in with your Microsoft account.",
+    "retention": "5 years",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "MC0",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Detects whether cookies are enabled in the browser.",
+    "retention": "End of session (browser)",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "MS0",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Identifies a specific session.",
+    "retention": "End of session (browser)",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "NAP",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Contains an encrypted version of your country, postal code, age, gender, language and occupation, if known, based on your Microsoft account profile.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "MH",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Appears on co-branded sites where Microsoft is partnering with an advertiser. This cookie identifies the advertiser, so the right ad is selected.",
+    "retention": "End of session (browser)",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "childinfo",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Contains information that Microsoft account uses within its pages in relation to child accounts.",
+    "retention": "5 years",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "kcdob",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Contains information that Microsoft account uses within its pages in relation to child accounts.",
+    "retention": "5 years",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "kcrelid",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Contains information that Microsoft account uses within its pages in relation to child accounts.",
+    "retention": "5 years",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "kcru",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Contains information that Microsoft account uses within its pages in relation to child accounts.",
+    "retention": "5 years",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "pcfm",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Contains information that Microsoft account uses within its pages in relation to child accounts.",
+    "retention": "5 years",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "x-ms-gateway-slice",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Identifies a gateway for load balancing.",
+    "retention": "End of session (browser)",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "ToptOut",
+    "wildcard": false,
+    "domain": ".bing.com (3rd party) or .microsoft.com (3rd party)",
+    "description": "Records your decision not to receive interest-based advertising delivered by Microsoft.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "ACH01",
+    "wildcard": false,
+    "domain": ".bing.com (3rd party) or .microsoft.com (3rd party)",
+    "description": "Maintains information about which ad and where the user clicked on the ad.",
+    "retention": "End of session (browser)",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "AADSSO",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Microsoft Microsoft Online Authentication Cookie",
+    "retention": "End of session (browser)",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "brcap",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Microsoft Microsoft Online Authentication Cookie",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "SRM_B",
+    "wildcard": false,
+    "domain": "microsoft.com (3rd party)",
+    "description": "Collected user data is specifically adapted to the user or device. The usercan also be followed outside of the loaded website, creating a picture of the visitor's behavior.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "_RwBf",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "This cookie helps us to track the effectiveness of advertising campaigns on the Bing advertising network.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "_HPVN",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "Analysis service that connects data from the Bing advertising network with actions performed on the website.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "_UR",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "This cookie is used by the Bing advertising network for advertising tracking purposes.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "OID",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "This cookie is used by the Bing advertising network for advertising tracking purposes.",
+    "retention": "3 months",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "OIDI",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "This cookie is used by the Bing advertising network for advertising tracking purposes.",
+    "retention": "3 months",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "OIDR",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "This cookie is used by the Bing advertising network for advertising tracking purposes.",
+    "retention": "3 months",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "BCP",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "This cookie is used for advertisement tracking purposes.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "BFBUSR",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "This cookie is used for advertisement tracking purposes.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "BFB",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "This cookie is used for advertisement tracking purposes.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "ACL",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "This cookie is used for advertisement tracking purposes.",
+    "retention": "3 months",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "ACLUSR",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "This cookie is used for advertisement tracking purposes.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "MSPTC",
+    "wildcard": false,
+    "domain": "bing.com",
+    "description": "This cookie registers data on the visitor. The information is used to optimize advertisement relevance.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   },
+   {
+    "name": "_u",
+    "wildcard": false,
+    "domain": ".bing.com (3rd party) or .microsoft.com (3rd party)",
+    "description": "Tracks interaction on a website after having clicked on a Bing ad",
+    "retention": "13 months",
+    "category": "Marketing",
+    "controller": "Microsoft"
+   }
+  ],
+  "Youtube": [
+   {
+    "name": "GPS",
+    "wildcard": false,
+    "domain": "youtube.com (3rd party)",
+    "description": "Registers a unique ID on mobile devices to enable tracking based on geographical GPS location.",
+    "retention": "1 day",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "VISITOR_INFO1_LIVE",
+    "wildcard": false,
+    "domain": "youtube.com (3rd party)",
+    "description": "Tries to estimate the users' bandwidth on pages with integrated YouTube videos. Also used for marketing",
+    "retention": "179 days",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "PREF",
+    "wildcard": false,
+    "domain": "youtube.com (3rd party)",
+    "description": "This cookie stores your preferences and other information, in particular preferred language, how many search results you wish to be shown on your page, and whether or not you wish to have Google’s SafeSearch filter turned on.",
+    "retention": "10 years from set/ update",
+    "category": "Functional",
+    "controller": "Google"
+   },
+   {
+    "name": "YSC",
+    "wildcard": false,
+    "domain": "youtube.com (3rd party)",
+    "description": "Registers a unique ID to keep statistics of what videos from YouTube the user has seen.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Google"
+   },
+   {
+    "name": "DEVICE_INFO",
+    "wildcard": false,
+    "domain": "youtube.com (3rd party)",
+    "description": "Used to detect if the visitor has accepted the marketing category in the cookie banner. This cookie is necessary for GDPR-compliance of the website.",
+    "retention": "179 days",
+    "category": "Functional",
+    "controller": "Google"
+   },
+   {
+    "name": "LOGIN_INFO",
+    "wildcard": false,
+    "domain": "youtube.com (3rd party)",
+    "description": "This cookie is used to play YouTube videos embedded on the website.",
+    "retention": "2 years",
+    "category": "Functional",
+    "controller": "Google"
+   },
+   {
+    "name": "VISITOR_PRIVACY_METADATA",
+    "wildcard": false,
+    "domain": "youtube.com (3rd party)",
+    "description": "Youtube visitor privacy metadata cookie",
+    "retention": "180 days",
+    "category": "Marketing",
+    "controller": "Google"
+   },
+   {
+    "name": "__Secure-ROLLOUT_TOKEN",
+    "wildcard": false,
+    "domain": "youtube.com (3rd party)",
+    "description": "Registers a unique ID to keep statistics of what videos from YouTube the user has seen.",
+    "retention": "180 days",
+    "category": "Marketing",
+    "controller": "Google"
+   }
+  ],
+  "Cloudflare": [
+   {
+    "name": "__cfduid",
+    "wildcard": false,
+    "domain": "",
+    "description": "The '__cfduid' cookie is set by the CloudFlare service to identify trusted web traffic. It does not correspond to any user id in the web application, nor does the cookie store any personally identifiable",
+    "retention": "5 years",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "__cfruid",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used by the content network, Cloudflare, to identify trusted web traffic.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "__cf_bm",
+    "wildcard": false,
+    "domain": "",
+    "description": "Cloudflare's bot products identify and mitigate automated traffic to protect your site from bad bots. Cloudflare places the __cf_bm cookie on End User devices that access Customer sites that are protected by Bot Management or Bot Fight Mode. The __cf_bm cookie is necessary for the proper functioning of these bot solutions.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "cf_chl_2",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used by Cloudflare for the execution of Javascript or Captcha challenges. These cookies are not used for tracking or beyond the scope of the challenge.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "__cflb",
+    "wildcard": false,
+    "domain": "",
+    "description": "When enabling session affinity with Cloudflare Load Balancer, Cloudflare sets a __cflb cookie with a unique value on the first response to the requesting client. Cloudflare routes future requests to the same origin, optimizing network resource usage. In the event of a failover, Cloudflare sets a new __cflb cookie to direct future requests to the failover pool.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "_cfuvid",
+    "wildcard": false,
+    "domain": "",
+    "description": "The _cfuvid cookie is only set when a site uses this option in a Rate Limiting Rule, and is only used to allow the Cloudflare WAF to distinguish individual users who share the same IP address.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "cf_clearance",
+    "wildcard": false,
+    "domain": "",
+    "description": "Whether a CAPTCHA or Javascript challenge has been solved.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "__cfseq",
+    "wildcard": false,
+    "domain": "",
+    "description": "Sequence rules uses cookies to track the order of requests a user has made and the time between requests and makes them available via Cloudflare Rules. This allows you to write rules that match valid or invalid sequences. The specific cookies used to validate sequences are called sequence cookies.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "cf_ob_info",
+    "wildcard": false,
+    "domain": "",
+    "description": "The cf_ob_info cookie provides information on: The HTTP Status Code returned by the origin web server. The Ray ID of the original failed request. The data center serving the traffic",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "cf_use_ob",
+    "wildcard": false,
+    "domain": "",
+    "description": "The cf_use_ob cookie informs Cloudflare to fetch the requested resource from the Always Online cache on the designated port. Applicable values are: 0, 80, and 443. The cf_ob_info and cf_use_ob cookies are persistent cookies that expire after 30 seconds.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "__cfwaitingroom",
+    "wildcard": false,
+    "domain": "",
+    "description": "The __cfwaitingroom cookie is only used to track visitors that access a waiting room enabled host and path combination for a zone. Visitors using a browser that does not accept cookies cannot visit the host and path combination while the waiting room is active.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "cf_chl_rc_i",
+    "wildcard": false,
+    "domain": "",
+    "description": "These cookies are for internal use which allows Cloudflare to identify production issues on clients.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "cf_chl_rc_ni",
+    "wildcard": false,
+    "domain": "",
+    "description": "These cookies are for internal use which allows Cloudflare to identify production issues on clients.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   },
+   {
+    "name": "cf_chl_rc_m",
+    "wildcard": false,
+    "domain": "",
+    "description": "These cookies are for internal use which allows Cloudflare to identify production issues on clients.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Cloudflare"
+   }
+  ],
+  "Hotjar": [
+   {
+    "name": "_hjHasCachedUserAttributes",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie sets when a user first lands on a page. Persists the Hotjar User ID which is unique to that site. Hotjar does not track users across different sites. Ensures data from subsequent visits to the same site are attributed to the same user ID.",
+    "retention": "365 days",
+    "category": "Analytics",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjid",
+    "wildcard": false,
+    "domain": "",
+    "description": "Hotjar cookie. This cookie is set when the customer first lands on a page with the Hotjar script. It is used to persist the random user ID, unique to that site on the browser. This ensures that behavior in subsequent visits to the same site will be attributed to the same user ID.",
+    "retention": "365 days",
+    "category": "Analytics",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "hj_visitor",
+    "wildcard": false,
+    "domain": "",
+    "description": "hotjar uses cookies to enhance the user’s experience on our website, for example to complete forms, navigating the site, and identify returning users and offer related content. Users can control the use of cookies at the individual browser level.",
+    "retention": "Session",
+    "category": "Analytics",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjIncludedInSample",
+    "wildcard": false,
+    "domain": "",
+    "description": "Hotjar cookie. This session cookie is set to let Hotjar know whether that visitor is included in the sample which is used to generate funnels.",
+    "retention": "365 days",
+    "category": "Analytics",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjClosedSurveyInvites",
+    "wildcard": false,
+    "domain": "",
+    "description": "Hotjar cookie. This cookie is set once a visitor interacts with a Survey invitation modal popup. It is used to ensure that the same invite does not re-appear if it has already been shown.",
+    "retention": "365 days",
+    "category": "Analytics",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjDonePolls",
+    "wildcard": false,
+    "domain": "",
+    "description": "Hotjar cookie. This cookie is set once a visitor completes a poll using the Feedback Poll widget. It is used to ensure that the same poll does not re-appear if it has already been filled in.",
+    "retention": "365 days",
+    "category": "Analytics",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjMinimizedPolls",
+    "wildcard": false,
+    "domain": "",
+    "description": "Hotjar cookie. This cookie is set once a visitor minimizes a Feedback Poll widget. It is used to ensure that the widget stays minimizes when the visitor navigates through your site.",
+    "retention": "365 days",
+    "category": "Analytics",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjDoneTestersWidgets",
+    "wildcard": false,
+    "domain": "",
+    "description": "Hotjar cookie. This cookie is set once a visitor submits their information in the Recruit User Testers widget. It is used to ensure that the same form does not re-appear if it has already been filled in.",
+    "retention": "365 days",
+    "category": "Analytics",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjMinimizedTestersWidgets",
+    "wildcard": false,
+    "domain": "",
+    "description": "Hotjar cookie. This cookie is set once a visitor minimizes a Recruit User Testers widget. It is used to ensure that the widget stays minimizes when the visitor navigates through your site.",
+    "retention": "365 days",
+    "category": "Analytics",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjShownFeedbackMessage",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is set when a visitor minimizes or completes Incoming Feedback. This is done so that the Incoming Feedback will load as minimized immediately if they navigate to another page where it is set to show.",
+    "retention": "365 days",
+    "category": "Analytics",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjTLDTest",
+    "wildcard": false,
+    "domain": "",
+    "description": "When the Hotjar script executes we try to determine the most generic cookie path we should use, instead of the page hostname. This is done so that cookies can be shared across subdomains (where applicable). To determine this, we try to store the _hjTLDTest cookie for different URL substring alternatives until it fails. After this check, the cookie is removed.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjUserAttributesHash",
+    "wildcard": false,
+    "domain": "",
+    "description": "User Attributes sent through the Hotjar Identify API are cached for the duration of the session in order to know when an attribute has changed and needs to be updated.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjCachedUserAttributes",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores User Attributes which are sent through the Hotjar Identify API, whenever the user is not in the sample. These attributes will only be saved if the user interacts with a Hotjar Feedback tool.",
+    "retention": "session",
+    "category": "Analytics",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjLocalStorageTest",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used to check if the Hotjar Tracking Script can use local storage. If it can, a value of 1 is set in this cookie. The data stored in_hjLocalStorageTest has no expiration time, but it is deleted immediately after creating it so the expected storage time is under 100ms.",
+    "retention": "",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjptid",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is set for logged in users of Hotjar, who have Admin Team Member permissions. It is used during pricing experiments to show the Admin consistent pricing across the site.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjAbsoluteSessionInProgress",
+    "wildcard": false,
+    "domain": "",
+    "description": "The cookie is set so Hotjar can track the beginning of the user's journey for a total session count. It does not contain any identifiable information.",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjFirstSeen",
+    "wildcard": false,
+    "domain": "",
+    "description": "The cookie is set so Hotjar can track the beginning of the user's journey for a total session count. It does not contain any identifiable information.",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjIncludedInPageviewSample",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is set to let Hotjar know whether that visitor is included in the data sampling defined by your site's page view limit.",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjIncludedInSessionSample",
+    "wildcard": true,
+    "domain": "",
+    "description": "This cookie is set to let Hotjar know whether that visitor is included in the data sampling defined by your site's daily session limit",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjSession_",
+    "wildcard": true,
+    "domain": "",
+    "description": "A cookie that holds the current session data. This ensues that subsequent requests within the session window will be attributed to the same Hotjar session.",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjSessionUser_",
+    "wildcard": true,
+    "domain": "",
+    "description": "Hotjar cookie that is set when a user first lands on a page with the Hotjar script. It is used to persist the Hotjar User ID, unique to that site on the browser. This ensures that behavior in subsequent visits to the same site will be attributed to the same user ID.",
+    "retention": "365 days",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjSessionTooLarge",
+    "wildcard": false,
+    "domain": "",
+    "description": "Causes Hotjar to stop collecting data if a session becomes too large. This is determined automatically by a signal from the WebSocket server if the session size exceeds the limit.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjSessionRejected",
+    "wildcard": false,
+    "domain": "",
+    "description": "If present, this cookie will be set to 1 for the duration of a user’s session, if Hotjar rejected the session from connecting to our WebSocket due to server overload. This cookie is only applied in extremely rare situations to prevent severe performance issues.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjSessionResumed",
+    "wildcard": false,
+    "domain": "",
+    "description": "A cookie that is set when a session/recording is reconnected to Hotjar servers after a break in connection.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "hjViewportId",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores user viewport details such as size and dimensions.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjSessionStorageTest",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie checks if the Hotjar Tracking Code can use Session Storage. If it can, a value of 1 is set.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Hotjar"
+   },
+   {
+    "name": "_hjCookieTest",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie checks to see if the Hotjar Tracking Code can use cookies. If it can, a value of 1 is set.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Hotjar"
+   }
+  ],
+  "LinkedIn": [
+   {
+    "name": "lidc",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "Used by the social networking service, LinkedIn, for tracking the use of embedded services.",
+    "retention": "1 day",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "bcookie",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "Used by LinkedIn to track the use of embedded services.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "bscookie",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "Used by LinkedIn to track the use of embedded services.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "trkCode",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "This cookie is used by LinkedIn to support the functionality of adding a panel invite labeled 'Follow Us'",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "trkInfo",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "This cookie is used by LinkedIn to support the functionality of adding a panel invite labeled 'Follow Us'",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_oatml",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "Collects information about how visitors use our site.",
+    "retention": "30 days",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "liap",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "Cookie used for Sign-in with Linkedin and/or to allow for the Linkedin follow feature.",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "lissc",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "Pending",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "spectroscopyId",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "These cookies are set by LinkedIn for advertising purposes, including: tracking visitors so that more relevant ads can be presented, allowing users to use the 'Apply with LinkedIn' or the 'Sign-in with LinkedIn' functions, collecting information about how visitors use the site, etc.",
+    "retention": "session",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "UserMatchHistory",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "These cookies are set by LinkedIn for advertising purposes, including: tracking visitors so that more relevant ads can be presented, allowing users to use the 'Apply with LinkedIn' or the 'Sign-in with LinkedIn' functions, collecting information about how visitors use the site, etc.",
+    "retention": "session",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "lang",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "Used to remember a user's language setting",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_gc",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "Used to store guest consent to the use of cookies for non-essential purposes",
+    "retention": "2 years",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_rm",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "Used as part of the LinkedIn Remember Me feature and is set when a user clicks Remember Me on the device to make it easier for him or her to sign in to that device",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "AnalyticsSyncHistory",
+    "wildcard": false,
+    "domain": "linkedin.com (3rd party)",
+    "description": "Used to store information about the time a sync with the lms_analytics cookie took place for users in the Designated Countries",
+    "retention": "30 days",
+    "category": "Analytics",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "ln_or",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used to determine if Oribi analytics can be carried out on a specific domain",
+    "retention": "1 day",
+    "category": "Analytics",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_sugr",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used to make a probabilistic match of a user's identity outside the Designated Countries",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "sdsc",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "This cookie is used for signed data service context cookie used for database routing to ensure consistency across all databases when a change is made. Used to ensure that user-inputted content is immediately available to the submitting user upon submission",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_mc",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "This cookie is used as a temporary cache to avoid database lookups for a member's consent for use of non-essential cookies and used for having consent information on the client side to enforce consent on the client side",
+    "retention": "6 months",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "lms_ads",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "This cookie is used to identify LinkedIn Members off LinkedIn for advertising",
+    "retention": "30 days",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "_guid",
+    "wildcard": false,
+    "domain": "linkedin.com",
+    "description": "This cookie is used to identify a LinkedIn Member for advertising through Google Ads",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "BizographicsOptOut",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "This cookie is used to determine opt-out status for non-members",
+    "retention": "10 years",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "IRLD",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "This cookie is used for Affiliate Marketing Cookie for LinkedIn",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "l_page",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "This cookie is used for measuring conversion metrics on LinkedIn",
+    "retention": "6 months",
+    "category": "Analytics",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "ABSELB",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "This is Load Balancer Cookie for affiliate marketing",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "brwsr",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "This cookie is used to Affiliate Marketing Cookie for LinkedIn",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "lihc_auth_",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used by LinkedIn HelpCenter Live Chat to store language and chat start timestamp. Example names of this cookie include lihc_auth_en, lihc_auth_es, depending on language preference.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_a",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to authenticate enterprise users on Sales Navigator and Recruiter",
+    "retention": "30 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_ep_auth_context",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "User to authenticate LinkedIn enterprise customers",
+    "retention": "30 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "fcookie",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used for bot detection.",
+    "retention": "7 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "ccookie",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "To remember if a user received a captcha challenge.",
+    "retention": "20 minutes",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "chp_token",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to denote whether the user has gone through two factor authentication or solved a Captcha.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_cu",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to map a user to a captcha challenge page",
+    "retention": "15 minutes",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "denial-client-ip",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Stores user IP address for anti-scraping and DOS prevention",
+    "retention": "5 seconds",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "denial-reason-code",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used for anti-scraping and DOS prevention",
+    "retention": "5 seconds",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "rtc",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used as part of anti-abuse processes on LinkedIn",
+    "retention": "120 seconds",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_referer",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to detect bots. Cookie remembers the referring website before redirecting the user to captcha for authorization",
+    "retention": "15 minutes",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "f_token",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to detect bots for anti-scraping",
+    "retention": "3 minutes",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_apfcdc",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used for triggering the abuse prevention features on member device.",
+    "retention": "10 hours",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_odapfcc",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to control the number of abuse prevention features collected from member device.",
+    "retention": "2 Years",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "ac_L",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Counts the number of times the account center banner, which is displayed to inform users with an incomplete profile how to complete their profile, was closed by a user to determine display logic",
+    "retention": "180 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "ac_LD",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Contains the date when the account center was displayed to a user to determine display logic",
+    "retention": "180 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "recent_history_status",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to determine whether a user enabled or disabled the Guest Recent History Setting",
+    "retention": "10 years",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "all_u_b",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "To know if a user has opted in to viewing LinkedIn on an unsupported browser",
+    "retention": "21 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "uh",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to set the user preference for the mobile web platform via a user's settings",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "pushPermInfo",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used across multiple LinkedIn services to determine cool off for push notification prompts",
+    "retention": "365 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "pushPermState",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used across multiple LinkedIn services to determine the user's push notification permission preference",
+    "retention": "30 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "wwepo",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to ensure that useres who choose to sign up using phone only have that setting and preference respected",
+    "retention": "90 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_ec",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to store unbound enterprise users' cookie consent",
+    "retention": "6 months",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_gpc",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to remember a user's preferences on LinkedIn's Global Privacy Control",
+    "retention": "1 hour",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_gp",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Stores privacy preferences for guests to LinkedIn",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "PLAY_FLASH",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used by some LinkedIn services to facilitate the display of messages on page transitions . Users include notifying a user when a form is successfully submitted or fails , and to provide other similar notifications.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "PLAY_LANG",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used by some LinkedIn services to remember a user's language preference",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "PLAY_SESSION",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used by some LinkedIn services to store session information",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "redirectFromM2MInviteAccept",
+    "wildcard": false,
+    "domain": "linkedin.com",
+    "description": "Determines the appropriate profile display logic when a user accepts an invitation to connect on LinkedIn from a LinkedIn member via email.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "redirectFromM2MInviteSent",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to notify and provide the appropriate profile display logic when the user sends an invitation to connect on LinkedIn from a LinkedIn member via email.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "cookie.policy.banner.eu",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to display cookie banner in LinkedIn Lite",
+    "retention": "365 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "cookie.policy.banner.nl",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to display cookie banner in LinkedIn Lite on the Netherlands site.",
+    "retention": "365 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "appName",
+    "wildcard": false,
+    "domain": "linkedin.com",
+    "description": "Used to identify the source as the LinkedIn Lite app to send the right service worker to the app",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "appLang",
+    "wildcard": false,
+    "domain": "linkedin.com",
+    "description": "Used to set the right language on the LinkedIn Lite app",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "lls-integration",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Validates whitelisted partners for content integrations",
+    "retention": "30 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "feed-sort",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to remember a member's preference how the feed should be sorted",
+    "retention": "1 day",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "abiRedirect",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Enables import of address book during onboarding flow for users who choose to import their address book",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "lil-lang",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Stores user's selected language setting for LinkedIn Learning",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_alerts",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to track impressions of LinkedIn alerts, such as the Cookie Banner and to implement cool off periods for display of alerts",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_theme",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Remembers a user's display preference/theme setting",
+    "retention": "6 months",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "integration_type",
+    "wildcard": false,
+    "domain": "linkedin.com",
+    "description": "Used to determine which integration traffic is coming from to render the profile namecard experience",
+    "retention": "30 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_theme_set",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Remembers which users have updated their display / theme preferences",
+    "retention": "6 months",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "lms_analytics",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to identify LinkedIn Members off LinkedIn for analytics",
+    "retention": "30 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_fat_id",
+    "wildcard": false,
+    "domain": "",
+    "description": "Member indirect identifier for Members for conversion tracking, retargeting, analytics",
+    "retention": "30 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_giant",
+    "wildcard": false,
+    "domain": "",
+    "description": "Indirect indentifier for groups of LinkedIn Members used for conversion tracking",
+    "retention": "7 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "queryString",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used to persist marketing tracking parameters",
+    "retention": "15 days",
+    "category": "Analytics",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "VID",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "ID associated with a visitor to a LinkedIn microsite which is used to determine conversions for lead gen purposes",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "recent_history",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to remember URLs visited by the guest to show the pages back where they left off",
+    "retention": "90 days",
+    "category": "Functional",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "sharebox-suggestion",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Displays a banner that provides help text to first time users of the Elevate share box",
+    "retention": "Session",
+    "category": "Analytics",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_cc",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to ensure a user's phone number is inputted in China",
+    "retention": "1 week",
+    "category": "Analytics",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "lss_bundle_viewer",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Stores consent when a user agrees to view a Smartlinks link",
+    "retention": "1 month",
+    "category": "Analytics",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "interstitial_page_reg_oauth_url",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Stores the referring page to ensure the Authentication screen displays correctly",
+    "retention": "1 day",
+    "category": "Analytics",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "df_ts",
+    "wildcard": false,
+    "domain": "linkedin.com",
+    "description": "Device fingerprinting sampling for performance optimization",
+    "retention": "1 day",
+    "category": "Analytics",
+    "controller": "LinkedIn"
+   },
+   {
+    "name": "li_feed_xray",
+    "wildcard": false,
+    "domain": ".linkedin.com",
+    "description": "Used to show new items in developer option 'Feed X-ray'",
+    "retention": "Session",
+    "category": "Analytics",
+    "controller": "LinkedIn"
+   }
+  ],
+  "Outbrain": [
+   {
+    "name": "cookieJartestCookie",
+    "wildcard": false,
+    "domain": "outbrain.com",
+    "description": "Pending",
+    "retention": "1 day",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "obuid",
+    "wildcard": false,
+    "domain": "outbrain.com",
+    "description": "Holds the anonymous user's ID. Used for tracking user actions, such as clicks on the recommendations",
+    "retention": "3 months",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "apnxs",
+    "wildcard": false,
+    "domain": "outbrain.com",
+    "description": "This cookie is set by Outbrain and it is used to analyse technical data about the website",
+    "retention": "4 months",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "criteo",
+    "wildcard": false,
+    "domain": "outbrain.com",
+    "description": "This cookie is set by Outbrain and it is used to analyse technical data about the website",
+    "retention": "1 months",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "mdfrc",
+    "wildcard": false,
+    "domain": "outbrain.com",
+    "description": "This cookie is set by Outbrain and it is used to analyse technical data about the website",
+    "retention": "4 months",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "adrl",
+    "wildcard": false,
+    "domain": "outbrain.com",
+    "description": "This cookie is set by Outbrain and it is used to analyse technical data about the website",
+    "retention": "4 months",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "ttd",
+    "wildcard": false,
+    "domain": "outbrain.com",
+    "description": "This cookie is set by Outbrain and it is used to analyse technical data about the website",
+    "retention": "4 months",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "recs",
+    "wildcard": false,
+    "domain": "outbrain.com",
+    "description": "Stores the recommendations we’re recommending so that we don’t show only the same recommendations on the same page",
+    "retention": "1 minute",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "bdswch",
+    "wildcard": false,
+    "domain": "outbrain.com",
+    "description": "Used to present the visitor with relevant content and advertisement - The service is provided by third party advertisement hubs, which facilitate real-time bidding for advertisers.",
+    "retention": "3 months",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "obsessionid-",
+    "wildcard": true,
+    "domain": "",
+    "description": "This cookie stores a unique identifier of the session so that we don’t show only the same recommendations on the same session",
+    "retention": "30 minutes",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "opout",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie holds information about optout from Outbrain personalized advertising",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "recs-",
+    "wildcard": true,
+    "domain": "",
+    "description": "This cookie stores the recommendations we’re recommending so that we don’t show only the same recommendations on the same page",
+    "retention": "1 minute",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "europe",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores if the user is from Europe",
+    "retention": "1 hour",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "ref-",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores the referring document information to identify the source of traffic to improve contextual recommendations",
+    "retention": "1 minute",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "auid",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cooki holds the advertising ID of the User on mobile devices. Used for tracking user actions, such as pages visited and clicks on recommendations, and personalized advertisinge",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "outbrain_dicbo_id",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie Used for conversion attribution when a browser does not allow third party cookies",
+    "retention": "1 day",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "unifiedPixel",
+    "wildcard": false,
+    "domain": "",
+    "description": "Collects data on the user’s navigation and behavior on the website. This is used to compile statistical reports and heatmaps for the website owner.",
+    "retention": "Seesion",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   },
+   {
+    "name": "dicbo_id",
+    "wildcard": false,
+    "domain": "",
+    "description": "Collects statistics concerning the visitors' use of the website and its general functionality. This is used to optimize and compile reports on the website for comparison through a third party analysis service.",
+    "retention": "1 day",
+    "category": "Marketing",
+    "controller": "Outbrain"
+   }
+  ],
+  "Taboola": [
+   {
+    "name": "t_gid",
+    "wildcard": false,
+    "domain": "taboola.com",
+    "description": "This Partitioned cookie gives a user who interacts with Taboola Widget a User ID allowing us to target advertisements and content to this specific user ID.",
+    "retention": "13 months",
+    "category": "Marketing",
+    "controller": "taboola.com"
+   },
+   {
+    "name": "t_pt_gid",
+    "wildcard": false,
+    "domain": ".taboola.com",
+    "description": "Assigns a unique User ID that Taboola uses for attribution and reporting purposes, and to tailor recommendations to this specific user.",
+    "retention": "1 Year",
+    "category": "Functional",
+    "controller": "taboola.com"
+   },
+   {
+    "name": "taboola_session_id",
+    "wildcard": false,
+    "domain": ".taboola.com",
+    "description": "Creates a temporary session ID to avoid the display of duplicate recommendations on the page.",
+    "retention": "Session",
+    "category": "Marketing",
+    "controller": "taboola.com"
+   },
+   {
+    "name": "taboola_select",
+    "wildcard": false,
+    "domain": ".taboola.com",
+    "description": "Maintains a record of whether the user performed an action in the “Taboola Select” feature.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "taboola.com"
+   },
+   {
+    "name": "taboola_fp_td_user_id",
+    "wildcard": false,
+    "domain": ".taboola.com",
+    "description": "Indicates that the user clicked on an item that was recommended by Taboola’s Services. This is used for reporting and analytics purposes.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "taboola.com"
+   },
+   {
+    "name": "_tb_sess_r",
+    "wildcard": false,
+    "domain": ".taboola.com",
+    "description": "Used on websites of our publisher Customers that utilize the Taboola Newsroom services. It maintains a session reference about the user’s visit to this particular website.",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "taboola.com"
+   },
+   {
+    "name": "_tb_t_ppg",
+    "wildcard": false,
+    "domain": ".taboola.com",
+    "description": "Used on websites of our publisher Customers that utilize the Taboola Newsroom services. This cookie is used to identify the referring website (i.e. the website that the user visited prior to arriving at this publisher’s website).",
+    "retention": "30 minutes",
+    "category": "Marketing",
+    "controller": "taboola.com"
+   },
+   {
+    "name": "abLdr",
+    "wildcard": false,
+    "domain": ".taboola.com",
+    "description": "Supports routine technical and performance improvements for Taboola’s browser-based Services.",
+    "retention": "3 hours",
+    "category": "Analytics",
+    "controller": "taboola.com"
+   },
+   {
+    "name": "abMbl",
+    "wildcard": false,
+    "domain": ".taboola.com",
+    "description": "Supports routine technical and performance improvements for Taboola’s mobile SDK Services.",
+    "retention": "3 hours",
+    "category": "Analytics",
+    "controller": "taboola.com"
+   },
+   {
+    "name": "tb_click_param",
+    "wildcard": false,
+    "domain": ".taboola.com",
+    "description": "Used on websites of our publisher Customers that utilize the Taboola Newsroom services. It measures performance of the publisher’s homepage articles that are clicked.",
+    "retention": "50 seconds",
+    "category": "Analytics",
+    "controller": "taboola.com"
+   }
+  ],
+  "Trustpilot": [
+   {
+    "name": "__auc",
+    "wildcard": false,
+    "domain": ".trustpilot.com",
+    "description": "Used to track and report information to the Alexa analytics",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Trustpilot"
+   },
+   {
+    "name": "ajs_user_id",
+    "wildcard": false,
+    "domain": ".trustpilot.com",
+    "description": "This cookie helps track visitor usage, events, target marketing, and can also measure application performance and stability.",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Trustpilot"
+   },
+   {
+    "name": "ajs_anonymous_id",
+    "wildcard": false,
+    "domain": ".trustpilot.com",
+    "description": "Used for Analytics and help count how many people visit a certain site by tracking if you have visited before",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Trustpilot"
+   },
+   {
+    "name": "ajs_group_id",
+    "wildcard": false,
+    "domain": ".trustpilot.com",
+    "description": "Track visitor usage and events within the website",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Trustpilot"
+   },
+   {
+    "name": "__asc",
+    "wildcard": false,
+    "domain": ".trustpilot.com",
+    "description": "A cookie set by Trustpilot if you click the read more widget",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Trustpilot"
+   },
+   {
+    "name": "amplitude_id",
+    "wildcard": true,
+    "domain": "trustpilot.com",
+    "description": "These cookies are used by the TrustPilot service to identify you and enable you to leave reviews of our products and services.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Trustpilot"
+   },
+   {
+    "name": "csrf-canary",
+    "wildcard": false,
+    "domain": "trustpilot.com",
+    "description": "These cookies are used by the TrustPilot service to identify you and enable you to leave reviews of our products and services.",
+    "retention": "session",
+    "category": "Security",
+    "controller": "Trustpilot"
+   }
+  ],
+  "Pinterest": [
+   {
+    "name": "_pinterest_cm",
+    "wildcard": false,
+    "domain": "pinterest.com",
+    "description": "Pinterest cookie ensures that you can share our website pages via Pinterest by means of the 'share' button",
+    "retention": "347 days",
+    "category": "Functional",
+    "controller": "Pinterest"
+   },
+   {
+    "name": "_pinterest_sess",
+    "wildcard": false,
+    "domain": "pinterest.com",
+    "description": "session cookie (expires after your session) which collects anonymous data about a user's visit to the website, such as the number of visits, average time spent on the site and which pages have been loaded in order to personalise and improve the Pinterest service.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Pinterest"
+   },
+   {
+    "name": "_pin_unauth",
+    "wildcard": false,
+    "domain": "pinterest.com",
+    "description": "Registers a unique ID that identifies and recognizes the user. Is used for targeted advertising.",
+    "retention": "1 day",
+    "category": "Marketing",
+    "controller": "Pinterest"
+   },
+   {
+    "name": "_pinterest_ct_ua",
+    "wildcard": false,
+    "domain": "pinterest.com",
+    "description": "This cookieis a third party cookie which groups actions for users who cannot be identified by Pinterest.",
+    "retention": "session",
+    "category": "Marketing",
+    "controller": "Pinterest"
+   },
+   {
+    "name": "sessionFunnelEventLogged",
+    "wildcard": false,
+    "domain": "pinterest.com",
+    "description": "A generic technical cookie used for storing user session identifier in web applications",
+    "retention": "1 day",
+    "category": "Marketing",
+    "controller": "Pinterest"
+   },
+   {
+    "name": "_routing_id",
+    "wildcard": false,
+    "domain": "pinterest.com",
+    "description": "Allows users to share pictures via Pinterest / the Pin It button. Pinterest can collect statistical information about usage of their service.",
+    "retention": "1 day",
+    "category": "Marketing",
+    "controller": "Pinterest"
+   },
+   {
+    "name": "_derived_epik",
+    "wildcard": false,
+    "domain": "pinterest.com",
+    "description": "Cookie is placed by the Pinterest tag when a match is identified when no cookies are present, such as enhanced match.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Pinterest"
+   },
+   {
+    "name": "_pinterest_ct",
+    "wildcard": false,
+    "domain": "",
+    "description": "They contain a user ID and the timestamp at which the cookie was created.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Pinterest"
+   },
+   {
+    "name": "_pinterest_ct_rt",
+    "wildcard": false,
+    "domain": "",
+    "description": "They contain a user ID and the timestamp at which the cookie was created.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Pinterest"
+   },
+   {
+    "name": "_epik",
+    "wildcard": false,
+    "domain": "pinterest.com",
+    "description": "Cookie is placed by the JavaScript tag based on information sent from Pinterest with promoted traffic to help identify the user.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Pinterest"
+   }
+  ],
+  "Matomo": [
+   {
+    "name": "_pk_id",
+    "wildcard": true,
+    "domain": "",
+    "description": "Used to store a few details about the user such as the unique visitor ID",
+    "retention": "13 months",
+    "category": "Analytics",
+    "controller": "Matomo"
+   },
+   {
+    "name": "_pk_ref",
+    "wildcard": true,
+    "domain": "",
+    "description": "Used to store the attribution information, the referrer initially used to visit the website",
+    "retention": "6 months",
+    "category": "Analytics",
+    "controller": "Matomo"
+   },
+   {
+    "name": "_pk_ses",
+    "wildcard": true,
+    "domain": "",
+    "description": "Short lived cookies used to temporarily store data for the visit",
+    "retention": "30 minutes",
+    "category": "Analytics",
+    "controller": "Matomo"
+   },
+   {
+    "name": "_pk_cvar",
+    "wildcard": false,
+    "domain": "",
+    "description": "Short lcts data on visitors behavior and interaction - This is used to optimize the website and make advertisement on the website more relevant.",
+    "retention": "3 years",
+    "category": "Analytics",
+    "controller": "Sharpspring"
+   },
+   {
+    "name": "_pk_hsr",
+    "wildcard": true,
+    "domain": "",
+    "description": "Short lived cookies used to temporarily store data for the visit",
+    "retention": "30 minutes",
+    "category": "Analytics",
+    "controller": "Matomo"
+   },
+   {
+    "name": "_pk_testcookie",
+    "wildcard": true,
+    "domain": "",
+    "description": "Cookie is created and should be then directly deleted (used to check whether the visitor’s browser supports cookies)",
+    "retention": "session",
+    "category": "Analytics",
+    "controller": "Matomo"
+   },
+   {
+    "name": "mtm_consent",
+    "wildcard": false,
+    "domain": "",
+    "description": "Cookie is created with no expiry date to forever remember that consent was given by the user.",
+    "retention": "forever",
+    "category": "Analytics",
+    "controller": "Matomo"
+   },
+   {
+    "name": "mtm_consent_removed",
+    "wildcard": false,
+    "domain": "",
+    "description": "Cookie is used to store the user consent preference",
+    "retention": "forever",
+    "category": "Analytics",
+    "controller": "Matomo"
+   },
+   {
+    "name": "mtm_cookie_consent",
+    "wildcard": false,
+    "domain": "",
+    "description": "Cookie is used to store the user consent preference",
+    "retention": "forever",
+    "category": "Analytics",
+    "controller": "Matomo"
+   },
+   {
+    "name": "matomo_ignore",
+    "wildcard": false,
+    "domain": "",
+    "description": "cookie will be a third party cookie. This cookie does not contain personal information or any ID and the cookie value is the same for all visitors)",
+    "retention": "30 years",
+    "category": "Analytics",
+    "controller": "Matomo"
+   },
+   {
+    "name": "matomo_sessid",
+    "wildcard": false,
+    "domain": "",
+    "description": "when you use the opt-out feature (this is called a nonce and helps prevent CSRF security issues)",
+    "retention": "14 days",
+    "category": "Analytics",
+    "controller": "Matomo"
+   }
+  ],
+  "OneTrust": [
+   {
+    "name": "OptanonConsent",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is set by the cookie compliance solution from OneTrust. It stores information about the categories of cookies the site uses and whether visitors have given or withdrawn consent for the use of each category. This enables site owners to prevent cookies in each category from being set in the user’s browser, when consent is not given. The cookie has a normal lifespan of one year, so that returning visitors to the site will have their preferences remembered. It contains no information that can identify the site visitor.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "OneTrust"
+   },
+   {
+    "name": "OptanonAlertBoxClosed",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is set by the cookie compliance solution from OneTrust. It stores information about the categories of cookies the site uses and whether visitors have given or withdrawn consent for the use of each category. This enables site owners to prevent cookies in each category from being set in the users browser, when consent is not given. The cookie has a normal lifespan of one year, so that returning visitors to the site will have their preferences remembered. It contains no information that can identify the site visitor.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "OneTrust"
+   },
+   {
+    "name": "OptanonControl",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is set by the cookie compliance solution from OneTrust. It stores information about the categories of cookies the site uses and whether visitors have given or withdrawn consent for the use of each category. This enables site owners to prevent cookies in each category from being set in the user’s browser, when consent is not given. The cookie has a normal lifespan of one year, so that returning visitors to the site will have their preferences remembered. It contains no information that can identify the site visitor.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "OneTrust"
+   },
+   {
+    "name": "OneTrustWPCCPAGoogleOptOut",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is set by OneTrust. It is used to honor IAB CCPA laws for consent.",
+    "retention": "365 days",
+    "category": "Functional",
+    "controller": "OneTrust"
+   },
+   {
+    "name": "FunctionalCookie",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie works with the OneTrust Cookie Management Platform to activate scripts and cookies associated with the Functional Cookies category, when the user gives appropriate consent.",
+    "retention": "0 days",
+    "category": "Functional",
+    "controller": "OneTrust"
+   },
+   {
+    "name": "_mkto_trk",
+    "wildcard": false,
+    "domain": ".onetrust.com",
+    "description": "This cookie is associated with an email marketing service provided by Marketo. This tracking cookie allows a website to link visitor behaviour to the recipient of an email marketing campaign, to measure campaign effectiveness.",
+    "retention": "729 days",
+    "category": "Marketing",
+    "controller": "OneTrust"
+   },
+   {
+    "name": "utm_key",
+    "wildcard": false,
+    "domain": ".onetrust.com",
+    "description": "This cookie is set to save personalized marketing campaign parameters. It displays customized data depending on the type of website visitor.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "OneTrust"
+   },
+   {
+    "name": "__Secure-fgpt",
+    "wildcard": false,
+    "domain": ".onetrust.com",
+    "description": "This cookie is set due an HTTP response header to send information between client and cloud server domains, like location and payload data. Its attribute has a “secure” flag in its name indicating that the cookie is sent only in HTTPS schemas to enhance security and prevent unauthorized access of information.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "OneTrust"
+   }
+  ],
+  "Optimizely": [
+   {
+    "name": "optimizelyEndUserId",
+    "wildcard": false,
+    "domain": "",
+    "description": "Stores a visitor's unique Optimizely identifier. It's a combination of a timestamp and random number. No other information about you or your visitors is stored inside.",
+    "retention": "6 months",
+    "category": "Marketing",
+    "controller": "Optimizely"
+   },
+   {
+    "name": "optimizelyRedirectData",
+    "wildcard": false,
+    "domain": "",
+    "description": "After Optimizely has executed a redirect experiment, stores various data from the original page so that Optimizely still has access to it on the new page.",
+    "retention": "5 seconds",
+    "category": "Marketing",
+    "controller": "Optimizely"
+   },
+   {
+    "name": "optimizelyDomainTestCookie",
+    "wildcard": false,
+    "domain": "",
+    "description": "When Optimizely loads a URL, the snippet places the cookie to get the current domain, for the purpose of whether cross-domain syncing is possible. If successful, the cookie is immediately removed.",
+    "retention": "6 months",
+    "category": "Marketing",
+    "controller": "Optimizely"
+   },
+   {
+    "name": "optimizelyOptOut",
+    "wildcard": false,
+    "domain": "",
+    "description": "Stores a boolean indicating whether the visitor has opted out of participating in Optimizely-powered experimentation.",
+    "retention": "10 years",
+    "category": "Marketing",
+    "controller": "Optimizely"
+   }
+  ],
+  "HubSpot": [
+   {
+    "name": "__hs_opt_out",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie is used by the opt-in privacy policy to remember not to ask the visitor to accept cookies again.",
+    "retention": "13 months",
+    "category": "Functional",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "__hs_do_not_track",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie can be set to prevent the tracking code from sending any information to HubSpot.",
+    "retention": "13 months",
+    "category": "Functional",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "__hs_initial_opt_in",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie is used to prevent the banner from always displaying when visitors are browsing in strict mode.",
+    "retention": "7 days",
+    "category": "Functional",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "hs_ab_test",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie is used to consistently serve visitors the same version of an A/B test page they’ve seen before.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "hs-messages-is-open",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie is used to determine and save whether the chat widget is open for future visits.",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "hs-messages-hide-welcome-message",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie is used to prevent the chat widget welcome message from appearing again for one day after it is dismissed.",
+    "retention": "1 day",
+    "category": "Functional",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "__hsmem",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie is set when visitors log in to a HubSpot-hosted site.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "hs-membership-csrf",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie is used to ensure that content membership logins cannot be forged.",
+    "retention": "session",
+    "category": "Security",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "hs_langswitcher_choice",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie is used to save the visitor's selected language choice when viewing pages in multiple languages.",
+    "retention": "2 years",
+    "category": "Functional",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "__hstc",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "The main cookie for tracking visitors.",
+    "retention": "13 months",
+    "category": "Marketing",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "hubspotutk",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie keeps track of a visitor's identity. It is passed to HubSpot on form submission and used when deduplicating contacts.",
+    "retention": "13 months",
+    "category": "Marketing",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "__hssc",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie keeps track of sessions.",
+    "retention": "30 minutes",
+    "category": "Marketing",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "__hssrc",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "Whenever HubSpot changes the session cookie, this cookie is also set to determine if the visitor has restarted their browser.",
+    "retention": "session",
+    "category": "Marketing",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "messagesUtk",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie is used to recognize visitors who chat with you via the chatflows tool. If the visitor leaves your site before they're added as a contact, they will have this cookie associated with their browser.",
+    "retention": "13 months",
+    "category": "Marketing",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "hubspotapi",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This cookie allows the user to access the app with the correct permissions.",
+    "retention": "7 days",
+    "category": "Marketing",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "hubspotapi-prefs",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This is used with the hubspotapi cookie to remember whether the user checked the 'remember me' box (controls the expiration of the main cookie's authentication).",
+    "retention": "1 Year",
+    "category": "Functional",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "hubspotapi-csrf",
+    "wildcard": false,
+    "domain": "hubspot.com",
+    "description": "This is used for CSRF prevention - preventing third party websites from accessing your data. Expires after a year.",
+    "retention": "1 year",
+    "category": "Security",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "__hs_cookie_cat_pref",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used to record the categories a visitor consented to.",
+    "retention": "6 months",
+    "category": "Functional",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "__hs_gpc_banner_dismiss",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used when the Global Privacy Control banner is dismissed.",
+    "retention": "180 days",
+    "category": "Functional",
+    "controller": "HubSpot"
+   },
+   {
+    "name": "__hs_notify_banner_dismiss",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used when the website uses a Notify consent banner type.",
+    "retention": "180 days",
+    "category": "Functional",
+    "controller": "HubSpot"
+   }
+  ],
+  "Vimeo": [
+   {
+    "name": "vuid",
+    "wildcard": false,
+    "domain": "vimeo.com",
+    "description": "This first party cookie created by Vimeo is used to assign a Vimeo Analytics unique id.",
+    "retention": "1 minute",
+    "category": "Analytics",
+    "controller": "Vimeo"
+   },
+   {
+    "name": "Player",
+    "wildcard": false,
+    "domain": "vimeo.com",
+    "description": "This first party cookie created by Vimeo is used to remember user’s player mode preferences.",
+    "retention": "1 minute",
+    "category": "Functional",
+    "controller": "Vimeo"
+   },
+   {
+    "name": "continuous_play_v3",
+    "wildcard": false,
+    "domain": "vimeo.com",
+    "description": "Used to keep track of whether continuous play is on or not for a user",
+    "retention": "2 years",
+    "category": "Functional",
+    "controller": "Vimeo"
+   },
+   {
+    "name": "sd_identity",
+    "wildcard": false,
+    "domain": "vimeo.com",
+    "description": "Collects analytical tracking information about videos and enables the player to function properly.",
+    "retention": "2 years",
+    "category": "Analytics",
+    "controller": "Vimeo"
+   },
+   {
+    "name": "sd_client_id",
+    "wildcard": false,
+    "domain": "vimeo.com",
+    "description": "Collects analytical tracking information about videos and enables the player to function properly.",
+    "retention": "2 years",
+    "category": "Analytics",
+    "controller": "Vimeo"
+   }
+  ],
+  "Stripe": [
+   {
+    "name": "__stripe_mid",
+    "wildcard": false,
+    "domain": "stripe.com",
+    "description": "Fraud prevention and detection",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Stripe"
+   },
+   {
+    "name": "__stripe_sid",
+    "wildcard": false,
+    "domain": "stripe.com",
+    "description": "Fraud prevention and detection",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "Stripe"
+   },
+   {
+    "name": "m",
+    "wildcard": false,
+    "domain": "m.stripe.com",
+    "description": "Set by payment provider stripe.com to process payments",
+    "retention": "10 years",
+    "category": "Functional",
+    "controller": "Stripe"
+   }
+  ],
+  "Reddit": [
+   {
+    "name": "edgebucket",
+    "wildcard": false,
+    "domain": "reddit.com",
+    "description": "Used by Reddit to deliver advertising",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Reddit"
+   },
+   {
+    "name": "initref",
+    "wildcard": false,
+    "domain": "reddit.com",
+    "description": "Used by Reddit to deliver advertising",
+    "retention": "session",
+    "category": "Marketing",
+    "controller": "Reddit"
+   },
+   {
+    "name": "_rdt_uuid",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is set by Reddit and is used for remarketing on reddit.com.",
+    "retention": "90 days",
+    "category": "Marketing",
+    "controller": "Reddit"
+   }
+  ],
+  "Spotify": [
+   {
+    "name": "sp_t",
+    "wildcard": false,
+    "domain": "spotify.com",
+    "description": "Required to ensure the functionality of the integrated Spotify plugin. This does not result in any cross-site functionality.",
+    "retention": "2 months",
+    "category": "Functional",
+    "controller": "Spotify"
+   },
+   {
+    "name": "sp_landing",
+    "wildcard": false,
+    "domain": "spotify.com",
+    "description": "Required to ensure the functionality of the integrated Spotify plugin. This does not result in any cross-site functionality.",
+    "retention": "1 day",
+    "category": "Functional",
+    "controller": "Spotify"
+   }
+  ],
+  "Snapchat": [
+   {
+    "name": "sc_at",
+    "wildcard": false,
+    "domain": "snapchat.com",
+    "description": "Used to identify a visitor across multiple domains.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Snapchat"
+   },
+   {
+    "name": "sc-a-nonce",
+    "wildcard": false,
+    "domain": "snapchat.com",
+    "description": "Nonce control. Used to encrypt session data.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Snapchat"
+   },
+   {
+    "name": "_scid",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used to help identify a visitor.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Snapchat"
+   },
+   {
+    "name": "_schn",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookies come from the Snapchat retargeting pixel. This pixel is used to retarget and attribute traffic coming from the social network.",
+    "retention": "1 day",
+    "category": "Marketing",
+    "controller": "Snapchat"
+   },
+   {
+    "name": "X-AB",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used by the website’s operator in context with multi-variate testing. This is a tool used to combine or change content on the website. This allows the website to find the best variation/edition of the site.",
+    "retention": "1 day",
+    "category": "Functional",
+    "controller": "Snapchat"
+   },
+   {
+    "name": "_scid_r",
+    "wildcard": false,
+    "domain": "",
+    "description": "Sets a unique ID for the visitor, that allows third party advertisers to target the visitor with relevant advertisement. This pairing service is provided by third party advertisement hubs, which facilitates real-time bidding for advertisers.",
+    "retention": "13 months",
+    "category": "Marketing",
+    "controller": "Snapchat"
+   }
+  ],
+  "Klaviyo": [
+   {
+    "name": "__kla_id",
+    "wildcard": false,
+    "domain": "",
+    "description": "When Klaviyo’s JavaScript is enabled, the __kla_id cookie can track and identify site visitors through an auto-generated ID. This cookie can temporarily hold personally identifiable information. Once a visitor is identified, the cookie can pass their data into Klaviyo.",
+    "retention": "2 years",
+    "category": "Marketing",
+    "controller": "Klaviyo"
+   }
+  ],
+  "TikTok": [
+   {
+    "name": "_tt_enable_cookie",
+    "wildcard": false,
+    "domain": "",
+    "description": "Tracking cookie used by TikTok to identify a visitor",
+    "retention": "389 days",
+    "category": "Marketing",
+    "controller": "TikTok"
+   },
+   {
+    "name": "_ttp",
+    "wildcard": false,
+    "domain": "",
+    "description": "Tracking cookie used by TikTok to identify a visitor",
+    "retention": "389 days",
+    "category": "Marketing",
+    "controller": "TikTok"
+   },
+   {
+    "name": "MONITOR_WEB_ID",
+    "wildcard": false,
+    "domain": "mon-va.byteoversea.com",
+    "description": "Used by the social networking service, TikTok, for tracking the use of embedded services.",
+    "retention": "3 months",
+    "category": "Marketing",
+    "controller": "TikTok"
+   },
+   {
+    "name": "msToken",
+    "wildcard": false,
+    "domain": "tiktok.com",
+    "description": "Collects information on user behaviour on multiple websites. This information is used in order to optimize the relevance of advertisement on the website.",
+    "retention": "9 days",
+    "category": "Marketing",
+    "controller": "TikTok"
+   },
+   {
+    "name": "ttwid",
+    "wildcard": false,
+    "domain": "tiktok.com",
+    "description": "Used by the social networking service, TikTok, for tracking the use of embedded services.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "TikTok"
+   },
+   {
+    "name": "ttcsid",
+    "wildcard": true,
+    "domain": "tiktok.com",
+    "description": "The TikTok cookie ttcsid likely serves as a session identifier, helping to maintain user sessions and track interactions across the platform. Its purpose is probably to manage user authentication or personalize content based on activity, similar to other session-related cookies used by TikTok.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "TikTok"
+   }
+  ],
+  "PayPal": [
+   {
+    "name": "enforce_policy",
+    "wildcard": false,
+    "domain": "paypal.com",
+    "description": "This cookie is provided by Paypal. The cookie is used in context with transactions on the website - The cookie is necessary for secure transactions.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "PayPal"
+   },
+   {
+    "name": "x-pp-s",
+    "wildcard": false,
+    "domain": "paypal.com",
+    "description": "This cookie is provided by PayPal and supports payment services in the website.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "PayPal"
+   },
+   {
+    "name": "ts",
+    "wildcard": false,
+    "domain": "paypal.com",
+    "description": "This cookie is generally provided by PayPal and supports payment services on the website",
+    "retention": "3 years",
+    "category": "Functional",
+    "controller": "PayPal"
+   },
+   {
+    "name": "ts_c",
+    "wildcard": false,
+    "domain": "paypal.com",
+    "description": "This cookie is provided by Paypal. The cookie is used in context with transactions on the website.",
+    "retention": "3 years",
+    "category": "Functional",
+    "controller": "PayPal"
+   },
+   {
+    "name": "tsrce",
+    "wildcard": false,
+    "domain": "paypal.com",
+    "description": "This cookie is generally provided by PayPal and supports payment services on the website.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "PayPal"
+   },
+   {
+    "name": "nsid",
+    "wildcard": false,
+    "domain": "paypal.com",
+    "description": "Cookie for fraud detection. When making a payment via PayPal these cookies are issued – PayPal session/security",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "PayPal"
+   },
+   {
+    "name": "X-PP-SILOVER",
+    "wildcard": false,
+    "domain": "paypal.com",
+    "description": "This cookie is generally provided by PayPal and supports payment services on the website.",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "PayPal"
+   },
+   {
+    "name": "X-PP-L7",
+    "wildcard": false,
+    "domain": "paypal.com",
+    "description": "Paypal - These cookies are essential in order to enable you to move around the website and use its features, such as accessing secure areas of the website. Without these cookies services you have asked for, like shopping baskets or e-billing, cannot be provided.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "PayPal"
+   },
+   {
+    "name": "l7_az",
+    "wildcard": false,
+    "domain": "paypal.com",
+    "description": "This cookie is necessary for the PayPal login-function on the website.",
+    "retention": "1 day",
+    "category": "Functional",
+    "controller": "PayPal"
+   }
+  ],
+  "Iubenda": [
+   {
+    "name": "_iub_cs-",
+    "wildcard": true,
+    "domain": "",
+    "description": "This cookie is used to store cookie acceptance and register consent.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Iubenda"
+   }
+  ],
+  "Lucky Orange": [
+   {
+    "name": "_global_lucky_opt_out",
+    "wildcard": false,
+    "domain": "",
+    "description": "If set, will not run Lucky Orange. Set via our opt out links.",
+    "retention": "10 years",
+    "category": "Functional",
+    "controller": "Lucky Orange"
+   },
+   {
+    "name": "_lo_np_",
+    "wildcard": true,
+    "domain": "",
+    "description": "Set if a user should no longer receive a particular poll.",
+    "retention": "30 days",
+    "category": "Functional",
+    "controller": "Lucky Orange"
+   },
+   {
+    "name": "_lo_bn",
+    "wildcard": false,
+    "domain": "",
+    "description": "Indicated this visitor has been banned from tracking.",
+    "retention": "30 days",
+    "category": "Functional",
+    "controller": "Lucky Orange"
+   },
+   {
+    "name": "_lo_cid",
+    "wildcard": false,
+    "domain": "",
+    "description": "ID of the visitor's current chat, if any.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Lucky Orange"
+   },
+   {
+    "name": "_lo_uid",
+    "wildcard": false,
+    "domain": "",
+    "description": "Unique identifier for the visitor.",
+    "retention": "2 years",
+    "category": "Analytics",
+    "controller": "Lucky Orange"
+   },
+   {
+    "name": "_lo_rid",
+    "wildcard": false,
+    "domain": "",
+    "description": "ID of the visitor's current recording.",
+    "retention": "30 minutes",
+    "category": "Analytics",
+    "controller": "Lucky Orange"
+   },
+   {
+    "name": "_lo_v",
+    "wildcard": false,
+    "domain": "",
+    "description": "Total number of visitor's visits.",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Lucky Orange"
+   },
+   {
+    "name": "__lotl",
+    "wildcard": false,
+    "domain": "",
+    "description": "URL of the visitor's original landing page, if any.",
+    "retention": "180 days",
+    "category": "Analytics",
+    "controller": "Lucky Orange"
+   },
+   {
+    "name": "__lotr",
+    "wildcard": false,
+    "domain": "",
+    "description": "URL of the visitor's original referrer, if any.",
+    "retention": "180 days",
+    "category": "Analytics",
+    "controller": "Lucky Orange"
+   }
+  ],
+  "ShareThis": [
+   {
+    "name": "__stid",
+    "wildcard": false,
+    "domain": "sharethis.com",
+    "description": "The __stid cookie is set as part of the ShareThis service and monitors user-activity, e.g. Web pages viewed, navigation from page to page, time spent on each page etc.",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "ShareThis"
+   },
+   {
+    "name": "__stidv",
+    "wildcard": false,
+    "domain": "sharethis.com",
+    "description": "ShareThis cookie ID version.",
+    "retention": "10 years",
+    "category": "Marketing",
+    "controller": "ShareThis"
+   },
+   {
+    "name": "pubconsent",
+    "wildcard": true,
+    "domain": "sharethis.com",
+    "description": "ShareThis cookie set to indicate user has made a declaration about GDPR data collection for IAB TCF v1 format.",
+    "retention": "13 months",
+    "category": "Functional",
+    "controller": "ShareThis"
+   },
+   {
+    "name": "st_optout",
+    "wildcard": false,
+    "domain": "sharethis.com",
+    "description": "ShareThis cookie set to indicate that user has opted out from data collection.",
+    "retention": "10 years",
+    "category": "Functional",
+    "controller": "ShareThis"
+   },
+   {
+    "name": "pxcelBcnLcy",
+    "wildcard": false,
+    "domain": "sharethis.com",
+    "description": "ShareThis Tag Management System cookie to track latency on reporting beacon.",
+    "retention": "session",
+    "category": "Analytics",
+    "controller": "ShareThis"
+   },
+   {
+    "name": "pxcelAcc3PC",
+    "wildcard": false,
+    "domain": "",
+    "description": "ShareThis Tag Management System cookie to check whether third party cookies are accepted by the browser. This is only set if there is no incoming cookie in the request.",
+    "retention": "1 day",
+    "category": "Functional",
+    "controller": "ShareThis"
+   },
+   {
+    "name": "pxcelPage",
+    "wildcard": true,
+    "domain": "sharethis.com",
+    "description": "ShareThis Tag Management System cookie to track status of pixel rotation loading. ShareThis uses a different cookie for different groups of sites within the ShareThis network.",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "ShareThis"
+   },
+   {
+    "name": "usprivacy",
+    "wildcard": true,
+    "domain": "",
+    "description": "ShareThis reads if the usprivacy cookie is present in the publisher domain.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "ShareThis"
+   },
+   {
+    "name": "euconsent",
+    "wildcard": true,
+    "domain": "",
+    "description": "ShareThis reads if the euconsent cookie is present in the publisher domain.",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "ShareThis"
+   },
+   {
+    "name": "fpestid",
+    "wildcard": false,
+    "domain": "",
+    "description": "Fpestid is a ShareThis cookie ID set in the domain of the website operator.",
+    "retention": "13 months",
+    "category": "Functional",
+    "controller": "ShareThis"
+   }
+  ],
+  "Mailchimp": [
+   {
+    "name": "mc_cid",
+    "wildcard": false,
+    "domain": "",
+    "description": "Mailchimp campaign ID",
+    "retention": "14 days",
+    "category": "Analytics",
+    "controller": "Mailchimp"
+   },
+   {
+    "name": "mc_eid",
+    "wildcard": false,
+    "domain": "",
+    "description": "Mailchimp email ID",
+    "retention": "14 days",
+    "category": "Analytics",
+    "controller": "Mailchimp"
+   },
+   {
+    "name": "mc_landing_site",
+    "wildcard": false,
+    "domain": "",
+    "description": "Page visitor entered your site on",
+    "retention": "14 days",
+    "category": "Analytics",
+    "controller": "Mailchimp"
+   }
+  ],
+  "Yandex.Metrica": [
+   {
+    "name": "_ym_metrika_enabled",
+    "wildcard": false,
+    "domain": "",
+    "description": "Checks whether other Yandex.Metrica cookies are installed correctly",
+    "retention": "60 minutes",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "_ym_isad",
+    "wildcard": false,
+    "domain": "",
+    "description": "Determines whether a user has ad blockers",
+    "retention": "2 days",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "_ym_uid",
+    "wildcard": false,
+    "domain": "",
+    "description": "Used for identifying site users",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "_ym_d",
+    "wildcard": false,
+    "domain": "",
+    "description": "Saves the date of the user's first site session",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "yabs-sid",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Session ID",
+    "retention": "session",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "_ym_debug",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Indicates that debug mode is active",
+    "retention": "session",
+    "category": "Functional",
+    "controller": "Yandex"
+   },
+   {
+    "name": "_ym_visorc_",
+    "wildcard": true,
+    "domain": ".yandex.ru",
+    "description": "Allows Session Replay to function correctly",
+    "retention": "30 minutes",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "_ym_hostIndex",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Limits the number of requests",
+    "retention": "1 day",
+    "category": "Functional",
+    "controller": "Yandex"
+   },
+   {
+    "name": "yandexuid",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Registers data on visitors' website-behaviour. This is used for internal analysis and website optimization.",
+    "retention": "1 year (in some countries, the period may be longer)",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "yuidss",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Registers data on visitors' website-behaviour. This is used for internal analysis and website optimization.",
+    "retention": "1 year (in some countries, the period may be longer)",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "ymex",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Stores auxiliary information for Yandex.Metrica performance: ID creation time and their alternative values.",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "usst",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Stores auxiliary information for syncing site user IDs between different Yandex domains",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "is_gdpr_b",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Detecting users from regions where the General Data Protection Regulation (GDPR) applies",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "is_gdpr",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Detecting users from regions where the General Data Protection Regulation (GDPR) applies",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "yabs-vdrf",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Registers data on visitors from multiple visits and on multiple websites. This information is used to measure the efficiency of advertisement on websites.",
+    "retention": "5 days",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "bh",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Collects data on user behaviour and interaction in order to optimize the website and make advertisement on the website more relevant.",
+    "retention": "1 Year",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "_yasc",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Collects data on the user across websites - This data is used to make advertisement more relevant.",
+    "retention": "10 Years",
+    "category": "Analytics",
+    "controller": "Yandex"
+   },
+   {
+    "name": "yashr",
+    "wildcard": false,
+    "domain": ".yandex.ru",
+    "description": "Collects data on the user across websites - This data is used to make advertisement more relevant.",
+    "retention": "1 Year",
+    "category": "Analytics",
+    "controller": "Yandex"
+   }
+  ],
+  "CookieYes": [
+   {
+    "name": "cookieyesID",
+    "wildcard": false,
+    "domain": "",
+    "description": "CookieYes sets this cookie as a unique identifier for visitors according to their consent.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "CookieYes"
+   },
+   {
+    "name": "cky-consent",
+    "wildcard": false,
+    "domain": "",
+    "description": "The cookie is set by CookieYes to remember the users' consent settings so that the website recognizes the users the next time they visit.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "CookieYes"
+   },
+   {
+    "name": "cookieyes-necessary",
+    "wildcard": false,
+    "domain": "",
+    "description": "CookieYes sets this cookie to remember the consent of users for the use of cookies in the 'Necessary' category.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "CookieYes"
+   },
+   {
+    "name": "cookieyes-functional",
+    "wildcard": false,
+    "domain": "",
+    "description": "CookieYes sets this cookie to remember the consent of users for the use of cookies in the 'Functional' category.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "CookieYes"
+   },
+   {
+    "name": "cookieyes-analytics",
+    "wildcard": false,
+    "domain": "",
+    "description": "CookieYes sets this cookie to remember the consent of users for the use of cookies in the 'Analytics' category.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "CookieYes"
+   },
+   {
+    "name": "cookieyes-advertisement",
+    "wildcard": false,
+    "domain": "",
+    "description": "CookieYes sets this cookie to remember the consent of users for the use of cookies in the 'Advertisement' category.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "CookieYes"
+   },
+   {
+    "name": "cookieyes_privacy_policy_generator_session",
+    "wildcard": false,
+    "domain": "",
+    "description": "CookieYes sets this cookie to identify a session instance for a user.",
+    "retention": "2 hours",
+    "category": "Functional",
+    "controller": "CookieYes"
+   },
+   {
+    "name": "cookieyes_session",
+    "wildcard": false,
+    "domain": "",
+    "description": "CookieYes sets this cookie to identify a session instance for a user.",
+    "retention": "2 hours",
+    "category": "Functional",
+    "controller": "CookieYes"
+   },
+   {
+    "name": "cky-action",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is set by CookieYes and is used to remember the action taken by the user.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "CookieYes"
+   },
+   {
+    "name": "cookieyes-performance",
+    "wildcard": false,
+    "domain": "",
+    "description": "CookieYes sets this cookie to remember the user's consent for cookies in the 'Performance' category.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "CookieYes"
+   },
+   {
+    "name": "cookieyes-consent",
+    "wildcard": false,
+    "domain": "",
+    "description": "CookieYes sets this cookie to remember user's consent preferences so that their preferences are respected on their subsequent visits to this site. It does not collect or store any personal information of the site visitors.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "CookieYes"
+   }
+  ],
+  "Intercom": [
+   {
+    "name": "intercom-id-",
+    "wildcard": true,
+    "domain": "",
+    "description": "Anonymous visitor identifier cookie. As people visit your site they get this cookie.",
+    "retention": "9 months",
+    "category": "Analytics",
+    "controller": "Intercom"
+   },
+   {
+    "name": "intercom-session-",
+    "wildcard": true,
+    "domain": "",
+    "description": "Identifier for each unique browser session. This session cookie is refreshed on each successful logged-in ping, extending it one week from that moment. The user can access their conversations and have data communicated on logged-out pages for 1 week, as long as the session isn't intentionally terminated with Intercom('shutdown');, which usually happens on logout.",
+    "retention": "1 week",
+    "category": "Analytics",
+    "controller": "Intercom"
+   },
+   {
+    "name": "intercom-device-id-",
+    "wildcard": true,
+    "domain": "",
+    "description": "Identifier for each unique device that interacts with the Messenger. It is refreshed on each successful ping, extending it another 9 months. We use this cookie to determine the unique devices interacting with the Intercom Messenger to prevent abuse.",
+    "retention": "9 months",
+    "category": "Analytics",
+    "controller": "Intercom"
+   }
+  ],
+  "Mixpanel": [
+   {
+    "name": "mp_",
+    "wildcard": true,
+    "domain": "",
+    "description": "This cookie is used to store a user's unique identifier.",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Mixpanel"
+   }
+  ],
+  "Disqus": [
+   {
+    "name": "vglnk.Agent.p",
+    "wildcard": false,
+    "domain": "disqus.com",
+    "description": "Cookie set by Disqus. Used to collect visitor behaviour in order to present more relevant advertisements.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Disqus"
+   },
+   {
+    "name": "vglnk.PartnerRfsh.p",
+    "wildcard": false,
+    "domain": "disqus.com",
+    "description": "This cookie is used to collect data from various website in order to present more relevant advertisement.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Disqus"
+   }
+  ],
+  "Zendesk": [
+   {
+    "name": "connect.sid",
+    "wildcard": false,
+    "domain": ".zendesk.com",
+    "description": "This is used for user sessions and is strictly necessary for the Community. Session cookies allow websites to remember users within a website when they move between web pages. These cookies tell the server what pages to show the user so the user doesn’t have to remember where they left off or start navigating the site all over again.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "_zendesk_cookie",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie saves arbitrary preference settings. Two factor authentication features and device tracking will not work without it.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "zte2095",
+    "wildcard": false,
+    "domain": ".zendesk.com",
+    "description": "This cookie is used to identify the domain/subdomain the Chat Widget is located on.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "__zlcprivacy",
+    "wildcard": false,
+    "domain": ".zendesk.com",
+    "description": "This cookie store visitor's decision on CookieLaw",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "__zlcmid",
+    "wildcard": false,
+    "domain": ".zendesk.com",
+    "description": "This cookie Chat Widget offers out-of-the-box cookie consent management, see here: Enabling cookie consent for the Chat widget & Web Widget. Alternatively, these Chat Cookies respect external cookie bot functionality as well.",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "_answer_bot_service_session",
+    "wildcard": false,
+    "domain": ".zendesk.com",
+    "description": "This cookie stores unique session key for Answer Bot product. Used to uniquely identify a user session when using Answer Bot Article Recommendations.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "ZD-zE_oauth",
+    "wildcard": false,
+    "domain": ".zendesk.com",
+    "description": "This cookie stores the authentication token once the user has been authenticated.Web Widget (Classic) offers pre-built API functionality for cookie consent; see here: Web Widget (Classic) Cookie Permission in Developer Center. Alternatively, these Cookies respect external cookie bot functionality as well.",
+    "retention": "2 hours",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "_zendesk_session",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores account ID, route for internal service calls and the cross-site request forgery token.",
+    "retention": "8 hours",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "zendesk_thirdparty_test",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores account ID, route for internal service calls and the cross-site request forgery token.",
+    "retention": "8 hours",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "_zendesk_shared_session",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used for authentication and set to be anonymous",
+    "retention": "8 hours",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "_zendesk_authenticated",
+    "wildcard": false,
+    "domain": "",
+    "description": "This is a flag set when a user is authenticated to display the most up to date content.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "_help_center_session",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores unique session key for Help Center Functionality.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "help_center_data",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores the text string of an end-user’s search term in the Help Center Functionality. It stores this so that it can check whether a ticket was created after that term was searched. A user identifier is not stored so it is not possible to specify which user completed the search at the time of reporting.",
+    "retention": "48 hours",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "_zdshared_user_session_analytics",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is Used to track information about visits for analytics purposes.",
+    "retention": "90 days",
+    "category": "Analytics",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "_zendesk_nps_session",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores a unique key for a session, for landing page after responding to an NPS survey (if enabled)",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "ZD-settings",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores a hash of settings so that we don't keep sending requests to our backend.",
+    "retention": "forever",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "ZD-suid",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used to create a sessionId and track analytics events for pages that load a Web Widget on them.",
+    "retention": "20 minutes",
+    "category": "Analytics",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "ZD-buid",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used to create a deviceId and track analytics events for pages that load a Web Widget on them.",
+    "retention": "forever",
+    "category": "Analytics",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "ZD-store",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie ensures consistent presentation of the Web Widget (Classic) when an End-User navigates to a new web page.",
+    "retention": "forever",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "ZD-widgetOpen",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie maintains the open/closed state of the Web Widget across page visits.",
+    "retention": "forever",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "ZD-launcherLabelRemoved",
+    "wildcard": false,
+    "domain": "",
+    "description": "If the end user chooses to dismiss the launcher label, then we store this value to ensure that the message is not displayed again on other pages.",
+    "retention": "forever",
+    "category": "Functional",
+    "controller": "Zendesk"
+   },
+   {
+    "name": "_zdsession_talk_embeddables_service",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used for load balancing.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Zendesk"
+   }
+  ],
+  "Twitch": [
+   {
+    "name": "api_token",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookies is necessary for the implementation of video-content on the website.",
+    "retention": "3652 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "unique_id",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookie is associated with twitch.com. It preserves the user state across page requests.",
+    "retention": "3652 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "unique_id_durable",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookie is associated with twitch.com. It allows the host domain to remember the choices you make on the Twitch Services and to provide enhanced and more personalized features, such as customising a webpage, remembering if the host domain has asked you to participate in a promotion and for other services you request, like watching a video or commenting on a blog.",
+    "retention": "3652 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "session_unique_id",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookie is use for Twitch.tv which is an online service used for watching or broadcasting live or prerecorded videos across topics such as cooking, travel, art, sports, and video games.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "server_session_id",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookie is associated with twitch.com. It allows the host domain to remember the choices you make on the Twitch Services and to provide enhanced and more personalized features, such as customising a webpage, remembering if the host domain has asked you to participate in a promotion and for other services you request, like watching a video or commenting on a blog.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "twitch.lohp.countryCode",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookie is used for country determination",
+    "retention": "3650 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "auth-token",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookie is used for authentication & authorization",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "enable-compact-scene-listing",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookie is used to store user preference",
+    "retention": "3650 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "videoChat.notice_dismissed",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookie is used to store user preference",
+    "retention": "3650 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "chat_rules_shown",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookie is used to store user preference",
+    "retention": "3650 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "algoliasearch-client-js",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookie is used for search optimization",
+    "retention": "3650 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "device_id",
+    "wildcard": false,
+    "domain": "embed.twitch.tv",
+    "description": "This cookie is An ID that uniquely identifies the device the user is using.",
+    "retention": "3650 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "referrer_url",
+    "wildcard": false,
+    "domain": ".twitch.tv",
+    "description": "This cookie detects how the user reached the website by registering their last URL-address.",
+    "retention": "3650 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "sentry_device_id",
+    "wildcard": false,
+    "domain": "player.twitch.tv",
+    "description": "This cookie Preserves users states across page requests.",
+    "retention": "3650 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "session_storage_last_visited_twitch_url",
+    "wildcard": false,
+    "domain": "player.twitch.tv",
+    "description": "This cookie stores the user's video player preferences using embedded Twitch video",
+    "retention": "3650 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   },
+   {
+    "name": "local_storage_app_session_id",
+    "wildcard": false,
+    "domain": "player.twitch.tv",
+    "description": "This cookie preserves users states across page requests.",
+    "retention": "3650 days",
+    "category": "Functional",
+    "controller": "Twitch"
+   }
+  ],
+  "Crazy Egg": [
+   {
+    "name": "_ceir",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie tracks whether a visitor has visited the site before",
+    "retention": "1 Year",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "_CEFT",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores page variants assigned to visitors for A/B performance testing",
+    "retention": "1 Year",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "_cer.v",
+    "wildcard": false,
+    "domain": "",
+    "description": "(Old tracking script) Track whether a visitor has visited the site before",
+    "retention": "31 days",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "_ce.s",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie tracks a recording visitor session unique ID, tracking host and start time",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "_ce.cch",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used to check if cookies can be added.",
+    "retention": "1 second",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "_ce.gtld",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used to identify the top level domain.",
+    "retention": "1 second",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "ce_need_secure_cookie",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used to determine cookie security parameters.",
+    "retention": "1 second",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "ce_successful_csp_check",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used to determine if the page has a Content Security Policy rule that would prevent tracking.",
+    "retention": "24 hours",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "cebs",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie is used to track the current user session internally.",
+    "retention": "Session",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "cebsp_",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie is used to track the current user session internally.",
+    "retention": "Session",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "_ce.clock_event",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie prevents repeated requests to the Clock API.",
+    "retention": "1 Day",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "_ce.clock_data",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores the difference in time from the server's time and the current browser.",
+    "retention": "1 Day",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "_ce.irv",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie used to store isReturning value during the session",
+    "retention": "Session",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "ceft_variant_override",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie stores forced variant id",
+    "retention": "Session",
+    "category": "Analytics",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "_crazyegg",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie remembers information related to marketing page features.",
+    "retention": "Session",
+    "category": "Marketing",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "ce_login",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie remembers the last email address you used to login",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "ce_signup_flow",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie remembers the signup flow you saw",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "ce_signup_partner",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie remembers the signup partner you were referred from",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "ceac",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie stores the Account ID number",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "cean",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie stores the Anonymous ID number",
+    "retention": "1 month",
+    "category": "Functional",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "cehc",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie shares user information with CrazyEgg's Help Center",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "celi",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie stores the logged-in Status",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "cean_assoc",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie stores the associates Anonymous ID with logged-in user",
+    "retention": "1 month",
+    "category": "Functional",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "first_snapshot_url",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie stores the website URL used to create first Snapshot",
+    "retention": "1 year",
+    "category": "Functional",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "sharing_",
+    "wildcard": true,
+    "domain": "crazyegg.com",
+    "description": "This cookie stores the shared item code",
+    "retention": "30 minutes",
+    "category": "Functional",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "ce_sid",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie stores the identify logged-in users",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Crazy Egg"
+   },
+   {
+    "name": "cecu",
+    "wildcard": false,
+    "domain": "crazyegg.com",
+    "description": "This cookie stores the identify logged-in users",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Crazy Egg"
+   }
+  ],
+  "Wistia": [
+   {
+    "name": "_distillery",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used by the Wistia video player to remember where you are in a video so that if playback is interrupted (for example, by losing your internet connection) then you can get right back to where you left off.",
+    "retention": "1 Year",
+    "category": "Functional",
+    "controller": "Wistia"
+   },
+   {
+    "name": "muxData",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie is used by the Wistia video player to remember where you are in a video so that if playback is interrupted (for example, by losing your internet connection) then you can get right back to where you left off.",
+    "retention": "1 Year",
+    "category": "Functional",
+    "controller": "Wistia"
+   },
+   {
+    "name": "wistia-http2-push-disabled",
+    "wildcard": false,
+    "domain": "",
+    "description": "This cookie supports performance tracking by Wistia for their Analytics, so we can see how often videos were watched and how users interacted with video functionality.",
+    "retention": "2 Weeks",
+    "category": "Functional",
+    "controller": "Wistia"
+   },
+   {
+    "name": "_simplex",
+    "wildcard": false,
+    "domain": "",
+    "description": "Cookie by Wistia for storing user’s referrer and landing paged details.",
+    "retention": "1 Year",
+    "category": "Functional",
+    "controller": "Wistia"
+   },
+   {
+    "name": "wistia",
+    "wildcard": false,
+    "domain": "",
+    "description": "This is a cookie required for the video player to work.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Wistia"
+   },
+   {
+    "name": "wistia-video-progress-",
+    "wildcard": true,
+    "domain": "",
+    "description": "This cookie is used by the Wistia video player to remember where you are in a video so that if playback is interrupted (for example, by losing your internet connection) then you can get right back to where you left off.",
+    "retention": "Session",
+    "category": "Functional",
+    "controller": "Wistia"
+   }
+  ],
+  "Instagram": [
+   {
+    "name": "ig_did",
+    "wildcard": false,
+    "domain": "instagram.com",
+    "description": "This is a targeting cookie used to track Instagram user visits.",
+    "retention": "9 years",
+    "category": "Marketing",
+    "controller": "Meta"
+   },
+   {
+    "name": "ig_cb",
+    "wildcard": false,
+    "domain": "instagram.com",
+    "description": "This cookie enables the correct functionality of the Instagram plugins, such as embedded Instagram posts",
+    "retention": "9 years",
+    "category": "Marketing",
+    "controller": "Meta"
+   },
+   {
+    "name": "ds_user_id",
+    "wildcard": false,
+    "domain": "instagram.com",
+    "description": "This is a targeting cookie used to optimize advertising on Instagram.",
+    "retention": "3 months",
+    "category": "Marketing",
+    "controller": "Meta"
+   },
+   {
+    "name": "mid",
+    "wildcard": false,
+    "domain": "instagram.com",
+    "description": "This is a functionality cookie used to optimize the use of Instagram on the website",
+    "retention": "9 years",
+    "category": "Functional",
+    "controller": "Meta"
+   },
+   {
+    "name": "fbm_",
+    "wildcard": true,
+    "domain": "instagram.com",
+    "description": "This is a targeting cookie used to track Instagram user visits.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Meta"
+   },
+   {
+    "name": "shbid",
+    "wildcard": false,
+    "domain": "instagram.com",
+    "description": "This is a targeting cookie used to optimize advertising on Instagram.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Meta"
+   },
+   {
+    "name": "shbts",
+    "wildcard": false,
+    "domain": "instagram.com",
+    "description": "This is a targeting cookie used to optimize advertising on Instagram.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Meta"
+   },
+   {
+    "name": "sessionid",
+    "wildcard": false,
+    "domain": "instagram.com",
+    "description": "This is a performance cookie used to collect data about people logging in and out of the website.",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Meta"
+   }
+  ],
+  "Amplitude": [
+   {
+    "name": "AMP_",
+    "wildcard": true,
+    "domain": "cdn.amplitude.com",
+    "description": "Registers statistical data on users' behaviour on the website. Used for internal analytics by the website operator.",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Amplitude"
+   },
+   {
+    "name": "AMP_MKTG_",
+    "wildcard": true,
+    "domain": "cdn.amplitude.com",
+    "description": "Registers statistical data on users' behaviour on the website. Used for internal analytics by the website operator.",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Amplitude"
+   },
+   {
+    "name": "AMP_TEST",
+    "wildcard": false,
+    "domain": "cdn.amplitude.com",
+    "description": "Registers statistical data on users' behaviour on the website. Used for internal analytics by the website operator.",
+    "retention": "1 year",
+    "category": "Analytics",
+    "controller": "Amplitude"
+   },
+   {
+    "name": "AMP_TLDTEST",
+    "wildcard": false,
+    "domain": "cdn.amplitude.com",
+    "description": "Registers statistical data on users' behaviour on the website. Used for internal analytics by the website operator.",
+    "retention": "Session",
+    "category": "Analytics",
+    "controller": "Amplitude"
+   },
+   {
+    "name": "amplitude_cookie_test",
+    "wildcard": false,
+    "domain": ".amplitude.com",
+    "description": "the cookie is used to test whether the user has cookies enabled, and the SDK should remove it when the test completes",
+    "retention": "Session",
+    "category": "Analytics",
+    "controller": "Amplitude"
+   },
+   {
+    "name": "amplitude_id_",
+    "wildcard": true,
+    "domain": ".amplitude.com",
+    "description": "In previous versions of the Amplitude JavaScript SDK, the cookie key was set by default to amplitude_id; this may appear in projects that use an SDK version prior to 6.0.0. In that case, the cookie is set under the key",
+    "retention": "Session",
+    "category": "Analytics",
+    "controller": "Amplitude"
+   },
+   {
+    "name": "amplitude_test",
+    "wildcard": true,
+    "domain": ".amplitude.com.",
+    "description": "The Amplitude SDK uses this cookie to test more thoroughly if cookies are available. By default, the key is used as amplitude_cookie_test, but as mentioned above, the SDK should remove this cookie after the test.",
+    "retention": "Session",
+    "category": "Analytics",
+    "controller": "Amplitude"
+   }
+  ],
+  "Typeform": [
+   {
+    "name": "tf_respondent_cc",
+    "wildcard": false,
+    "domain": ".typeform.com",
+    "description": "This cookie is used to make sure forms on the website work properly.",
+    "retention": "6 months",
+    "category": "Functional",
+    "controller": "Typeform"
+   },
+   {
+    "name": "attribution_user_id",
+    "wildcard": false,
+    "domain": ".typeform.com",
+    "description": "This cookie helps us in attributing the conversion to the correct channel",
+    "retention": "1 year",
+    "category": "Marketing",
+    "controller": "Typeform"
+   }
+  ],
+  "Heap Analytics": [
+   {
+    "name": "_hp2_id",
+    "wildcard": false,
+    "domain": "",
+    "description": "Store a unique user ID, Store and track interaction.",
+    "retention": "14 months",
+    "category": "Analytics",
+    "controller": "Heap Analytics"
+   },
+   {
+    "name": "_hp2_ses_props",
+    "wildcard": false,
+    "domain": "",
+    "description": "Store a unique user ID, Store and track interaction.",
+    "retention": "14 months",
+    "category": "Analytics",
+    "controller": "Heap Analytics"
+   }
+  ],
+  "Crisp": [
+   {
+    "name": "crisp-client/",
+    "wildcard": true,
+    "domain": "",
+    "description": "Crisp live chat widget session and preferences cookies.",
+    "retention": "6 months",
+    "category": "Functional",
+    "controller": "Crisp IM SAS"
+   }
+  ],
+  "Drift": [
+   {
+    "name": "drift_",
+    "wildcard": true,
+    "domain": "",
+    "description": "Drift conversational marketing platform chat widget cookies.",
+    "retention": "2 years",
+    "category": "Functional",
+    "controller": "Drift.com"
+   }
+  ],
+  "Tawk.to": [
+   {
+    "name": "tawk_",
+    "wildcard": true,
+    "domain": "",
+    "description": "Tawk.to free live chat widget session and visitor identification cookies.",
+    "retention": "6 months",
+    "category": "Functional",
+    "controller": "tawk.to"
+   }
+  ],
+  "Plausible Analytics": [
+   {
+    "name": "plausible_",
+    "wildcard": true,
+    "domain": "",
+    "description": "Privacy-friendly web analytics. Does not use cookies by default but may store preferences if enabled.",
+    "retention": "Varies",
+    "category": "Analytics",
+    "controller": "Plausible Insights OÜ"
+   }
+  ],
+  "Fathom Analytics": [
+   {
+    "name": "_fathom",
+    "wildcard": true,
+    "domain": "",
+    "description": "Privacy-focused simple website analytics with minimal data collection.",
+    "retention": "Varies",
+    "category": "Analytics",
+    "controller": "Conva Ventures Inc"
+   }
+  ],
+  "Umami": [
+   {
+    "name": "umami.",
+    "wildcard": true,
+    "domain": "",
+    "description": "Open-source privacy-friendly web analytics alternative.",
+    "retention": "Varies",
+    "category": "Analytics",
+    "controller": "Website operator"
+   }
+  ]
+ }
+}

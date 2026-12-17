@@ -2,6 +2,8 @@
 
 [![npm](https://img.shields.io/npm/v/consent-scan)](https://www.npmjs.com/package/consent-scan) [![CI](https://github.com/cdpas/consent-scan/actions/workflows/ci.yml/badge.svg)](https://github.com/cdpas/consent-scan/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+**A free, local alternative to iubenda and Cookiebot for static sites and SPAs.** [Live demo](https://cdpas.github.io/consent-scan/)
+
 Build-time consent scanner for frontend projects. It reads your **built site**, finds every
 third-party script, iframe, pixel and font, and keeps three things in sync with it:
 

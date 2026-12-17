@@ -1,7 +1,7 @@
 {
   "name": "consent-scan",
   "version": "0.2.0",
-  "description": "Build-time consent scanner: finds third-party scripts, iframes and pixels in your built site and generates the cookie-consent config and the privacy-policy section.",
+  "description": "Free, build-time cookie consent for static sites and SPAs: finds trackers in your built site, generates the vanilla-cookieconsent banner, Google Consent Mode and the cookie policy, and fails the build when something loads without consent. A local alternative to iubenda and Cookiebot.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -49,15 +49,24 @@
   "keywords": [
     "gdpr",
     "cookie-consent",
+    "cookie-banner",
     "cookies",
+    "cookie-policy",
     "privacy-policy",
     "consent-mode",
+    "google-consent-mode",
+    "eprivacy",
     "vanilla-cookieconsent",
+    "iubenda-alternative",
+    "cookiebot-alternative",
     "astro",
     "nuxt",
-    "vite"
+    "vite",
+    "static-site",
+    "spa",
+    "ci"
   ],
-  "homepage": "https://github.com/cdpas/consent-scan#readme",
+  "homepage": "https://cdpas.github.io/consent-scan/",
   "bugs": {
     "url": "https://github.com/cdpas/consent-scan/issues"
   }

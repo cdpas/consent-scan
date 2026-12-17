@@ -1,0 +1,17 @@
+{
+  "name": "consent-scan-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build --base=/consent-scan/",
+    "postbuild": "consent-scan check",
+    "consent:build": "consent-scan generate"
+  },
+  "dependencies": {
+    "vanilla-cookieconsent": "^3.1.0"
+  },
+  "devDependencies": {
+    "consent-scan": "file:..",
+    "vite": "^6.0.0"
+  }
+}

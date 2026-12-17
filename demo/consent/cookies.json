@@ -1,0 +1,249 @@
+[
+  {
+    "id": "ga4",
+    "name": "Google Analytics 4",
+    "category": "analytics",
+    "provider": "Google LLC",
+    "cookies": [
+      {
+        "name": "_ga",
+        "duration": "2 years"
+      },
+      {
+        "name": "_gali",
+        "duration": "30 seconds"
+      },
+      {
+        "name": "_ga_*",
+        "duration": "2 years"
+      },
+      {
+        "name": "_gid",
+        "duration": "24 hours"
+      },
+      {
+        "name": "_gat*",
+        "duration": "1 minute"
+      },
+      {
+        "name": "_dc_gtm_*",
+        "duration": "1 minute"
+      },
+      {
+        "name": "AMP_TOKEN",
+        "duration": "30 seconds till 1 year"
+      },
+      {
+        "name": "_gat_gtag_*",
+        "duration": "1 hour"
+      },
+      {
+        "name": "_gac_*",
+        "duration": "90 days"
+      },
+      {
+        "name": "__utma",
+        "duration": "2 years after last activity"
+      },
+      {
+        "name": "__utmt",
+        "duration": "10 minutes"
+      },
+      {
+        "name": "__utmb",
+        "duration": "30 minutes after last activity"
+      },
+      {
+        "name": "__utmc",
+        "duration": "End of session (browser)"
+      },
+      {
+        "name": "__utmz",
+        "duration": "6 months after last activity"
+      },
+      {
+        "name": "__utmv",
+        "duration": "2 years after last activity"
+      },
+      {
+        "name": "__utmx",
+        "duration": "18 months"
+      },
+      {
+        "name": "__utmxx",
+        "duration": "18 months"
+      },
+      {
+        "name": "FPAU",
+        "duration": "session"
+      },
+      {
+        "name": "FPID",
+        "duration": "session"
+      },
+      {
+        "name": "FPLC",
+        "duration": "session"
+      },
+      {
+        "name": "GA_OPT_OUT",
+        "duration": "10 Nov 2030"
+      }
+    ],
+    "pages": []
+  },
+  {
+    "id": "meta-pixel",
+    "name": "Meta Pixel",
+    "category": "marketing",
+    "provider": "Meta Platforms Ireland Ltd",
+    "cookies": [
+      {
+        "name": "lu",
+        "duration": "2 year"
+      },
+      {
+        "name": "xs",
+        "duration": "90 days"
+      },
+      {
+        "name": "c_user",
+        "duration": "90 days"
+      },
+      {
+        "name": "m_user",
+        "duration": "90 days"
+      },
+      {
+        "name": "pl",
+        "duration": "90 days"
+      },
+      {
+        "name": "dbln",
+        "duration": "2 years"
+      },
+      {
+        "name": "aks",
+        "duration": "30 days"
+      },
+      {
+        "name": "aksb",
+        "duration": "30 minutes"
+      },
+      {
+        "name": "sfau",
+        "duration": "1 day"
+      },
+      {
+        "name": "ick",
+        "duration": "2 years"
+      },
+      {
+        "name": "csm",
+        "duration": "90 days"
+      },
+      {
+        "name": "s",
+        "duration": "90 days"
+      },
+      {
+        "name": "datr",
+        "duration": "2 years"
+      },
+      {
+        "name": "sb",
+        "duration": "2 years"
+      },
+      {
+        "name": "fr",
+        "duration": "90 days"
+      },
+      {
+        "name": "oo",
+        "duration": "5 years"
+      },
+      {
+        "name": "ddid",
+        "duration": "28 days"
+      },
+      {
+        "name": "locale",
+        "duration": "7 days"
+      },
+      {
+        "name": "_fbp",
+        "duration": "4 months"
+      },
+      {
+        "name": "_fbc",
+        "duration": "2 years"
+      },
+      {
+        "name": "js_ver",
+        "duration": "7 days"
+      },
+      {
+        "name": "rc",
+        "duration": "7 days"
+      },
+      {
+        "name": "campaign_click_url",
+        "duration": "30 days"
+      },
+      {
+        "name": "wd",
+        "duration": "Session"
+      },
+      {
+        "name": "usida",
+        "duration": "Session"
+      },
+      {
+        "name": "presence",
+        "duration": "Session"
+      }
+    ],
+    "pages": []
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube video",
+    "category": "embedded-media",
+    "provider": "Google LLC",
+    "cookies": [
+      {
+        "name": "GPS",
+        "duration": "1 day"
+      },
+      {
+        "name": "VISITOR_INFO1_LIVE",
+        "duration": "179 days"
+      },
+      {
+        "name": "PREF",
+        "duration": "10 years from set/ update"
+      },
+      {
+        "name": "YSC",
+        "duration": "Session"
+      },
+      {
+        "name": "DEVICE_INFO",
+        "duration": "179 days"
+      },
+      {
+        "name": "LOGIN_INFO",
+        "duration": "2 years"
+      },
+      {
+        "name": "VISITOR_PRIVACY_METADATA",
+        "duration": "180 days"
+      },
+      {
+        "name": "__Secure-ROLLOUT_TOKEN",
+        "duration": "180 days"
+      }
+    ],
+    "pages": []
+  }
+]
