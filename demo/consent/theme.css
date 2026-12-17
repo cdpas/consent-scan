@@ -36,3 +36,5 @@ iframe[data-src]:not([src]) { display: none; }
 html.show--consent .consent-scan-fab, html.show--preferences .consent-scan-fab { display: none; } /* not over the banner */
 #cc-main .consent-scan-id { margin: 16px 0 0; font-size: 12px; opacity: .7; font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
 .consent-scan-fab:focus-visible { outline: 2px solid var(--cc-btn-primary-bg, #30363c); outline-offset: 2px; }
+#cc-main .pm__table-td:before { flex: 0 0 36%; max-width: 36%; overflow: visible; text-overflow: clip; white-space: normal; } /* phones: label wraps, never "Cookies (duratio…" */
+#cc-main .pm__table-td > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }

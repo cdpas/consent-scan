@@ -14,10 +14,10 @@ export default {
             "name": "_ga"
           },
           {
-            "name": "_gali"
+            "name": /^_ga_.*/
           },
           {
-            "name": /^_ga_.*/
+            "name": "_gali"
           },
           {
             "name": "_gid"
@@ -82,6 +82,9 @@ export default {
       "autoClear": {
         "cookies": [
           {
+            "name": "_fbp"
+          },
+          {
             "name": "lu"
           },
           {
@@ -136,9 +139,6 @@ export default {
             "name": "locale"
           },
           {
-            "name": "_fbp"
-          },
-          {
             "name": "_fbc"
           },
           {
@@ -168,16 +168,16 @@ export default {
       "autoClear": {
         "cookies": [
           {
-            "name": "GPS"
-          },
-          {
             "name": "VISITOR_INFO1_LIVE"
           },
           {
-            "name": "PREF"
+            "name": "YSC"
           },
           {
-            "name": "YSC"
+            "name": "GPS"
+          },
+          {
+            "name": "PREF"
           },
           {
             "name": "DEVICE_INFO"
@@ -250,7 +250,7 @@ export default {
                   {
                     "service": "Google Analytics 4 (Google LLC)",
                     "purpose": "measures how visitors use the site (pages, sessions, traffic sources)",
-                    "cookies": "_ga (2 years), _gali (30 seconds), _ga_* (2 years), _gid (24 hours), _gat* (1 minute), and 16 more"
+                    "cookies": "_ga (2 years), _ga_* (2 years), _gali (30 seconds), _gid (24 hours), _gat* (1 minute), and 16 more"
                   }
                 ]
               }
@@ -269,7 +269,7 @@ export default {
                   {
                     "service": "Meta Pixel (Meta Platforms Ireland Ltd)",
                     "purpose": "measures ad conversions and builds audiences for Facebook and Instagram ads",
-                    "cookies": "lu (2 year), xs (90 days), c_user (90 days), m_user (90 days), pl (90 days), and 21 more"
+                    "cookies": "_fbp (90 days), lu (2 years), xs (90 days), c_user (90 days), m_user (90 days), and 21 more"
                   }
                 ]
               }
@@ -288,7 +288,7 @@ export default {
                   {
                     "service": "YouTube video (Google LLC)",
                     "purpose": "plays embedded videos",
-                    "cookies": "GPS (1 day), VISITOR_INFO1_LIVE (179 days), PREF (10 years from set/ update), YSC (Session), DEVICE_INFO (179 days), and 3 more"
+                    "cookies": "VISITOR_INFO1_LIVE (6 months), YSC (session), GPS (1 day), PREF (10 years), DEVICE_INFO (179 days), and 3 more"
                   }
                 ]
               }
@@ -347,7 +347,7 @@ export default {
                   {
                     "service": "Google Analytics 4 (Google LLC)",
                     "purpose": "misura come i visitatori usano il sito (pagine, sessioni, provenienza del traffico)",
-                    "cookies": "_ga (2 anni), _gali (30 secondi), _ga_* (2 anni), _gid (24 ore), _gat* (1 minuto), e altri 16"
+                    "cookies": "_ga (2 anni), _ga_* (2 anni), _gali (30 secondi), _gid (24 ore), _gat* (1 minuto), e altri 16"
                   }
                 ]
               }
@@ -366,7 +366,7 @@ export default {
                   {
                     "service": "Meta Pixel (Meta Platforms Ireland Ltd)",
                     "purpose": "misura le conversioni pubblicitarie e crea pubblici per gli annunci su Facebook e Instagram",
-                    "cookies": "lu (2 anni), xs (90 giorni), c_user (90 giorni), m_user (90 giorni), pl (90 giorni), e altri 21"
+                    "cookies": "_fbp (90 giorni), lu (2 anni), xs (90 giorni), c_user (90 giorni), m_user (90 giorni), e altri 21"
                   }
                 ]
               }
@@ -385,7 +385,7 @@ export default {
                   {
                     "service": "YouTube video (Google LLC)",
                     "purpose": "riproduce video incorporati",
-                    "cookies": "GPS (1 giorno), VISITOR_INFO1_LIVE (179 giorni), PREF (10 years from set/ update), YSC (sessione), DEVICE_INFO (179 giorni), e altri 3"
+                    "cookies": "VISITOR_INFO1_LIVE (6 mesi), YSC (sessione), GPS (1 giorno), PREF (10 anni), DEVICE_INFO (179 giorni), e altri 3"
                   }
                 ]
               }

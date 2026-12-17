@@ -10,12 +10,12 @@
         "duration": "2 years"
       },
       {
-        "name": "_gali",
-        "duration": "30 seconds"
-      },
-      {
         "name": "_ga_*",
         "duration": "2 years"
+      },
+      {
+        "name": "_gali",
+        "duration": "30 seconds"
       },
       {
         "name": "_gid",
@@ -99,6 +99,10 @@
     "provider": "Meta Platforms Ireland Ltd",
     "cookies": [
       {
+        "name": "_fbp",
+        "duration": "90 days"
+      },
+      {
         "name": "lu",
         "duration": "2 year"
       },
@@ -171,10 +175,6 @@
         "duration": "7 days"
       },
       {
-        "name": "_fbp",
-        "duration": "4 months"
-      },
-      {
         "name": "_fbc",
         "duration": "2 years"
       },
@@ -212,20 +212,20 @@
     "provider": "Google LLC",
     "cookies": [
       {
+        "name": "VISITOR_INFO1_LIVE",
+        "duration": "6 months"
+      },
+      {
+        "name": "YSC",
+        "duration": "session"
+      },
+      {
         "name": "GPS",
         "duration": "1 day"
       },
       {
-        "name": "VISITOR_INFO1_LIVE",
-        "duration": "179 days"
-      },
-      {
         "name": "PREF",
         "duration": "10 years from set/ update"
-      },
-      {
-        "name": "YSC",
-        "duration": "Session"
       },
       {
         "name": "DEVICE_INFO",
