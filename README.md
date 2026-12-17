@@ -198,6 +198,21 @@ To run it as its own step:
 - run: npm run build        # includes postbuild: consent-scan check
 ```
 
+For pull requests, the [consent-scan check action](https://github.com/marketplace/actions/consent-scan-check)
+builds the site, runs the static check **and** the browser check (nothing before consent, nothing after
+"Reject all"), and writes the result to the job summary:
+
+```yaml
+name: Consent check
+on: [pull_request]
+jobs:
+  consent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cdpas/consent-scan-action@v1   # options: build, working-directory, url, ...
+```
+
 ## The simple way: `consent/init.js` (banner, Consent Mode, delayed tags, embeds)
 
 `generate` also writes a ready-to-use set of files, so a site needs three small additions:
