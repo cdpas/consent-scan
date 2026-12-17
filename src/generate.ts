@@ -14,20 +14,30 @@ export function loadStrings(lang: string, cfg: Config, cwd: string): Strings {
 const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
 
+/** "2 years" -> "2 anni" when the language file has units; anything else stays as it is. */
+export function duration(d: string, t: Strings): string {
+  const u = t.units;
+  if (!u) return d;
+  if (/^session$/i.test(d.trim())) return u.session ?? d;
+  const m = /^(\d+)\s+(second|minute|hour|day|week|month|year)s?$/i.exec(d.trim());
+  const forms = m ? u[m[2]!.toLowerCase() as "year"] : undefined;
+  return m && forms ? `${m[1]} ${m[1] === "1" ? forms[0] : forms[1]}` : d;
+}
+
 export function policy(result: Result, t: Strings, cfg: Config, today = new Date().toISOString().slice(0, 10)) {
   const p = t.policy;
   const rows: { cat: string; name: string; provider: string; purpose: string; cookies: string; url: string }[] = [];
   for (const cat of CATEGORIES) {
     for (const s of result.services.filter((x) => x.category === cat)) {
       const max = cfg.maxCookiesPerService || 15;
-      const list = s.service.cookies.slice(0, max).map((c) => `${c.name} (${c.duration})`);
+      const list = s.service.cookies.slice(0, max).map((c) => `${c.name} (${duration(c.duration, t)})`);
       if (s.service.cookies.length > max) list.push(fill(p.more, { n: String(s.service.cookies.length - max) }));
       const cookies = s.service.cookies.length ? list.join(", ") : p.none;
-      rows.push({ cat: t.categories[cat].title, name: s.service.name, provider: s.service.provider, purpose: s.purpose || s.service.purpose, cookies, url: s.service.policyUrl });
+      rows.push({ cat: t.categories[cat].title, name: s.service.name, provider: s.service.provider, purpose: s.purpose && s.purpose !== s.service.purpose ? s.purpose : t.services?.[s.service.id] || s.purpose || s.service.purpose, cookies, url: s.service.policyUrl });
     }
   }
   // The banner's own cookie: always present, necessary. Name and duration follow vanilla-cookieconsent's defaults.
-  rows.unshift({ cat: t.categories.necessary.title, name: p.consentName, provider: cfg.controller?.name || "", purpose: p.consentPurpose, cookies: "cc_cookie (6 months)", url: "" });
+  rows.unshift({ cat: t.categories.necessary.title, name: p.consentName, provider: cfg.controller?.name || "", purpose: p.consentPurpose, cookies: `cc_cookie (${duration("6 months", t)})`, url: "" });
   const ctl = fill(p.controller, cfg.controller || {}).replace(/,\s*([.,])/g, "$1").replace(/\s+\./g, ".");
   const note = fill(p.generated, { date: today });
   const md = [`## ${p.heading}`, "", p.intro, "", ctl, ""];

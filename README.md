@@ -396,7 +396,14 @@ itself from automated browsers by default.
 
 ## Languages
 
-English only for now. Adding another language needs no code: [docs/adding-a-language.md](docs/adding-a-language.md).
+English and Italian are included. Pick them in `consent.config.json`; the banner follows the visitor's browser language,
+and you get one policy file per language (`policy.en.html`, `policy.it.html`):
+
+```json
+{ "languages": ["en", "it"] }
+```
+
+Adding another language needs no code: [docs/adding-a-language.md](docs/adding-a-language.md).
 
 ## Limits
 

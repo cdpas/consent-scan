@@ -1,6 +1,6 @@
 # Adding a language
 
-consent-scan ships English only. Every visible text (banner, preferences window, policy section)
+consent-scan ships English (`en`) and Italian (`it`). Every visible text (banner, preferences window, policy section)
 comes from one JSON file per language, so adding a language is a translation job, with no code.
 
 ## Steps
@@ -21,6 +21,18 @@ comes from one JSON file per language, so adding a language is a translation job
 5. Run `npx consent-scan generate`. You get `policy.el.md`, `policy.el.html` and the banner config
    with both languages.
 
+## Optional: service purposes and cookie durations
+
+Two optional sections make the policy table fully translated. Without them those cells stay in English.
+
+```json
+"units": { "session": "sessione", "month": ["mese", "mesi"], "year": ["anno", "anni"] },
+"services": { "ga4": "misura come i visitatori usano il sito" }
+```
+
+`units` translates durations such as "2 years" (singular, plural); durations in another shape stay as they are.
+`services` gives each service's purpose by its id in `data/services.json`. See `i18n/it.json` for a complete example.
+
 ## Keeping your translation inside your own project
 
 If you do not want to change this package, put the file in your project and point to the folder:
@@ -39,6 +51,5 @@ The tests check that every language file has exactly the same keys as `en.json`.
 
 ## What is not translated
 
-Service names, provider names, cookie names and the short "purpose" of each service in
-`data/services.json` are in English for now. Translating those is planned as a separate
-step, because there are many of them and they change often.
+Service names, provider names and cookie names stay as the providers write them. Cookie durations
+taken from the Open Cookie Database are only translated when they have the simple shape "2 years".

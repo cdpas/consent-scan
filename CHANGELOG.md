@@ -3,6 +3,12 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Italian (`it`): banner, preferences and policy, including every service purpose and cookie durations.
+- Language files can translate service purposes (`services`) and cookie durations (`units`).
+
 ## [0.1.2] - 2026-12-17
 
 ### Fixed

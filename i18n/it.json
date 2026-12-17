@@ -1,0 +1,169 @@
+{
+  "language": "it",
+  "banner": {
+    "title": "Utilizziamo i cookie",
+    "description": "Questo sito utilizza cookie e tecnologie simili. Quelli necessari servono al funzionamento del sito. Gli altri vengono usati solo con il tuo consenso. Puoi modificare la tua scelta in qualsiasi momento.",
+    "acceptAll": "Accetta tutti",
+    "rejectAll": "Rifiuta tutti",
+    "showPreferences": "Scegli",
+    "settingsLabel": "Impostazioni cookie",
+    "embedPlaceholder": "Questo contenuto è fornito da terze parti. Per visualizzarlo, consenti \"Contenuti incorporati\" nelle impostazioni dei cookie."
+  },
+  "preferences": {
+    "title": "Preferenze cookie",
+    "intro": "Scegli quali categorie consentire. I cookie necessari non possono essere disattivati.",
+    "save": "Salva le scelte",
+    "acceptAll": "Accetta tutti",
+    "rejectAll": "Rifiuta tutti",
+    "close": "Chiudi"
+  },
+  "categories": {
+    "necessary": {
+      "title": "Necessari",
+      "description": "Servono al funzionamento e alla sicurezza del sito. Non richiedono consenso."
+    },
+    "preferences": {
+      "title": "Preferenze",
+      "description": "Ricordano le tue impostazioni e caricano elementi come font o chat."
+    },
+    "analytics": {
+      "title": "Statistiche",
+      "description": "Ci aiutano a capire come viene usato il sito per migliorarlo."
+    },
+    "marketing": {
+      "title": "Marketing",
+      "description": "Misurano la pubblicità e ti mostrano annunci pertinenti."
+    },
+    "embedded-media": {
+      "title": "Contenuti incorporati",
+      "description": "Video, mappe e post di altri siti. Questi fornitori possono impostare cookie e ricevere il tuo indirizzo IP."
+    }
+  },
+  "policy": {
+    "heading": "Cookie e tecnologie simili",
+    "intro": "Questo sito utilizza i servizi elencati di seguito, ciascuno assegnato a una categoria. Ad eccezione di quelli necessari, un servizio viene caricato solo dopo il tuo consenso nel banner dei cookie. Puoi modificare o revocare la tua scelta in qualsiasi momento.",
+    "controller": "Titolare del trattamento: {name}, {address}. Contatto: {email}.",
+    "category": "Categoria",
+    "service": "Servizio",
+    "provider": "Fornitore",
+    "purpose": "Finalità",
+    "cookies": "Cookie (durata)",
+    "moreInfo": "Informativa privacy del fornitore",
+    "none": "Questo servizio non imposta cookie, ma il tuo indirizzo IP viene inviato al fornitore.",
+    "noServices": "Su questo sito non sono stati rilevati servizi di terze parti.",
+    "generated": "Generato il {date} da consent-scan in base ai contenuti del sito. Verificalo prima della pubblicazione.",
+    "consentName": "Consenso cookie (questo sito)",
+    "consentPurpose": "ricorda le tue scelte sui cookie",
+    "more": "e altri {n}"
+  },
+  "units": {
+    "session": "sessione",
+    "second": [
+      "secondo",
+      "secondi"
+    ],
+    "minute": [
+      "minuto",
+      "minuti"
+    ],
+    "hour": [
+      "ora",
+      "ore"
+    ],
+    "day": [
+      "giorno",
+      "giorni"
+    ],
+    "week": [
+      "settimana",
+      "settimane"
+    ],
+    "month": [
+      "mese",
+      "mesi"
+    ],
+    "year": [
+      "anno",
+      "anni"
+    ]
+  },
+  "services": {
+    "ga4": "misura come i visitatori usano il sito (pagine, sessioni, provenienza del traffico)",
+    "gtm": "carica altri tag; ciò che imposta dipende dai tag configurati al suo interno",
+    "google-ads": "misura le conversioni pubblicitarie e personalizza gli annunci",
+    "meta-pixel": "misura le conversioni pubblicitarie e crea pubblici per gli annunci su Facebook e Instagram",
+    "tiktok-pixel": "misura le conversioni degli annunci su TikTok",
+    "linkedin-insight": "misura le conversioni e il pubblico delle campagne LinkedIn",
+    "pinterest-tag": "misura le conversioni degli annunci su Pinterest",
+    "x-pixel": "misura le conversioni degli annunci su X",
+    "hotjar": "registra mappe di calore e sessioni anonimizzate per migliorare l'usabilità",
+    "clarity": "registra mappe di calore e sessioni per migliorare l'usabilità",
+    "plausible": "statistiche di visita anonime, senza cookie",
+    "matomo": "misura come i visitatori usano il sito",
+    "youtube": "riproduce video incorporati",
+    "vimeo": "riproduce video incorporati",
+    "google-maps": "mostra mappe incorporate",
+    "openstreetmap": "mostra mappe incorporate (invia l'indirizzo IP del visitatore al server delle mappe)",
+    "spotify": "riproduce musica incorporata",
+    "soundcloud": "riproduce audio incorporato",
+    "instagram-embed": "mostra post di Instagram incorporati",
+    "google-fonts": "carica i font dai server di Google, che ricevono l'indirizzo IP del visitatore. Ospitando i font sul proprio sito si evita.",
+    "recaptcha": "protegge i moduli da spam e abusi",
+    "hcaptcha": "protegge i moduli da spam e abusi",
+    "turnstile": "protegge i moduli da spam e abusi",
+    "stripe": "elabora i pagamenti e previene le frodi",
+    "paypal": "elabora i pagamenti",
+    "mailchimp": "moduli di iscrizione alla newsletter e tracciamento delle campagne",
+    "hubspot": "traccia visitatori, moduli e chat a fini di marketing",
+    "intercom": "chat dal vivo e messaggi ai clienti",
+    "crisp": "chat dal vivo",
+    "cloudflare-insights": "statistiche di traffico senza cookie",
+    "iubenda": "memorizza la tua scelta sui cookie",
+    "cookiebot": "memorizza la tua scelta sui cookie",
+    "onetrust": "memorizza la tua scelta sui cookie",
+    "usercentrics": "memorizza la tua scelta sui cookie",
+    "cookieyes": "memorizza la tua scelta sui cookie",
+    "google-adsense": "mostra pubblicità e ne misura il rendimento",
+    "bing-uet": "misura le conversioni di Microsoft Advertising e crea pubblici di remarketing",
+    "snap-pixel": "misura le conversioni degli annunci su Snapchat e crea pubblici",
+    "reddit-pixel": "misura le conversioni degli annunci su Reddit e crea pubblici",
+    "criteo": "pubblicità di retargeting",
+    "taboola": "contenuti consigliati e pubblicità",
+    "outbrain": "contenuti consigliati e pubblicità",
+    "klaviyo": "moduli di iscrizione e tracciamento per l'email marketing",
+    "brevo": "moduli e tracciamento per l'email marketing",
+    "drift": "chat dal vivo e raccolta contatti",
+    "sharethis": "pulsanti di condivisione sui social",
+    "mixpanel": "analisi dell'uso del prodotto",
+    "amplitude": "analisi dell'uso del prodotto",
+    "posthog": "analisi dell'uso del prodotto e registrazione delle sessioni",
+    "segment": "raccoglie eventi statistici e li inoltra ad altri strumenti",
+    "heap": "analisi dell'uso del prodotto",
+    "fullstory": "registrazione delle sessioni e analisi dell'usabilità",
+    "mouseflow": "mappe di calore e registrazione delle sessioni",
+    "lucky-orange": "mappe di calore e registrazione delle sessioni",
+    "crazy-egg": "mappe di calore e test A/B",
+    "smartlook": "registrazione delle sessioni",
+    "yandex-metrica": "statistiche di visita e registrazione delle sessioni",
+    "vwo": "test A/B",
+    "optimizely": "test A/B",
+    "umami": "statistiche di visita anonime, senza cookie",
+    "fathom": "statistiche di visita anonime, senza cookie",
+    "sentry": "segnala errori tecnici perché possano essere corretti",
+    "tawk": "chat dal vivo",
+    "tidio": "chat dal vivo",
+    "zendesk": "centro assistenza e chat dal vivo",
+    "userway": "strumento per l'accessibilità",
+    "x-embed": "mostra post incorporati",
+    "facebook-embed": "mostra post, video e pulsanti \"Mi piace\" incorporati",
+    "tiktok-embed": "mostra video incorporati",
+    "dailymotion": "riproduce video incorporati",
+    "wistia": "riproduce video incorporati",
+    "twitch": "riproduce dirette incorporate",
+    "calendly": "calendario per le prenotazioni",
+    "typeform": "moduli e sondaggi incorporati",
+    "jotform": "moduli incorporati",
+    "disqus": "commenti",
+    "trustpilot": "mostra le recensioni dei clienti"
+  }
+}

@@ -81,6 +81,10 @@ export interface Strings {
   preferences: Record<"title" | "intro" | "save" | "acceptAll" | "rejectAll" | "close", string>;
   categories: Record<Category, { title: string; description: string }>;
   policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "cookies" | "moreInfo" | "none" | "noServices" | "generated" | "consentName" | "consentPurpose" | "more", string>;
+  /** Optional: cookie durations ("2 years", "session") in this language: [singular, plural] per unit. */
+  units?: { session?: string } & Partial<Record<"second" | "minute" | "hour" | "day" | "week" | "month" | "year", [string, string]>>;
+  /** Optional: each service's purpose in this language, by service id. English is the fallback. */
+  services?: Record<string, string>;
 }
 
 export interface Out { log(s: string): void; error(s: string): void }

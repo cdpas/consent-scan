@@ -72,7 +72,13 @@ test("every bundled language file has the same keys as en.json", async () => {
   const dir = join(PKG_ROOT, "i18n");
   const keys = (o: Record<string, unknown>, p = ""): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && v ? keys(v as Record<string, unknown>, p + k + ".") : [p + k])).sort();
   const en = keys(JSON.parse(readFileSync(join(dir, "en.json"), "utf8")));
-  for (const f of readdirSync(dir)) assert.deepEqual(keys(JSON.parse(readFileSync(join(dir, f), "utf8"))), en, f);
+  const required = (k: string) => !k.startsWith("units.") && !k.startsWith("services.");
+  const ids = new Set(SERVICES.map((s) => s.id));
+  for (const f of readdirSync(dir)) {
+    const all = keys(JSON.parse(readFileSync(join(dir, f), "utf8")));
+    assert.deepEqual(all.filter(required), en.filter(required), f);
+    for (const k of all.filter((k) => k.startsWith("services."))) assert.ok(ids.has(k.slice(9)), `${f}: unknown service ${k}`);
+  }
 });
 
 test("Open Cookie Database: CSV parsing, filtering, enrichment and stale detection", async () => {
@@ -260,5 +266,18 @@ test("policy controller line skips an empty address", async () => {
   await main(["generate"], dir, { log() {}, error() {} } as never);
   const md = readFileSync(join(dir, "consent", "policy.en.md"), "utf8");
   assert.match(md, /Controller: Me\. Contact: me@example\.com\./);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("Italian policy: purposes and durations translated", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "cs-it-"));
+  cpSync(join(PKG_ROOT, "test", "fixtures", "tracked"), join(dir, "dist"), { recursive: true });
+  writeFileSync(join(dir, "consent.config.json"), JSON.stringify({ languages: ["en", "it"] }));
+  await main(["generate"], dir, { log() {}, error() {} } as never);
+  const md = readFileSync(join(dir, "consent", "policy.it.md"), "utf8");
+  assert.match(md, /cc_cookie \(6 mesi\)/);
+  assert.match(md, /_ga \(2 anni\)/);
+  assert.match(md, /misura come i visitatori usano il sito/);
+  assert.match(readFileSync(join(dir, "consent", "policy.en.md"), "utf8"), /_ga \(2 years\)/);
   rmSync(dir, { recursive: true, force: true });
 });
