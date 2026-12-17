@@ -3,7 +3,7 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.2] - 2026-12-17
 
 ### Fixed
 - Cookie lists: each service's own cookies come first, then the Open Cookie Database entries (Meta Pixel starts with _fbp, not facebook.com login cookies). Names like "_pk_id.*" and "_pk_id" are no longer listed twice.
