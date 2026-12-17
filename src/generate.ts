@@ -28,7 +28,7 @@ export function policy(result: Result, t: Strings, cfg: Config, today = new Date
   }
   // The banner's own cookie: always present, necessary. Name and duration follow vanilla-cookieconsent's defaults.
   rows.unshift({ cat: t.categories.necessary.title, name: p.consentName, provider: cfg.controller?.name || "", purpose: p.consentPurpose, cookies: "cc_cookie (6 months)", url: "" });
-  const ctl = fill(p.controller, cfg.controller || {});
+  const ctl = fill(p.controller, cfg.controller || {}).replace(/,\s*([.,])/g, "$1").replace(/\s+\./g, ".");
   const note = fill(p.generated, { date: today });
   const md = [`## ${p.heading}`, "", p.intro, "", ctl, ""];
   if (!result.services.length) md.push(p.noServices, "");

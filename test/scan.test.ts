@@ -252,3 +252,13 @@ test("init on a Nuxt project hooks the check after generate and builds into .out
   assert.equal(JSON.parse(readFileSync(join(dir, "consent.config.json"), "utf8")).buildDir, ".output/public");
   rmSync(dir, { recursive: true, force: true });
 });
+
+test("policy controller line skips an empty address", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "cs-ctl-"));
+  cpSync(join(PKG_ROOT, "test", "fixtures", "clean"), join(dir, "dist"), { recursive: true });
+  writeFileSync(join(dir, "consent.config.json"), JSON.stringify({ controller: { name: "Me", address: "", email: "me@example.com" } }));
+  await main(["generate"], dir, { log() {}, error() {} } as never);
+  const md = readFileSync(join(dir, "consent", "policy.en.md"), "utf8");
+  assert.match(md, /Controller: Me\. Contact: me@example\.com\./);
+  rmSync(dir, { recursive: true, force: true });
+});
