@@ -227,6 +227,7 @@ iframe[data-src]:not([src]) { display: none; }
 .consent-scan-embed { box-sizing: border-box; width: 100%; max-width: 640px; padding: 24px; text-align: center; border: 1px solid rgba(0,0,0,.15); border-radius: 12px; background: rgba(0,0,0,.04); }
 .consent-scan-embed p { margin: 0 0 12px; }
 .consent-scan-embed button { cursor: pointer; padding: 8px 16px; border-radius: 6px; border: 1px solid currentColor; background: transparent; color: inherit; }
+html.show--consent .consent-scan-fab, html.show--preferences .consent-scan-fab { display: none; } /* not over the banner */
 .consent-scan-fab:focus-visible { outline: 2px solid var(--cc-btn-primary-bg, #30363c); outline-offset: 2px; }
 `;
 }
