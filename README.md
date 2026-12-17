@@ -425,4 +425,7 @@ TypeScript (strict). `npm run build` compiles to `dist/`, `npm test` builds and 
 `npm run licenses` checks the licences of everything installed (consent-scan itself has no runtime dependencies).
 CI runs all three on Node 20, 22 and 24. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
+Releasing: update `version` in package.json and the changelog, commit, then `git tag vX.Y.Z && git push --follow-tags`.
+The Publish workflow tests and publishes to npm through trusted publishing (no npm token anywhere), with provenance.
+
 MIT licence. Third-party data and tools are credited in [NOTICE](NOTICE).
