@@ -10,8 +10,14 @@ third-party script, iframe, pixel and font, and keeps three things in sync with 
 3. a **build check** that fails when something is loaded without consent or is not classified yet.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/preferences.png" alt="Generated cookie banner preferences: only the categories the site really uses" width="49%">
-  <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/policy.png" alt="Generated cookie policy table with services, providers, purposes and cookies" width="49%">
+  <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/banner.png" alt="A demo site with the generated cookie banner and a YouTube embed waiting for consent" width="100%">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/preferences.png" alt="Preferences window: one switch per category the site really uses" width="49%">
+  <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/policy.png" alt="Generated cookie policy table: services, providers, purposes and cookies" width="49%">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/check.png" alt="The postbuild check fails the build when a tracker loads before consent" width="80%">
 </p>
 
 > Status: early version (0.x). The generated policy text is a template built from what
