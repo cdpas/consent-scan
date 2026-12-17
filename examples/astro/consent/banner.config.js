@@ -14,10 +14,10 @@ export default {
             "name": "_ga"
           },
           {
-            "name": "_gali"
+            "name": /^_ga_.*/
           },
           {
-            "name": /^_ga_.*/
+            "name": "_gali"
           },
           {
             "name": "_gid"
@@ -56,7 +56,22 @@ export default {
             "name": "__utmv"
           },
           {
-            "name": "… and 6 more"
+            "name": "__utmx"
+          },
+          {
+            "name": "__utmxx"
+          },
+          {
+            "name": "FPAU"
+          },
+          {
+            "name": "FPID"
+          },
+          {
+            "name": "FPLC"
+          },
+          {
+            "name": "GA_OPT_OUT"
           }
         ]
       }
@@ -67,16 +82,16 @@ export default {
       "autoClear": {
         "cookies": [
           {
-            "name": "GPS"
-          },
-          {
             "name": "VISITOR_INFO1_LIVE"
           },
           {
-            "name": "PREF"
+            "name": "YSC"
           },
           {
-            "name": "YSC"
+            "name": "GPS"
+          },
+          {
+            "name": "PREF"
           },
           {
             "name": "DEVICE_INFO"
@@ -119,17 +134,59 @@ export default {
             {
               "title": "Necessary",
               "description": "Needed for the site to work and to keep it secure. No consent is required.",
-              "linkedCategory": "necessary"
+              "linkedCategory": "necessary",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "Cookie consent (this website)",
+                    "purpose": "remembers your cookie choices",
+                    "cookies": "cc_cookie (6 months)"
+                  }
+                ]
+              }
             },
             {
               "title": "Analytics",
               "description": "Help us understand how the site is used so we can improve it.",
-              "linkedCategory": "analytics"
+              "linkedCategory": "analytics",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "Google Analytics 4 (Google LLC)",
+                    "purpose": "measures how visitors use the site (pages, sessions, traffic sources)",
+                    "cookies": "_ga (2 years), _ga_* (2 years), _gali (30 seconds), _gid (24 hours), _gat* (1 minute), _dc_gtm_* (1 minute), AMP_TOKEN (30 seconds), _gat_gtag_* (1 hour), _gac_* (90 days), __utma (2 years), __utmt (10 minutes), __utmb (30 minutes), __utmc (End of session (browser)), __utmz (6 months), __utmv (2 years), and 6 more"
+                  }
+                ]
+              }
             },
             {
               "title": "Embedded media",
               "description": "Videos, maps and posts from other sites. These providers may set cookies and receive your IP address.",
-              "linkedCategory": "embedded-media"
+              "linkedCategory": "embedded-media",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "YouTube video (Google LLC)",
+                    "purpose": "plays embedded videos",
+                    "cookies": "VISITOR_INFO1_LIVE (6 months), YSC (session), GPS (1 day), PREF (10 years), DEVICE_INFO (179 days), LOGIN_INFO (2 years), VISITOR_PRIVACY_METADATA (180 days), __Secure-ROLLOUT_TOKEN (180 days)"
+                  }
+                ]
+              }
             }
           ]
         }

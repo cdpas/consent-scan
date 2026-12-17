@@ -17,13 +17,7 @@ const { title } = Astro.props;
       gtag('js', new Date()); gtag('config', 'G-EXAMPLE123');
     </script>
 
-    <!-- The banner: Astro bundles this, including the generated config. -->
-    <script>
-      import * as CookieConsent from "vanilla-cookieconsent";
-      import "vanilla-cookieconsent/dist/cookieconsent.css";
-      import config from "../../consent/banner.config.js";
-      CookieConsent.run(config);
-    </script>
+    <!-- The banner, Consent Mode and the check after each build come from consentScan() in astro.config.mjs. -->
   </head>
   <body>
     <slot />

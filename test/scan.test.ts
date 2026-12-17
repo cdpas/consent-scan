@@ -341,3 +341,34 @@ test("check ok line separates services that wait for consent from necessary ones
   assert.match(logs.join("\n"), /ok \(\d+ service\(s\) classified: \d+ waits? for consent, 1 necessary, loads without consent\)/);
   assert.match(readFileSync(join(d, "consent", "policy.en.md"), "utf8"), /Matomo.*\| Me \(self-hosted\) \|/);
 });
+
+test("astro integration: injects the banner and stops the build on problems", async () => {
+  const { default: consentScan } = await import("../src/astro.js");
+  const { pathToFileURL } = await import("node:url");
+  const d = mkdtempSync(join(tmpdir(), "cs-"));
+  writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test" }));
+  cpSync(fx("tracked"), join(d, "dist"), { recursive: true });
+  await main(["generate", "--dir", join(d, "dist")], d, quiet);
+  const logger = { info() {}, warn() {}, error() {} };
+  const injected: [string, string][] = [];
+  const middleware: { entrypoint: string | URL; order: string }[] = [];
+  const plugins: any[] = [];
+  const integ = consentScan();
+  integ.hooks["astro:config:setup"]!({ config: { root: pathToFileURL(d + "/") }, command: "build", logger,
+    injectScript: (s, c) => injected.push([s, c]), addMiddleware: (m) => middleware.push(m), updateConfig: (c) => plugins.push(...c.vite.plugins) });
+  assert.equal(injected[0]?.[0], "page");
+  assert.match(injected[0]![1], /init\.js/);
+  assert.equal(middleware[0]?.order, "pre");
+  const plugin = plugins[0];
+  const id = plugin.resolveId("virtual:consent-scan/head");
+  assert.match(plugin.load(id), /gtag\(\\"consent\\", \\"default\\"/);
+  // the middleware puts head.html right after <head>, before the page's own scripts
+  const { onRequest } = await import("../src/astro-middleware.js").catch(() => ({ onRequest: null as any }));
+  assert.equal(onRequest, null); // needs the virtual module: only importable inside Astro/Vite
+  // the tracked fixture loads trackers without consent: the build must stop
+  await assert.rejects(integ.hooks["astro:build:done"]!({ dir: pathToFileURL(join(d, "dist") + "/"), logger }), /consent-scan check failed/);
+  // "warn" reports without stopping
+  const warn = consentScan({ check: "warn" });
+  warn.hooks["astro:config:setup"]!({ config: { root: pathToFileURL(d + "/") }, command: "build", injectScript() {}, addMiddleware() {}, updateConfig() {}, logger });
+  await warn.hooks["astro:build:done"]!({ dir: pathToFileURL(join(d, "dist") + "/"), logger });
+});

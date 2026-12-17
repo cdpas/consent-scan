@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { CONFIG_FILE, DEFAULT_CONFIG, findBuildDir, loadConfig, saveConfig } from "./config.js";
 import { scanDir } from "./scan.js";
 import { classify } from "./classify.js";
@@ -22,7 +22,7 @@ Options: --dir <build folder>   --json   --file <csv> (update-db, offline)   --p
 function run(cwd: string, args: string[]): { cfg: Config; dir: string; result: Result } {
   const cfg = loadConfig(cwd);
   const di = args.indexOf("--dir");
-  const dir = di >= 0 ? join(cwd, args[di + 1] ?? "") : findBuildDir(cfg, cwd);
+  const dir = di >= 0 ? resolve(cwd, args[di + 1] ?? "") : findBuildDir(cfg, cwd);
   if (!dir || !existsSync(dir)) throw new Error("No build folder found. Build the site first or set buildDir in " + CONFIG_FILE + " (or use --dir).");
   return { cfg, dir, result: enrich(classify(scanDir(dir), cfg), loadDb(cfg, cwd)) };
 }
@@ -44,6 +44,7 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
     const j: { scripts?: Record<string, string>; dependencies?: Record<string, string>; devDependencies?: Record<string, string> } =
       existsSync(pj) ? JSON.parse(readFileSync(pj, "utf8")) : {};
     const nuxt = Boolean(j.dependencies?.["nuxt"] || j.devDependencies?.["nuxt"]);
+    const astro = Boolean(j.dependencies?.["astro"] || j.devDependencies?.["astro"]);
     if (!hadConfig) saveConfig(nuxt ? { ...DEFAULT_CONFIG, buildDir: ".output/public" } : DEFAULT_CONFIG, cwd);
     let hook = "postbuild";
     if (existsSync(pj)) {
@@ -53,12 +54,14 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
       sc["consent:scan"] ||= "consent-scan scan";
       sc["consent:build"] ||= "consent-scan generate";
       sc["consent:update"] ||= "consent-scan update-db";
-      sc[hook] ||= "consent-scan check";
+      // Astro: the integration runs the check after "astro build" (see the hint below)
+      if (!astro) sc[hook] ||= "consent-scan check";
       writeFileSync(pj, JSON.stringify(j, null, 2) + "\n");
     }
     const cfg = loadConfig(cwd);
     if (!existsSync(join(cwd, cfg.outDir, "banner.config.js"))) writeOutputs(classify([], cfg), cfg, cwd); // starter files, so imports work before the first scan
-    out.log(`${hadConfig ? "Kept your" : "Created"} ${CONFIG_FILE}${hadConfig ? "" : " (edit siteUrl and controller)"}, starter files in ${cfg.outDir}/, scripts in package.json (check runs as "${hook}").`);
+    out.log(`${hadConfig ? "Kept your" : "Created"} ${CONFIG_FILE}${hadConfig ? "" : " (edit siteUrl and controller)"}, starter files in ${cfg.outDir}/, scripts in package.json${astro ? "" : ` (check runs as "${hook}")`}.`);
+    if (astro) out.log(`Astro: add the integration to astro.config.mjs. It puts the banner on every page and runs the check after each build:\n  import consentScan from "consent-scan/astro";\n  export default defineConfig({ integrations: [consentScan()] });`);
     return 0;
   }
   if (cmd === "update-db") {

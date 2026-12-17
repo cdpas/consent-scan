@@ -272,6 +272,26 @@ button and sets `src` once "embedded-media" is accepted (also for iframes added 
 Things this does **not** do (iubenda does): a server-side consent log (proof of consent), automatic legal text for the whole
 privacy policy (only the cookie/service part is generated), and TCF for ad networks.
 
+## Astro: one line in `astro.config.mjs`
+
+```js
+import { defineConfig } from "astro/config";
+import consentScan from "consent-scan/astro";
+
+export default defineConfig({
+  integrations: [consentScan()],
+});
+```
+
+`npm i -D consent-scan vanilla-cookieconsent`, then `npx consent-scan init` once. The integration:
+
+- puts `consent/head.html` right after `<head>` on every page (Consent Mode defaults and the `consentScan` queue run before any other script), and loads the banner, its CSS, your theme and `consent/init.js`. Remove any manual set-up of those from your layout;
+- runs `consent-scan check` after `astro build` and stops the build when a service loads without consent or `consent/` is out of date (then run `npm run consent:build` and commit `consent/`). No `postbuild` script is needed.
+
+Options: `consentScan({ check: "warn" })` reports without stopping the build, `check: false` skips it;
+`banner: false` if you wire the banner yourself. With `output: "server"` only prerendered pages are in the build:
+check the deployed site too with `npx consent-scan runtime --url https://your-site/`.
+
 ## Examples: SSG (Astro) and SPA (Vite / React / Vue)
 
 Two small, working projects are in [`examples/`](examples): [`astro/`](examples/astro) and [`vite-spa/`](examples/vite-spa).

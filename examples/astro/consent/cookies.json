@@ -10,12 +10,12 @@
         "duration": "2 years"
       },
       {
-        "name": "_gali",
-        "duration": "30 seconds"
-      },
-      {
         "name": "_ga_*",
         "duration": "2 years"
+      },
+      {
+        "name": "_gali",
+        "duration": "30 seconds"
       },
       {
         "name": "_gid",
@@ -66,8 +66,28 @@
         "duration": "2 years after last activity"
       },
       {
-        "name": "… and 6 more",
-        "duration": "see provider"
+        "name": "__utmx",
+        "duration": "18 months"
+      },
+      {
+        "name": "__utmxx",
+        "duration": "18 months"
+      },
+      {
+        "name": "FPAU",
+        "duration": "session"
+      },
+      {
+        "name": "FPID",
+        "duration": "session"
+      },
+      {
+        "name": "FPLC",
+        "duration": "session"
+      },
+      {
+        "name": "GA_OPT_OUT",
+        "duration": "10 Nov 2030"
       }
     ],
     "pages": [
@@ -82,20 +102,20 @@
     "provider": "Google LLC",
     "cookies": [
       {
+        "name": "VISITOR_INFO1_LIVE",
+        "duration": "6 months"
+      },
+      {
+        "name": "YSC",
+        "duration": "session"
+      },
+      {
         "name": "GPS",
         "duration": "1 day"
       },
       {
-        "name": "VISITOR_INFO1_LIVE",
-        "duration": "179 days"
-      },
-      {
         "name": "PREF",
         "duration": "10 years from set/ update"
-      },
-      {
-        "name": "YSC",
-        "duration": "Session"
       },
       {
         "name": "DEVICE_INFO",

@@ -3,6 +3,18 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Astro integration: `import consentScan from "consent-scan/astro"` and `integrations: [consentScan()]`. It puts `consent/head.html` first in `<head>` on every page, loads the banner, and runs the check after `astro build` (stops the build on problems; `check: "warn"` to only report).
+- `init` in an Astro project prints the integration snippet instead of adding a `postbuild` script.
+
+### Fixed
+- `--dir` with an absolute path.
+
+### Changed
+- `examples/astro` uses the integration.
+
 ## [0.3.3] - 2026-12-17
 
 ### Fixed

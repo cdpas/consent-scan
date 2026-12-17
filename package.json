@@ -7,6 +7,13 @@
   "bin": {
     "consent-scan": "bin/consent-scan.js"
   },
+  "exports": {
+    "./astro": {
+      "types": "./dist/src/astro.d.ts",
+      "default": "./dist/src/astro.js"
+    },
+    "./package.json": "./package.json"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -64,7 +71,9 @@
     "vite",
     "static-site",
     "spa",
-    "ci"
+    "ci",
+    "astro-integration",
+    "withastro"
   ],
   "homepage": "https://cdpas.github.io/consent-scan/",
   "bugs": {
