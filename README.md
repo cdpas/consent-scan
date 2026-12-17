@@ -9,6 +9,11 @@ third-party script, iframe, pixel and font, and keeps three things in sync with 
 2. the **cookie table / privacy-policy section** (what each service is, who runs it, which cookies, how long),
 3. a **build check** that fails when something is loaded without consent or is not classified yet.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/preferences.png" alt="Generated cookie banner preferences: only the categories the site really uses" width="49%">
+  <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/policy.png" alt="Generated cookie policy table with services, providers, purposes and cookies" width="49%">
+</p>
+
 > Status: early version (0.x). The generated policy text is a template built from what
 > was detected. It is not legal advice, review it before publishing.
 

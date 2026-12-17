@@ -8,6 +8,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Added
 - Italian (`it`): banner, preferences and policy, including every service purpose and cookie durations.
 - Language files can translate service purposes (`services`) and cookie durations (`units`).
+- README screenshots of the generated preferences window and cookie policy table.
 
 ## [0.1.2] - 2026-12-17
 
