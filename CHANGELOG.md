@@ -3,6 +3,11 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-17
+
+### Changed
+- npm keywords `analytics` and `tooling`, so the Astro integrations library lists it under Analytics and Utilities.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added
