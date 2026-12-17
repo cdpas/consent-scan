@@ -3,9 +3,9 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-17
 
-First version, not yet published to npm.
+First release.
 
 ### Added
 - `consent-scan scan | generate | check`: static scan of the built site (scripts, iframes, pixels, inline loaders),

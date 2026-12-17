@@ -29,7 +29,7 @@ no longer match what the site loads, so the policy can never silently go stale.
 ## 1. Add it to your project (5 minutes)
 
 ```bash
-npm i -D consent-scan vanilla-cookieconsent     # consent-scan is not published yet: use a local checkout
+npm i -D consent-scan vanilla-cookieconsent
 npx consent-scan init
 ```
 
