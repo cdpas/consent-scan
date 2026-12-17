@@ -281,3 +281,17 @@ test("Italian policy: purposes and durations translated", async () => {
   assert.match(readFileSync(join(dir, "consent", "policy.en.md"), "utf8"), /_ga \(2 years\)/);
   rmSync(dir, { recursive: true, force: true });
 });
+
+test("consent log: off by default, endpoint and banner version in init.js when set", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "cs-log-"));
+  cpSync(join(PKG_ROOT, "test", "fixtures", "tracked"), join(dir, "dist"), { recursive: true });
+  await main(["generate"], dir, { log() {}, error() {} } as never);
+  assert.match(readFileSync(join(dir, "consent", "init.js"), "utf8"), /const LOG_ENDPOINT = "";/);
+  writeFileSync(join(dir, "consent.config.json"), JSON.stringify({ consentLog: { endpoint: "https://log.example/log" } }));
+  await main(["generate"], dir, { log() {}, error() {} } as never);
+  const init = readFileSync(join(dir, "consent", "init.js"), "utf8");
+  assert.match(init, /const LOG_ENDPOINT = "https:\/\/log\.example\/log";/);
+  assert.match(init, /const BANNER_VERSION = "[0-9a-f]{12}";/);
+  assert.match(init, /onFirstConsent: \(\) => logConsent\("first"\)/);
+  rmSync(dir, { recursive: true, force: true });
+});

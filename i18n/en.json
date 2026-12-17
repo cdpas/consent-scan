@@ -7,7 +7,8 @@
     "rejectAll": "Reject all",
     "showPreferences": "Choose",
     "settingsLabel": "Cookie settings",
-    "embedPlaceholder": "This content is provided by a third party. To view it, allow \"Embedded media\" in the cookie settings."
+    "embedPlaceholder": "This content is provided by a third party. To view it, allow \"Embedded media\" in the cookie settings.",
+    "consentIdLabel": "Consent ID"
   },
   "preferences": {
     "title": "Cookie preferences",

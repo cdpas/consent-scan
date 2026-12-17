@@ -46,6 +46,8 @@ export interface Config {
   /** Google Consent Mode v2: "auto" turns it on when Google tags are detected. */
   googleConsentMode: "auto" | boolean;
   floatingButton: boolean;
+  /** Optional consent log: each choice is sent to this URL (see templates/consent-log). Off when not set. */
+  consentLog?: { endpoint: string };
   /** CSS variables of vanilla-cookieconsent, e.g. {"--cc-bg": "#fff", "--cc-btn-primary-bg": "#252a34"}. */
   theme: Record<string, string>;
   /** Unknown hosts that only serve <img>: "warn" lists them without failing the check, "fail" treats them like any unknown host. */
@@ -77,7 +79,7 @@ export interface Result {
 
 export interface Strings {
   language: string;
-  banner: Record<"title" | "description" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder", string>;
+  banner: Record<"title" | "description" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder" | "consentIdLabel", string>;
   preferences: Record<"title" | "intro" | "save" | "acceptAll" | "rejectAll" | "close", string>;
   categories: Record<Category, { title: string; description: string }>;
   policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "cookies" | "moreInfo" | "none" | "noServices" | "generated" | "consentName" | "consentPurpose" | "more", string>;

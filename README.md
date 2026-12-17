@@ -379,6 +379,29 @@ Categories are defaults. Override any of them in `consent.config.json` (`service
 - **Change category or wording**: `category` / `purpose` under `services`.
 - Your edits survive: the tool never rewrites `consent.config.json` after `init`.
 
+## Consent log (optional)
+
+A consent log is a record of each visitor's choice, so you can prove consent if a regulator asks. You only need it when
+the site has non-necessary services (analytics, marketing, embeds). It is off unless you set an endpoint:
+
+```json
+{ "consentLog": { "endpoint": "https://consent-log.example.workers.dev/log" } }
+```
+
+`init.js` then sends one small record on the first choice and on every change, never on ordinary page views:
+the anonymous consent id that the banner already creates, accepted and rejected categories, timestamps, the
+banner version (a hash of the texts the visitor saw), language and page. No name, no email, no IP address in the record.
+The preferences window shows the visitor's consent id, so they can quote it; `consentScan.consentId()` returns it.
+
+Static and single-page sites have no server, so the record goes to a small endpoint. Two ready templates:
+
+- [`templates/consent-log/cloudflare-worker`](templates/consent-log/cloudflare-worker): Cloudflare Worker + D1 database
+  (free tier), with lookup by consent id. Setup is five commands.
+- [`templates/consent-log/node`](templates/consent-log/node/server.mjs): a dependency-free Node server that appends
+  JSON Lines, for a site that already has a server.
+
+Any other backend works too: accept a `POST` with a JSON body (sent as `text/plain`) and store it.
+
 ## Runtime scan: does the banner really work in a browser?
 
 The static `check` reads HTML. `consent-scan runtime` opens the built pages in a real browser (it serves the

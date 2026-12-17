@@ -25,7 +25,8 @@
     "i18n",
     "docs",
     "NOTICE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "templates"
   ],
   "devDependencies": {
     "@types/node": "^26.6.12",
