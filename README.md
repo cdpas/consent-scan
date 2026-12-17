@@ -7,7 +7,7 @@
 Build-time consent scanner for frontend projects. It reads your **built site**, finds every
 third-party script, iframe, pixel and font, and keeps three things in sync with it:
 
-1. the **banner config** for [vanilla-cookieconsent](https://github.com/orestbida/cookieconsent) v3 (one switch per category),
+1. the **banner config** for [vanilla-cookieconsent](https://github.com/orestbida/cookieconsent) v3 (one switch per category, and under each one a table of its services, their purpose and their cookies with durations),
 2. the **cookie table / privacy-policy section** (what each service is, who runs it, which cookies, how long),
 3. a **build check** that fails when something is loaded without consent or is not classified yet.
 
@@ -15,7 +15,7 @@ third-party script, iframe, pixel and font, and keeps three things in sync with 
   <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/banner.png" alt="A demo site with the generated cookie banner and a YouTube embed waiting for consent" width="100%">
 </p>
 <p align="center">
-  <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/preferences.png" alt="Preferences window: one switch per category the site really uses" width="49%">
+  <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/preferences.png" alt="Preferences window: one switch per category, with the services and cookies behind it" width="49%">
   <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/policy.png" alt="Generated cookie policy table: services, providers, purposes and cookies" width="49%">
 </p>
 <p align="center">
@@ -97,7 +97,8 @@ Add a link so visitors can change their choice later (put it in your footer or o
 ```
 
 The generated config contains only the categories your site really uses, the texts from the
-language file, and an `autoClear` list so cookies of a category are removed when consent is withdrawn.
+language file, a table under each category listing its services, purposes and cookies (so visitors
+see what they agree to without opening the policy), and an `autoClear` list so cookies of a category are removed when consent is withdrawn.
 
 ### Make the scripts wait for consent
 
