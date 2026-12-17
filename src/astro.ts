@@ -26,7 +26,7 @@ interface AstroIntegration {
   hooks: {
     "astro:config:setup"?: (o: {
       config: { root: URL; output?: string }; command: string; logger: Logger;
-      injectScript: (stage: "page", content: string) => void;
+      injectScript: (stage: "page" | "page-ssr", content: string) => void;
       addMiddleware: (m: { entrypoint: string | URL; order: "pre" | "post" }) => void;
       updateConfig: (c: { vite: { plugins: unknown[] } }) => void;
     }) => void;
@@ -69,7 +69,9 @@ export default function consentScan(options: ConsentScanAstroOptions = {}): Astr
           addMiddleware({ entrypoint: new URL("./astro-middleware.js", import.meta.url), order: "pre" });
         }
         const css = existsSync(file("theme.css")) ? `import ${JSON.stringify(file("theme.css"))};\n` : "";
-        injectScript("page", `import "vanilla-cookieconsent/dist/cookieconsent.css";\n${css}import ${JSON.stringify(file("init.js"))};\n`);
+        // CSS goes in "page-ssr": Astro drops CSS imported from "page" scripts in the build (it only works in dev).
+        injectScript("page-ssr", `import "vanilla-cookieconsent/dist/cookieconsent.css";\n${css}`);
+        injectScript("page", `import ${JSON.stringify(file("init.js"))};\n`);
       },
       "astro:build:done": async ({ dir, logger }) => {
         if (check === false) return;

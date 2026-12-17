@@ -356,8 +356,13 @@ test("astro integration: injects the banner and stops the build on problems", as
   const integ = consentScan();
   integ.hooks["astro:config:setup"]!({ config: { root: pathToFileURL(d + "/") }, command: "build", logger,
     injectScript: (s, c) => injected.push([s, c]), addMiddleware: (m) => middleware.push(m), updateConfig: (c) => plugins.push(...c.vite.plugins) });
-  assert.equal(injected[0]?.[0], "page");
-  assert.match(injected[0]![1], /init\.js/);
+  // CSS only survives the build in "page-ssr"; the banner script is a "page" script
+  const ssr = injected.find(([st]) => st === "page-ssr")?.[1] ?? "";
+  assert.match(ssr, /cookieconsent\.css/);
+  assert.match(ssr, /theme\.css/);
+  const page = injected.find(([st]) => st === "page")?.[1] ?? "";
+  assert.match(page, /init\.js/);
+  assert.doesNotMatch(page, /\.css/);
   assert.equal(middleware[0]?.order, "pre");
   const plugin = plugins[0];
   const id = plugin.resolveId("virtual:consent-scan/head");
