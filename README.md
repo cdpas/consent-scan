@@ -128,6 +128,23 @@ consent (or use [iframemanager](https://github.com/orestbida/iframemanager), sam
 Category names to use in `data-category`: `analytics`, `marketing`, `preferences`, `embedded-media`.
 The category of each detected service is shown by `npx consent-scan scan`.
 
+### Existing site? Let `migrate` find (and fix) the places
+
+On a site that already has trackers, `migrate` reads your **source files** (HTML, Astro, Vue, Svelte,
+JSX, Markdown, templates, JS/TS) and lists every script, embed and tracker call that loads before consent,
+with file, line and the change to make. `--fix` changes the simple ones: it marks scripts with
+`type="text/plain" data-category="..."`, moves iframe `src` to `data-src`, corrects wrong categories, and
+converts iubenda and Cookiebot tagging.
+
+```bash
+npx consent-scan migrate          # list the places
+npx consent-scan migrate --fix    # change scripts and iframes, then review with git diff
+```
+
+What it cannot change by itself (packages like `react-ga4`, scripts added from JavaScript, `<noscript>`
+pixels, Google Fonts) is listed with what to do. Step by step, including leaving iubenda or Cookiebot:
+[docs/migration.md](docs/migration.md).
+
 ## 3. Put the findings into your cookie policy page
 
 `generate` writes the policy section in two formats, per language:
@@ -341,6 +358,8 @@ Usercentrics, CookieYes are in the service list as "necessary") and, when it see
 Cookiebot automatic mode, it does not report "loads before consent" and prints a note instead. It still lists
 every service, so you can use the generated cookie table for your policy. Set `"blocking": "manual"`
 to always check the markup, or `"blocking": "external"` if some other tool does the blocking.
+To switch from one of them to consent-scan, see [docs/migration.md](docs/migration.md): `npx consent-scan migrate --fix`
+converts their script and iframe tagging.
 
 ### Nuxt (SPA or static generate)
 

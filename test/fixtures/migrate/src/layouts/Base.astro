@@ -1,0 +1,20 @@
+---
+import Footer from "../components/Footer.astro";
+const { title } = Astro.props;
+---
+<html>
+<head>
+  <script type="text/javascript" src="https://cs.iubenda.com/autoblocking/123.js"></script>
+  <script type="text/plain" class="_iub_cs_activate" data-iub-purposes="4" suppressedsrc="https://www.googletagmanager.com/gtag/js?id=G-ABC123DEF4"></script>
+  <script is:inline src="https://www.clarity.ms/tag/abc"></script>
+  <script>
+    const s = document.createElement("script");
+    s.src = "https://static.hotjar.com/c/hotjar-1.js";
+    document.head.appendChild(s);
+  </script>
+</head>
+<body>
+  <iframe class="_iub_cs_activate" src="data:text/html;base64,PGh0bWw+" suppressedsrc="https://www.youtube.com/embed/xyz" width="560"></iframe>
+  <slot />
+</body>
+</html>

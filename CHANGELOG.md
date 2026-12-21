@@ -3,6 +3,12 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `consent-scan migrate`: finds the places in your source files (HTML, Astro, Vue, Svelte, JSX/TSX, Markdown/MDX, templates, JS/TS) that load a service before consent, with file, line and the change to make. `--fix` changes scripts (`type="text/plain" data-category`, `is:inline` in Astro, `data-type` for modules) and iframes (`data-src`), corrects wrong categories and converts iubenda and Cookiebot tagging. Analytics packages (`react-ga4`, `vue-gtag`, `posthog-js`, ...), scripts added from JavaScript, head configs (Nuxt), Next.js `<Script>`, `<noscript>` pixels, Google Fonts, Hugo shortcodes and unknown hosts are listed with what to do. `--src` limits the folders, `--json` for tools.
+- Migration guide: [docs/migration.md](docs/migration.md).
+
 ## [0.4.1] - 2026-12-17
 
 ### Changed

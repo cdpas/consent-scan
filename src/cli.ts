@@ -6,6 +6,7 @@ import { classify } from "./classify.js";
 import { manifest, writeOutputs } from "./generate.js";
 import { enrich, loadDb, updateDb } from "./ocdb.js";
 import { runtimeScan } from "./runtime.js";
+import { migrate } from "./migrate.js";
 import type { Config, Out, Result } from "./types.js";
 
 const HELP = `consent-scan: find third-party scripts in your built site and generate consent config + policy.
@@ -15,9 +16,10 @@ const HELP = `consent-scan: find third-party scripts in your built site and gene
   consent-scan generate   write banner config, cookie table and policy (see outDir)
   consent-scan update-db  download the Open Cookie Database into consent/ (cookie names, durations); then run generate
   consent-scan runtime    load the built pages in a browser: nothing before consent, nothing after reject, find injected scripts (needs playwright-core)
+  consent-scan migrate    find the places in your source files that load a service before consent and say how to change each one; --fix changes the simple ones (scripts, iframes)
   consent-scan check      for postbuild/CI: exit 1 on unclassified or unblocked resources, or when the generated files are out of date
 
-Options: --dir <build folder>   --json   --file <csv> (update-db, offline)   --pages /a,/b   --max <n>   --live (runtime: let third-party requests through; default blocks and records them)   --url <https://site> (runtime: scan a deployed site)`;
+Options: --dir <build folder>   --json   --file <csv> (update-db, offline)   --pages /a,/b   --max <n>   --live (runtime: let third-party requests through; default blocks and records them)   --url <https://site> (runtime: scan a deployed site)   --src <folders> (migrate: where to look, default: the whole project)   --fix (migrate)`;
 
 function run(cwd: string, args: string[]): { cfg: Config; dir: string; result: Result } {
   const cfg = loadConfig(cwd);
@@ -128,6 +130,36 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
     if (!args.includes("--live")) out.log("Note: third-party requests were recorded and blocked (no test hits in your analytics). Tags that third-party scripts load themselves are not seen; use --live for that on a staging copy.");
     out.log(bad ? `consent-scan runtime: ${bad} problem(s)` : pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${pages.length} page(s): nothing before consent, nothing after reject)`);
     return bad ? 1 : 0;
+  }
+  if (cmd === "migrate") {
+    const cfg = loadConfig(cwd);
+    const si = args.indexOf("--src");
+    const paths = si >= 0 ? (args[si + 1] ?? "").split(",").filter(Boolean) : [];
+    const fix = args.includes("--fix");
+    const { findings, fixedFiles } = migrate(cwd, cfg, { paths, buildDir: findBuildDir(cfg, cwd) || undefined, fix });
+    if (args.includes("--json")) {
+      out.log(JSON.stringify({ fixedFiles, findings: findings.map(({ start, end, starts, ...f }) => f) }, null, 2));
+      return 0;
+    }
+    if (fixedFiles.length) out.log(`Changed ${fixedFiles.length} file(s): ${fixedFiles.join(", ")}\n`);
+    let file = "";
+    const unknown = findings.filter((f) => f.kind === "unknown-host");
+    for (const f of findings.filter((x) => x.kind !== "unknown-host")) {
+      if (f.file !== file) { file = f.file; out.log(file); }
+      out.log(`  ${f.line}:${f.col}  ${f.message}${f.fixable ? "  [--fix]" : ""}`);
+      if (f.after) out.log(`      now:    ${f.before!.replace(/\s+/g, " ")}\n      change: ${f.after.replace(/\s+/g, " ")}`);
+    }
+    if (unknown.length) {
+      const hosts = new Map<string, typeof unknown>();
+      for (const f of unknown) hosts.set(f.service, [...(hosts.get(f.service) ?? []), f]);
+      out.log(`\nHosts consent-scan does not know (CDNs and your own services are usually fine: add them to "ignore" in ${CONFIG_FILE}; anything that tracks or sets cookies goes under "hosts" with a category, then block it like the others):`);
+      for (const [h, l] of hosts) out.log(`  ${h}  ${l.length} place(s), e.g. ${l[0]!.file}:${l[0]!.line}`);
+    }
+    const auto = findings.filter((f) => f.fixable).length;
+    if (!findings.length) out.log(fixedFiles.length ? "Nothing left to change by hand." : "Nothing found: no script, embed or tracker code in the source files loads a service before consent.");
+    else out.log(`\n${findings.length} place(s) to change${auto ? `, ${auto} of them with "npx consent-scan migrate --fix"` : ""}${fixedFiles.length ? " (by hand)" : ""}.`);
+    if (findings.length || fixedFiles.length) out.log(`Then build, run "npm run consent:build" and "consent-scan check". Guide: https://github.com/cdpas/consent-scan/blob/main/docs/migration.md`);
+    return 0;
   }
   if (cmd === "check" && !existsSync(join(cwd, CONFIG_FILE))) {
     out.error(`consent-scan: no ${CONFIG_FILE} in ${cwd}. Create it once with "npx consent-scan init", then run "npm run consent:build" and commit both.`);

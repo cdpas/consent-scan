@@ -52,6 +52,7 @@
       <nav>
         <a href="#how-it-works">How it works</a>
         <a href="#quick-start">Quick start</a>
+        <a href="#migrate">Migrate</a>
         <a href="#faq">FAQ</a>
         <a href="https://github.com/cdpas/consent-scan">GitHub</a>
         <a href="https://www.npmjs.com/package/consent-scan">npm</a>
@@ -183,6 +184,16 @@ export default defineConfig({
 });</code></pre>
         <p>The integration adds the Consent Mode snippet first in every page's <code>&lt;head&gt;</code>, loads the banner, and runs the check after <code>astro build</code>. Options: <code>check: "warn"</code> to report without stopping the build, <code>banner: false</code> to wire the banner yourself.</p>
 
+        <h2 id="migrate">Existing site: find and fix the places</h2>
+        <p>Moving a site that already has analytics, pixels or embeds (with or without iubenda or Cookiebot)? <code>migrate</code> reads your <strong>source files</strong> (HTML, Astro, Vue, Svelte, JSX, Markdown, templates, JS/TS) and lists every place that loads a service before consent, with file, line and the change to make:</p>
+<pre><code>npx consent-scan migrate          # list the places
+npx consent-scan migrate --fix    # change scripts and iframes, then review with git diff</code></pre>
+<pre><code>src/layouts/Base.astro
+  14:5  Google Analytics 4 script runs before consent. It should wait for "analytics".  [--fix]
+      now:    &lt;script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXX"&gt;
+      change: &lt;script is:inline type="text/plain" data-category="analytics" async src="..."&gt;</code></pre>
+        <p><code>--fix</code> marks scripts with their category, moves iframe <code>src</code> to <code>data-src</code>, corrects wrong categories and converts iubenda and Cookiebot tagging. What needs a decision (analytics packages such as <code>react-ga4</code>, scripts added from JavaScript, <code>&lt;noscript&gt;</code> pixels, Google Fonts) is listed with what to do. Step by step: <a href="https://github.com/cdpas/consent-scan/blob/main/docs/migration.md">migration guide</a>.</p>
+
         <h2 id="ci">In CI: GitHub Action</h2>
         <p>Any pipeline that runs <code>npm run build</code> already runs the check. For pull requests, the <a href="https://github.com/marketplace/actions/consent-scan-check">consent-scan check action</a> also opens the site in a real browser and confirms nothing loads before consent and nothing stays after "Reject all":</p>
 <pre><code>- uses: actions/checkout@v4
@@ -202,6 +213,7 @@ export default defineConfig({
           <li><strong>Embeds</strong> (YouTube, Maps, Vimeo, Spotify...) load only after "embedded media" is accepted.</li>
           <li><strong>English and Italian</strong> built in; new languages need only a JSON file.</li>
           <li><strong>Optional consent log</strong>: an anonymous record of each choice to a Cloudflare Worker or Node endpoint (templates included).</li>
+          <li><strong>Migration finder</strong>: <code>consent-scan migrate</code> lists every script and embed in your source that loads before consent, and <code>--fix</code> changes the simple ones.</li>
           <li><strong>Works alongside iubenda or Cookiebot</strong> while you migrate: their auto-blocking is recognised.</li>
           <li><strong>Your colours</strong>: theme the banner with CSS variables in <code>consent.config.json</code>.</li>
           <li><strong>No runtime dependencies</strong> in the tool itself; TypeScript, tested on Node 20, 22 and 24.</li>
@@ -247,6 +259,10 @@ export default defineConfig({
         <details>
           <summary>What about trackers my JavaScript loads at runtime?</summary>
           <p>A static scan cannot see them. Start them with <code>consentScan.whenAllowed()</code>, list them under <code>services</code> or <code>hosts</code> in <code>consent.config.json</code> so the banner and policy include them, and run <code>consent-scan runtime</code> to check the result in a real browser.</p>
+        </details>
+        <details>
+          <summary>I use iubenda or Cookiebot. How do I switch?</summary>
+          <p>Run <code>npx consent-scan migrate --fix</code>: it converts their script and iframe tagging, and lists their loader script for you to remove. Then add the consent-scan banner and your cookie page, build, and test on a preview. The <a href="https://github.com/cdpas/consent-scan/blob/main/docs/migration.md">migration guide</a> has the steps.</p>
         </details>
         <details>
           <summary>Is the generated policy legal advice?</summary>
