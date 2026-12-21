@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Live demo: consent-scan cookie banner on a sample site</title>
+    <meta name="robots" content="noindex, follow" />
+    <meta name="description" content="Live demo of consent-scan: a free, build-time cookie consent tool (vanilla-cookieconsent banner with the services and cookies of each category, cookie policy, build check)." />
+    <script>
+      window.consentScan = window.consentScan || { q: [], whenAllowed: function (c, f) { this.q.push([c, f]); } };
+    </script>
+  </head>
+  <body>
+    <!-- This demo loads no real analytics or ad tags: Google Analytics and the Meta Pixel are listed with "include": true
+         in consent.config.json so the banner and the policy show them. Only the YouTube video loads, after consent. -->
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

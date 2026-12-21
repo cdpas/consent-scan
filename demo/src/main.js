@@ -7,7 +7,7 @@ import policyIt from "../consent/policy.it.html?raw";
 const policy = (navigator.language || "").startsWith("it") ? policyIt : policyEn;
 
 const nav = `<header class="nav"><div class="logo"><span class="dot"></span>Brightloom</div>
-  <nav><a href="#/">Home</a><a href="#/cookies">Cookie policy</a><a href="https://github.com/cdpas/consent-scan">GitHub</a></nav></header>`;
+  <nav><a href="#/">Home</a><a href="#/cookies">Cookie policy</a><a href="../">consent-scan docs</a><a href="https://github.com/cdpas/consent-scan">GitHub</a></nav></header>`;
 function render() {
   const app = document.querySelector("#app");
   if (location.hash === "#/cookies") {

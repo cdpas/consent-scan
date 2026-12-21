@@ -3,16 +3,270 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>consent-scan demo</title>
-    <meta name="description" content="Live demo of consent-scan: a free, build-time cookie consent tool (vanilla-cookieconsent banner with the services and cookies of each category, cookie policy, build check)." />
-    <script>
-      window.consentScan = window.consentScan || { q: [], whenAllowed: function (c, f) { this.q.push([c, f]); } };
+    <title>consent-scan: free build-time cookie consent for static sites, Astro and SPAs</title>
+    <meta name="description" content="consent-scan is a free, open-source alternative to iubenda and Cookiebot. It scans your built site for trackers, generates the cookie banner, Google Consent Mode v2 and the cookie policy table, and fails the build when something loads without consent." />
+    <link rel="canonical" href="https://cdpas.github.io/consent-scan/" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="consent-scan: free build-time cookie consent" />
+    <meta property="og:description" content="Finds every tracker in your built site, generates the cookie banner and cookie policy, and fails the build when something loads before consent. MIT, runs locally." />
+    <meta property="og:url" content="https://cdpas.github.io/consent-scan/" />
+    <meta property="og:image" content="https://cdpas.github.io/consent-scan/img/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "consent-scan",
+            "description": "Build-time cookie consent scanner for static sites and SPAs. Generates the vanilla-cookieconsent banner, Google Consent Mode v2 defaults and the cookie policy table, and fails the build when a tracker loads without consent.",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Node.js 20+",
+            "license": "https://opensource.org/licenses/MIT",
+            "url": "https://cdpas.github.io/consent-scan/",
+            "downloadUrl": "https://www.npmjs.com/package/consent-scan",
+            "codeRepository": "https://github.com/cdpas/consent-scan",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+            "author": { "@type": "Person", "name": "cdpas", "url": "https://github.com/cdpas" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              { "@type": "Question", "name": "Is consent-scan free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is MIT-licensed, runs on your own machine or CI, and has no account, no paid plan and no page-view limit." } },
+              { "@type": "Question", "name": "Does consent-scan send my site data anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. It reads your build folder locally. The only network call is the optional update-db command, which downloads the public Open Cookie Database." } },
+              { "@type": "Question", "name": "Does it support Google Consent Mode v2?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. When Google tags are detected, the generated head snippet sets all Consent Mode v2 signals to denied by default, and the banner sends updates when the visitor chooses." } },
+              { "@type": "Question", "name": "Which frameworks does it work with?", "acceptedAnswer": { "@type": "Answer", "text": "Anything that builds to HTML: Astro (one-line integration), Nuxt, Vite with React, Vue or Svelte, Eleventy, Hugo, Next static export and plain HTML." } },
+              { "@type": "Question", "name": "Is the generated cookie policy legal advice?", "acceptedAnswer": { "@type": "Answer", "text": "No. It generates the services and cookies section from what was detected. Review it, and write the rest of your privacy policy yourself." } }
+            ]
+          }
+        ]
+      }
     </script>
   </head>
   <body>
-    <!-- This demo loads no real analytics or ad tags: Google Analytics and the Meta Pixel are listed with "include": true
-         in consent.config.json so the banner and the policy show them. Only the YouTube video loads, after consent. -->
-    <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
+    <header class="nav">
+      <a class="logo" href="./"><span class="dot"></span>consent-scan</a>
+      <nav>
+        <a href="#how-it-works">How it works</a>
+        <a href="#quick-start">Quick start</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/cdpas/consent-scan">GitHub</a>
+        <a href="https://www.npmjs.com/package/consent-scan">npm</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="copy">
+          <p class="eyebrow">Open source · MIT · runs locally</p>
+          <h1>Cookie consent that is checked at build time.</h1>
+          <p class="lead">
+            consent-scan reads your <strong>built site</strong>, finds every third-party script, iframe, pixel and font,
+            and keeps your cookie banner and cookie policy in sync with it. When a new tracker loads without consent,
+            <strong>the build fails</strong>. A free, local alternative to iubenda and Cookiebot for static sites and SPAs.
+          </p>
+          <div class="cta">
+            <a class="btn" href="demo/">Try the live demo</a>
+            <a class="btn ghost" href="#quick-start">Quick start</a>
+          </div>
+          <pre class="install"><code>npm i -D consent-scan vanilla-cookieconsent
+npx consent-scan init</code></pre>
+        </div>
+        <figure class="shot">
+          <img src="img/banner.webp" width="1200" height="713" alt="A sample site with the cookie banner generated by consent-scan and a YouTube embed waiting for consent" />
+        </figure>
+      </section>
+
+      <section class="band" id="what-it-is">
+        <h2>What it is</h2>
+        <p class="sub">
+          Cookie tools that scan your live site from their servers find problems after they are online. consent-scan runs
+          where your site is built, as a dev dependency, so every change is checked before it ships. From one scan it produces
+          three things:
+        </p>
+        <div class="cards">
+          <article>
+            <span class="num">1</span>
+            <h3>The cookie banner</h3>
+            <p>A ready config for <a href="https://github.com/orestbida/cookieconsent">vanilla-cookieconsent</a> v3: one switch per category, and under each one a table of its services, their purpose and their cookies with durations. Only the categories your site really uses.</p>
+          </article>
+          <article>
+            <span class="num">2</span>
+            <h3>The cookie policy table</h3>
+            <p>An HTML and Markdown section for your policy page: each service, who runs it, why, which cookies and for how long, with a link to the provider's privacy policy. One file per language.</p>
+          </article>
+          <article>
+            <span class="num">3</span>
+            <h3>A build check</h3>
+            <p>Runs after every build and in CI. It fails when a service loads before consent, when a host is not classified yet, or when the banner and policy no longer match what the site loads.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="split" id="how-it-works">
+        <div>
+          <h2>How it works</h2>
+          <ol class="steps">
+            <li><strong>You build your site</strong> as usual (<code>npm run build</code>).</li>
+            <li><strong><code>consent-scan check</code> runs after the build.</strong> It reads every HTML file in the output and matches scripts, iframes, images and fonts against 78 known services (Google Analytics, Meta Pixel, YouTube, Hotjar, Stripe and more). Unknown hosts are reported so you can classify them.</li>
+            <li><strong>If something is wrong, the build stops</strong> with a plain message, for example <em>"Meta Pixel loads before consent (script in index.html)"</em>, and the exact markup to fix it.</li>
+            <li><strong><code>consent-scan generate</code> writes the <code>consent/</code> folder</strong>: banner config, cookie policy, Consent Mode snippet and a cookies list. Cookie names and durations come from the public Open Cookie Database, kept as a local copy.</li>
+            <li><strong>You commit <code>consent/</code></strong> with your code. The next build is green, and the policy can never silently go stale.</li>
+          </ol>
+        </div>
+        <figure class="shot">
+          <img src="img/check.webp" width="1200" height="659" loading="lazy" alt="Terminal output of the consent-scan build check failing because a tracker loads before consent" />
+          <figcaption>The postbuild check stops the build when a tracker loads before consent.</figcaption>
+        </figure>
+      </section>
+
+      <section class="band">
+        <h2>What visitors see</h2>
+        <div class="pair">
+          <figure class="shot">
+            <img src="img/preferences.webp" width="1200" height="713" loading="lazy" alt="Cookie preferences window with one switch per category and the services and cookies behind each" />
+            <figcaption>Preferences: one switch per category, with the services and cookies behind it.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="img/policy.webp" width="1200" height="938" loading="lazy" alt="Generated cookie policy table listing services, providers, purposes and cookies" />
+            <figcaption>The generated cookie policy table.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="doc" id="quick-start">
+        <h2>Quick start (about 5 minutes)</h2>
+        <h3>1. Install and initialise</h3>
+<pre><code>npm i -D consent-scan vanilla-cookieconsent
+npx consent-scan init</code></pre>
+        <p><code>init</code> creates <code>consent.config.json</code> and adds <code>postbuild</code>, <code>consent:scan</code>, <code>consent:build</code> and <code>consent:update</code> scripts to your <code>package.json</code>. Set at least your site URL, build folder and who is responsible for the data:</p>
+<pre><code>{
+  "siteUrl": "https://www.your-site.com",
+  "buildDir": "dist",
+  "controller": { "name": "Your Company Ltd", "address": "1 Main St, Athens", "email": "privacy@your-site.com" }
+}</code></pre>
+
+        <h3>2. Build and generate</h3>
+<pre><code>npm run build           # the postbuild check runs automatically
+npm run consent:build   # writes consent/ (banner, policy, Consent Mode)</code></pre>
+
+        <h3>3. Load the banner</h3>
+        <p>Put <code>consent/head.html</code> first in your <code>&lt;head&gt;</code> and load the banner in your entry file:</p>
+<pre><code>import "vanilla-cookieconsent/dist/cookieconsent.css";
+import "../consent/theme.css";
+import "../consent/init.js";   // banner, Consent Mode updates, delayed tags, embeds</code></pre>
+
+        <h3>4. Make trackers wait for consent</h3>
+        <p>Mark third-party scripts with a category. The check tells you exactly which ones are missing:</p>
+<pre><code>&lt;script type="text/plain" data-category="analytics" async
+  src="https://www.googletagmanager.com/gtag/js?id=G-XXXX"&gt;&lt;/script&gt;
+
+&lt;iframe data-src="https://www.youtube.com/embed/VIDEO_ID" title="Video"&gt;&lt;/iframe&gt;</code></pre>
+        <p>Categories: <code>analytics</code>, <code>marketing</code>, <code>preferences</code>, <code>embedded-media</code>. Embeds show a short notice with a settings button until their category is accepted.</p>
+
+        <h3>5. Add the policy table to your cookie page</h3>
+<pre><code>import policy from "../consent/policy.en.html?raw";
+document.querySelector("#cookie-policy").innerHTML = policy;</code></pre>
+        <p>Then commit the <code>consent/</code> folder. From now on every build checks it.</p>
+      </section>
+
+      <section class="doc" id="astro">
+        <h2>Astro: one line</h2>
+<pre><code>import { defineConfig } from "astro/config";
+import consentScan from "consent-scan/astro";
+
+export default defineConfig({
+  integrations: [consentScan()],
+});</code></pre>
+        <p>The integration adds the Consent Mode snippet first in every page's <code>&lt;head&gt;</code>, loads the banner, and runs the check after <code>astro build</code>. Options: <code>check: "warn"</code> to report without stopping the build, <code>banner: false</code> to wire the banner yourself.</p>
+
+        <h2 id="ci">In CI: GitHub Action</h2>
+        <p>Any pipeline that runs <code>npm run build</code> already runs the check. For pull requests, the <a href="https://github.com/marketplace/actions/consent-scan-check">consent-scan check action</a> also opens the site in a real browser and confirms nothing loads before consent and nothing stays after "Reject all":</p>
+<pre><code>- uses: actions/checkout@v4
+- uses: cdpas/consent-scan-action@v1</code></pre>
+
+        <h2 id="runtime">Runtime check in a real browser</h2>
+        <p><code>npx consent-scan runtime</code> serves your build, opens each page three times (no choice, accept all, reject all) and reports trackers and cookies that appear before consent or survive a rejection. Third-party requests are blocked during the test, so your analytics never receives test hits.</p>
+      </section>
+
+      <section class="band" id="features">
+        <h2>Features</h2>
+        <ul class="features">
+          <li><strong>78 known services</strong> in five categories: necessary, preferences, analytics, marketing, embedded media.</li>
+          <li><strong>Google Consent Mode v2</strong> defaults (all denied) and updates, added only when Google tags are found.</li>
+          <li><strong>Open Cookie Database</strong> for real cookie names and durations, stored locally so builds never need the network.</li>
+          <li><strong>Delayed tags</strong>: <code>consentScan.whenAllowed("analytics", fn)</code> for scripts your code loads later.</li>
+          <li><strong>Embeds</strong> (YouTube, Maps, Vimeo, Spotify...) load only after "embedded media" is accepted.</li>
+          <li><strong>English and Italian</strong> built in; new languages need only a JSON file.</li>
+          <li><strong>Optional consent log</strong>: an anonymous record of each choice to a Cloudflare Worker or Node endpoint (templates included).</li>
+          <li><strong>Works alongside iubenda or Cookiebot</strong> while you migrate: their auto-blocking is recognised.</li>
+          <li><strong>Your colours</strong>: theme the banner with CSS variables in <code>consent.config.json</code>.</li>
+          <li><strong>No runtime dependencies</strong> in the tool itself; TypeScript, tested on Node 20, 22 and 24.</li>
+        </ul>
+      </section>
+
+      <section class="doc" id="compare">
+        <h2>consent-scan, compared with hosted cookie services</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th></th><th>consent-scan</th><th>Hosted consent managers</th></tr></thead>
+            <tbody>
+              <tr><td>Where the scan runs</td><td>Your build and CI, before deploy</td><td>Their servers, on the live site</td></tr>
+              <tr><td>Stops a tracker before it goes live</td><td>Yes, the build fails</td><td>No, it is found after publishing</td></tr>
+              <tr><td>Price</td><td>Free, MIT</td><td>Usually a subscription per site or traffic</td></tr>
+              <tr><td>Banner</td><td>Self-hosted, your colours, no external script</td><td>Loaded from their CDN</td></tr>
+              <tr><td>Cookie policy table</td><td>Generated, committed with your code</td><td>Generated, hosted by them</td></tr>
+              <tr><td>Full privacy policy text, TCF for ad networks</td><td>No</td><td>Often yes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">consent-scan is a good fit for static sites, Astro, Nuxt and SPAs that use a handful of services. If you run programmatic advertising that needs IAB TCF, use a certified consent manager.</p>
+      </section>
+
+      <section class="doc" id="faq">
+        <h2>FAQ</h2>
+        <details open>
+          <summary>Is it really free?</summary>
+          <p>Yes. MIT licence, no account, no paid plan, no page-view limit. It runs on your machine or in your CI.</p>
+        </details>
+        <details>
+          <summary>Does it send my site or my visitors' data anywhere?</summary>
+          <p>No. It reads your build folder locally. The only network call is <code>consent-scan update-db</code>, which downloads the public Open Cookie Database. The banner runs on your own domain; the optional consent log goes only to an endpoint you set up.</p>
+        </details>
+        <details>
+          <summary>Does it support Google Consent Mode v2?</summary>
+          <p>Yes. When Google tags are found, <code>consent/head.html</code> sets every Consent Mode v2 signal to denied before any tag runs, and the banner sends the update when the visitor chooses.</p>
+        </details>
+        <details>
+          <summary>Which frameworks does it work with?</summary>
+          <p>Anything that builds to HTML: Astro (one-line integration), Nuxt, Vite with React, Vue or Svelte, Eleventy, Hugo, Next static export and plain HTML. Working examples for Astro, Nuxt and a Vite SPA are in the <a href="https://github.com/cdpas/consent-scan/tree/main/examples">repository</a>.</p>
+        </details>
+        <details>
+          <summary>What about trackers my JavaScript loads at runtime?</summary>
+          <p>A static scan cannot see them. Start them with <code>consentScan.whenAllowed()</code>, list them under <code>services</code> or <code>hosts</code> in <code>consent.config.json</code> so the banner and policy include them, and run <code>consent-scan runtime</code> to check the result in a real browser.</p>
+        </details>
+        <details>
+          <summary>Is the generated policy legal advice?</summary>
+          <p>No. It generates the services-and-cookies part from what was detected. Review it before publishing and write the rest of your privacy policy yourself.</p>
+        </details>
+      </section>
+
+      <section class="end">
+        <h2>See it on a real page</h2>
+        <p>The demo is a made-up studio site with a YouTube embed, Google Analytics and the Meta Pixel listed in its policy. Open it, change your choices, and read the generated cookie policy.</p>
+        <div class="cta center">
+          <a class="btn" href="demo/">Open the live demo</a>
+          <a class="btn ghost" href="https://github.com/cdpas/consent-scan#readme">Full documentation</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>consent-scan is MIT-licensed. Cookie data from the <a href="https://github.com/jkwakman/Open-Cookie-Database">Open Cookie Database</a> (Apache-2.0). Banner by <a href="https://github.com/orestbida/cookieconsent">vanilla-cookieconsent</a>.</p>
+      <p>This page sets no cookies and loads no third-party scripts.</p>
+    </footer>
+    <script type="module" src="/src/docs.js"></script>
   </body>
 </html>
