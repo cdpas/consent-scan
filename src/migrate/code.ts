@@ -2,7 +2,7 @@
 import { serviceForUrl } from "../classify.js";
 import { escapeRegExp, lineCol } from "../text.js";
 import type { Category, Config } from "../types.js";
-import { blankJsComments } from "../js.js";
+import { blankJsComments, OLD_EVENTS } from "../js.js";
 import { PACKAGES, categoryFor, serviceById } from "./services.js";
 import type { Block, Finding } from "./types.js";
 
@@ -38,11 +38,18 @@ export function findInCode(file: string, text: string, block: Block, cfg: Config
       message: `${pkg} starts ${service} from code, before consent. Start it inside consentScan.whenAllowed("${category}", () => { ... }) (most of these packages have an option to not start on load).${listed}` });
   }
 
+  const old = OLD_EVENTS.exec(code);
+  if (old && !/whenAllowed/.test(code)) add(old.index, { kind: "old-manager", service: /ookiebot|CookieConsentDecl/.test(old[0]) ? "Cookiebot (consent manager)" : /iub/.test(old[0]) ? "iubenda (consent manager)" : "Old consent manager",
+    message: `This code asks the old consent manager (${old[0].replace(/["'`]/g, "")}). Without it, it never runs or stops with an error. Use consentScan.whenAllowed("analytics", () => { ... }) with the category it belongs to.` });
+
+  // An embed address in a variable that the template already binds to data-src.
+  const bound = /<iframe\b[^>]*\s(?::|v-bind:)?data-src\s*=/i.test(text) && !/<iframe\b[^>]*\s(?::|v-bind:)?src\s*=/i.test(text);
+
   // A tracker URL in code: a script added by JavaScript, or a head config (useHead, nuxt.config app.head).
   for (const m of code.matchAll(/["'`]((?:https?:)?\/\/[^"'`\s]+)["'`]/g)) {
     const svc = serviceForUrl(m[1]!);
     const category = svc && !seen.has(svc.id) ? pending(svc.id, code, cfg) : undefined;
-    if (!svc || !category) continue;
+    if (!svc || !category || (bound && category === "embedded-media")) continue;
     const object = code.slice(code.lastIndexOf("{", m.index) + 1, Math.max(code.indexOf("}", m.index), m.index)); // { src: "...", type: "..." }
     if (/\btype\s*:\s*["'`]text\/plain["'`]/.test(object) && /["']?data-category["']?\s*:\s*["'`]([\w-]+)["'`]/.exec(object)?.[1] === category) continue;
     seen.add(svc.id);

@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { cssUrls } from "./css.js";
-import { codeUrls, isDataOnly, splitWaiting } from "./js.js";
+import { blankJsComments, codeUrls, isDataOnly, OLD_EVENTS, splitWaiting } from "./js.js";
 import { attrMap, blankHtmlComments, decodeEntities, isDataScript, readTag } from "./tags.js";
 import { blank, slashes } from "./text.js";
 import type { Resource } from "./types.js";
@@ -66,7 +66,9 @@ export function scanJs(js: string, file = ""): Resource[] {
   const { rest, waiting } = splitWaiting(js);
   const read = (text: string, blocked: boolean, categories: string[]) => codeUrls(text, false).map((u): Resource =>
     ({ file, tag: PICTURE.test(u.url) ? "img" : u.css ? "css" : "js", url: u.url, inline: "", attrs: {}, blocked: blocked || !!u.waits, categories, inFile: true, ...(u.loads ? {} : { mentioned: true }) }));
-  return [...read(rest, false, []), ...waiting.flatMap((w) => read(w.text, true, w.category ? [w.category] : []))];
+  const old = OLD_EVENTS.exec(blankJsComments(js))?.[0];
+  const manager: Resource[] = old ? [{ file, tag: "js", url: "", inline: "", attrs: {}, blocked: false, categories: [], oldEvent: old.replace(/["'`]/g, "") }] : [];
+  return [...manager, ...read(rest, false, []), ...waiting.flatMap((w) => read(w.text, true, w.category ? [w.category] : []))];
 }
 
 /** Where <template> contents are: they load nothing until code copies them into the page. Only a declarative shadow root is shown at once. */

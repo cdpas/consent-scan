@@ -153,11 +153,24 @@ test("browser: what waits but cannot start is reported", { skip }, async () => {
   const early = await checkPage("<script>delete window.consentScan;window.consentScan.whenAllowed('analytics',()=>{})</script>");
   assert.equal(early.code, 1, early.text);
   assert.match(early.text, /uses window\.consentScan before it exists/);
-  assert.match(event.text, /waits for an event of another consent manager/);
+  assert.match(event.text, /waits for another consent manager/);
 });
 
 test("browser: a video that opens by a click on a picture passes", { skip }, async () => {
   const r = await checkWith({ youtube: { category: "embedded-media" } }, `<div id="v" style="cursor:pointer">▶</div><script>document.querySelector("#v").onclick=()=>{${frame}}</script>` + app(`window.also=()=>{${frame}}`));
   assert.equal(r.code, 0, r.text);
   assert.equal(r.text.match(/youtube starts only when the visitor presses/g)?.length, 1, r.text);
+});
+
+test("browser: early connections after consent, visitor numbers in several forms, usual cookies", { skip }, async () => {
+  const connect = 'const l=document.createElement("link");l.rel="preconnect";l.href="https://www.googletagmanager.com";document.head.append(l)';
+  const after = await checkPage(app(`window.consentScan.whenAllowed("analytics",()=>{${connect}})`));
+  assert.equal(after.code, 0, after.text);
+  const before = await checkPage(app(`setTimeout(()=>{${connect}})`));
+  assert.match(before.text, /contacted BEFORE consent[^\n]*googletagmanager/);
+  const fine = await checkPage(app('document.cookie="PHPSESSID=abc123def456;path=/";document.cookie="lang=en;path=/";localStorage.setItem("seen",new Date().toISOString());localStorage.setItem("cfg",JSON.stringify({at:Date.now(),width:innerWidth,theme:"dark"}))'));
+  assert.equal(fine.code, 0, fine.text);
+  const ids = await checkPage(app('const r=()=>Math.random().toString(36).slice(2);localStorage.setItem("a1",r()+"0a");localStorage.setItem("b1",JSON.stringify({v:1,user:{id:"x1"+r()}}));localStorage.setItem("c1",Date.now()+"."+Math.floor(1e9+Math.random()*1e9))'));
+  assert.equal(ids.code, 1, ids.text);
+  for (const key of ["a1", "b1", "c1"]) assert.match(ids.text, new RegExp(`local:${key} holds a number of its own`));
 });

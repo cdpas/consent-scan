@@ -8,7 +8,7 @@ Reading files cannot answer that, so `consent-scan check` also opens your built 
 npm i -D playwright-core          # uses your installed Chrome or Chromium (or set CHROME_PATH)
 ```
 
-It opens the build folder itself (no deployed site needed) under the address in `siteUrl`, because some code starts trackers only there (`if (location.hostname === "your-site.com")`). Your live site is not contacted. It opens up to 10 pages (`runtime.maxPages`; pages with other scripts or embeds come first), scrolls down on each, moves the mouse out of the window ("before you go" popups), and does that in fresh browser profiles:
+It opens the build folder itself (no deployed site needed) under the address in `siteUrl`, because some code starts trackers only there (`if (location.hostname === "your-site.com")`). No page or file comes from your live site; `GET` requests of your code to your own subdomains (`api.your-site.com`) do go out. It opens up to 10 pages (`runtime.maxPages`; pages with other scripts or embeds come first), scrolls down on each, moves the mouse out of the window ("before you go" popups), and does that in fresh browser profiles:
 **no choice yet** (on a desktop, and on a phone with the address of an ad: `?gclid=...`), **accept all**, **reject all**, **accept, then withdraw**, and **every category except one**. The build fails when
 
 - a service, an unknown host or a cookie that needs consent appears before a choice, or after "reject all",
@@ -21,7 +21,7 @@ It opens the build folder itself (no deployed site needed) under the address in 
 
 It warns when a tag that waits does not start after "accept all", and when a script of the page stops with an error.
 
-A small site takes 15 to 60 seconds, a large page with many tags longer. Storage before a choice is a problem when it holds a number of its own for each visitor, and otherwise a warning. Storage with an unknown name that stays after withdrawing is a warning. Timers of up to a minute run after two seconds, so late trackers are seen too; `runtime.wait` (3000) is how long each page is watched.
+A small site takes 15 to 60 seconds, ten pages with many tags about 90. Usual cookies for sessions, form protection and language (`PHPSESSID`, `XSRF-TOKEN`, `lang`) are fine before a choice. Storage before a choice is a problem when it holds a number of its own for each visitor, and otherwise a warning. Storage with an unknown name that stays after withdrawing is a warning. Timers of up to a minute run after two seconds, so late trackers are seen too; `runtime.wait` (3000) is how long each page is watched.
 A picture from an unknown host counts as a tracker when its address carries data of the visit; with `"imageHosts": "fail"` every unknown one does.
 
 A service that your own JavaScript starts passes without `"include": true` when the browser opened **every** page, saw it load after "accept all" and never before.
@@ -63,7 +63,7 @@ When a deployed site does not open, `runtime --url` stops with code 2 instead of
 - An unknown host in your JavaScript fails the check when the code around it clearly loads it. Otherwise (`const API = "https://..."`, `fetch(API)`) it can be a link, your own server or a tracker:
   the check names it in a note, and you decide. `runtime` shows what the pages contact.
 - A lazy loader of your own that copies `data-src` to `src` can load embeds without consent, and only the browser can show that. Remove it for iframes: the browser has `loading="lazy"`.
-- Which scripts belong to which service comes from `data/services.json` (92 services, maintained by hand; see [Known services](configuration.md#known-services)).
+- Which scripts belong to which service comes from `data/services.json` (93 services, maintained by hand; see [Known services](configuration.md#known-services)).
   Cookie names and durations come from the Open Cookie Database after `update-db`; without it, only the short built-in lists are used.
   Review the generated policy before publishing.
 - `"include": true` for a service in your JavaScript files is your word that it waits. The browser check confirms it when the service loads on one of the pages it opens.

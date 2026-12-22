@@ -29,6 +29,8 @@ export interface Service {
   personalisedAds?: boolean;
   /** Why the owner has to choose the category: often called necessary, but regulators or lawyers may disagree. */
   decide?: string;
+  /** The category to use when the owner decides that it needs consent. Default: "preferences". */
+  otherwise?: Category;
   /** Addresses of this service that are often plain links. In JavaScript they only count when the code around them loads them. */
   links?: string[];
 }
@@ -49,6 +51,8 @@ export interface Resource {
   mentioned?: boolean;
   /** Written in the site's own JavaScript (a file or an inline script), whatever `tag` it makes: when it runs can only be seen in the browser. */
   inFile?: boolean;
+  /** A .js file that uses another consent manager: the name it uses. */
+  oldEvent?: string;
 }
 
 export interface HostInfo { name?: string; provider?: string; category: Category; purpose?: string; policyUrl?: string; /** Two-letter code or name, or several. */ country?: string | string[]; cookies?: CookieInfo[]; /** List it even if the static scan cannot see it (loaded by JavaScript). */ include?: boolean }
@@ -113,9 +117,11 @@ export interface Result {
   /** Turned off in the config ("enabled": false), but the site does load them. */
   turnedOff: { service: Detected["service"]; items: Resource[] }[];
   /** Listed as necessary, but only the owner can decide that ("decide" in data/services.json). */
-  undecided: { id: string; name: string; reason: string }[];
+  undecided: { id: string; name: string; reason: string; otherwise: Category }[];
   /** Inline scripts with type="text/plain" and no category: nothing starts them. */
   neverRuns: Resource[];
+  /** Early connections (preconnect, dns-prefetch) to a service that waits for consent. */
+  hints: { service: string; host: string; item: Resource }[];
   /** Inline scripts that wait for an event of a consent manager that the site does not have. */
   oldEvents: Resource[];
   unclassified: { host: string; items: Resource[] }[];

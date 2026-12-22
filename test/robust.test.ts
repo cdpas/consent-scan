@@ -41,7 +41,9 @@ test("runtime follows the config: changed, disabled and ignored services, cookie
   assert.equal(analyze(fonts, nothing, fonts, []).beforeConsent.length, 1);
   assert.equal(analyze(fonts, nothing, fonts, [], { services: { "google-fonts": { category: "necessary" } } }).beforeConsent.length, 0);
   assert.equal(analyze(fonts, nothing, fonts, [], { services: { "google-fonts": { enabled: false } } }).afterReject.length, 0);
-  assert.equal(analyze(fonts, nothing, fonts, [], { ignore: ["fonts.googleapis.com"] }).beforeConsent.length, 0);
+  assert.equal(analyze(fonts, nothing, fonts, [], { ignore: ["fonts.googleapis.com"] }).beforeConsent.length, 1, "a known service has its own settings");
+  const cdn = { requests: ["https://cdn.lib.example/a.js"], cookies: [] };
+  assert.deepEqual(analyze(cdn, nothing, cdn, [], { ignore: ["cdn.lib.example"] }).unknownBeforeConsent, []);
   const own = { hosts: { "api.shop.test": { category: "necessary" as const, cookies: [{ name: "shop_*", duration: "session" }] } } };
   const f = analyze({ requests: [], cookies: ["shop_cart"] }, { requests: [], cookies: ["shop_cart"] }, nothing, [], own);
   assert.deepEqual([f.cookiesBeforeConsent, f.unknownCookies], [[], []]);

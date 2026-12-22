@@ -1,5 +1,5 @@
 /** What the browser scenarios mean: pure functions, testable without a browser. */
-import { SERVICES, serviceForUrl } from "../classify.js";
+import { SERVICES, serviceForHost, serviceForUrl } from "../classify.js";
 import { hostOf, isIgnored, isOwnHost } from "../scan.js";
 import { globRegExp } from "../text.js";
 import type { Category, Config } from "../types.js";
@@ -58,7 +58,7 @@ function cookieRules(rules: Rules): { re: RegExp; category: Category; necessary:
 
 /** Who a request goes to: the service and the category the owner gave it, or undefined when nobody classified it. */
 export function serviceOf(url: string, rules: Rules = {}): { service: string; category: Category } | undefined {
-  const s = serviceForUrl(url);
+  const s = serviceForUrl(url) ?? (/^https?:\/\/[^/]+\/?$/.test(url) ? serviceForHost(hostOf(url)) : undefined); // only a host: an early connection
   if (s) return { service: s.id, category: rules.services?.[s.id]?.category || s.category };
   const host = hostOf(url);
   const own = rules.hosts?.[host];
@@ -71,8 +71,8 @@ export function thirdParties(requests: string[], firstParty: string[], rules: Ru
   for (const url of requests) {
     const host = hostOf(url);
     if (!host || host === "127.0.0.1" || host === "localhost" || (!rules.hosts?.[host] && firstParty.some((f) => isOwnHost(host, f)))) continue;
-    if (isIgnored(url, rules.ignore)) continue;
     const s = serviceOf(url, rules);
+    if (!s && isIgnored(url, rules.ignore)) continue;
     if (s && rules.services?.[s.service]?.enabled === false) continue;
     const key = host + "|" + (s?.service ?? "");
     if (!seen.has(key)) seen.set(key, { host, url: url.slice(0, 120), ...s }); // one host can serve several services (googletagmanager.com: gtag and gtm)
@@ -82,6 +82,8 @@ export function thirdParties(requests: string[], firstParty: string[], rules: Ru
 
 /** Storage of the page itself: routers and frameworks, and the banner's own cookie. */
 const FRAMEWORK_STORAGE = ["vue-router:*", "nuxt*", "__nuxt*", "astro:*", "cc_cookie"];
+/** Sessions, form protection and language: what a server sets so that the site works. */
+const USUAL = /^(?:PHPSESSID|JSESSIONID|ASP\.NET_SessionId|connect\.sid|laravel_session|(?:X-)?XSRF-TOKEN|csrf-?token|_csrf|__Host-csrf.*|lang(?:uage)?|locale|NEXT_LOCALE|i18n_redirected|pll_language|wordpress_test_cookie)$/i;
 const TRACKER_STORAGE = /^(_hj|_cl[ks]|_ga|_fb|_tt|_pin|_uet|amplitude|mp_|ajs_)/i;
 
 const needConsent = (l: HostInfoRt[]) => l.filter((h) => h.category !== undefined && h.category !== "necessary");
@@ -97,10 +99,10 @@ export function categoriesSeen(o: Observation, firstParty: string[], rules: Rule
 /** `withoutOne`: what happened when the visitor allowed every category except the one it is listed under. */
 export function analyze(before: Observation, accepted: Observation, rejected: Observation, firstParty: string[], rules: Rules = {}, withoutOne: Record<string, Observation> = {}): RuntimeFindings {
   const cookies = cookieRules(rules);
-  const known = (name: string) => cookies.some((c) => c.re.test(name));
+  const known = (name: string) => USUAL.test(name) || cookies.some((c) => c.re.test(name));
   const okOwn = (rules.necessaryStorage ?? []).map(globRegExp);
   const okStorage = [...okOwn, ...FRAMEWORK_STORAGE.map(globRegExp)];
-  const necessary = (name: string) => cookies.some((c) => c.necessary && c.re.test(name)) || okOwn.some((re) => re.test(name));
+  const necessary = (name: string) => USUAL.test(name) || cookies.some((c) => c.necessary && c.re.test(name)) || okOwn.some((re) => re.test(name));
   // Known services (Hotjar, Clarity, GA, ...) also keep their ids in storage, under the cookie's name.
   const tracker = (name: string) => cookies.some((c) => !c.necessary && c.re.test(name)) || (TRACKER_STORAGE.test(name) && !necessary(name));
 

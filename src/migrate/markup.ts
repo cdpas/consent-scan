@@ -161,6 +161,7 @@ function checkTag(t: Tag, text: string, cfg: Config): Finding[] {
   const drafts = [
     ...oldManagers(t, r),
     ...(t.name === "script" && !t.component ? scriptFindings(t, r, from) : r.unblocked.map((u) => otherTag(t, u.service.name, categoryOf(r, u.service.id), from))),
+    ...r.hints.map((h): Draft => ({ kind: "font", service: h.service, message: `Early connection to ${h.host} (${h.service}) shows the visitor's address before consent. Remove this <link rel="${t.attrs["rel"]}">: what loads after consent connects by itself.` })),
     ...unknownHosts(t, r),
   ];
   if (old && !drafts.some((d) => d.kind === "script" || d.kind === "iframe") && !t.component && !("data-category" in t.attrs)) drafts.push(...leftBehind(t, r, old));

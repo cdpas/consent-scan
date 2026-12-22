@@ -31,6 +31,16 @@ export function serviceForUrl(address: string): Service | undefined {
   return addressesIn(url, DOMAINS.filter((d) => d.query))[0] ?? addressesIn(path)[0];
 }
 
+const HOSTS = SERVICES.flatMap((svc) => svc.domains.filter((d) => !d.includes("*")).map((d) => ({ svc, host: d.split("/")[0]!.replace(/^www\./, "") })).filter((d) => !/\.js$/.test(d.host)));
+
+/** The service that uses this host, when the address says no more than that. */
+export function serviceForHost(host: string): Service | undefined {
+  const name = host.replace(/^www\./, "");
+  return HOSTS.find((d) => d.host === name)?.svc ?? HOSTS.find((d) => name.endsWith("." + d.host))?.svc;
+}
+
+const isHint = (r: Resource): boolean => r.tag === "link" && /(?:^|\s)(?:preconnect|dns-prefetch)(?:\s|$)/i.test(r.attrs["rel"] ?? "");
+
 /**
  * All services a tag belongs to. `loads`: the tag mentions the provider's address, so it can load something.
  * A fingerprint-only match (e.g. `fbq("track", ...)`) just configures a tag. One inline script can hold several providers.
@@ -91,15 +101,20 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   const unknown = new Map<string, { host: string; items: Resource[] }>();
   const configOnly = new Map<Resource, Set<string>>();
   const mentioned = new Set<string>();
+  const hints: { svc: Service; host: string; item: Resource }[] = [];
   const turnedOff = new Map<string, Result["turnedOff"][number]>();
   for (const r of resources) {
     const host = hostOf(r.url);
     const external = !!host && (!isOwnHost(host, siteHost) || !!config.hosts?.[host]); // your own subdomain can hold a tracker: say so in "hosts"
+    if (external && isHint(r)) {
+      const svc = serviceForUrl(r.url) ?? serviceForHost(host);
+      if (svc && !config.hosts?.[host]) { hints.push({ svc, host, item: r }); continue; }
+    }
     const matches = matchServices(r);
     const item = r.inFile && r.tag === "img" ? { ...r, tag: "js" } : r; // a known service that code asks for a picture, like the tiles of a map: the code can wait
-    if (!matches.length && external && r.mentioned && !r.blocked && !serviceForUrl(r.url) && !config.hosts?.[host] && !DOCS.test(host) && !isIgnored(r.url, ignore)) mentioned.add(host);
+    if (!matches.length && external && r.mentioned && !r.blocked && !serviceForUrl(r.url) && !config.hosts?.[host] && !DOCS.test(host) && !serviceForHost(host) && !isIgnored(r.url, ignore)) mentioned.add(host);
     if (!matches.length && (!external || r.mentioned || (r.fromCode && serviceForUrl(r.url)))) continue;
-    if (isIgnored(r.url, ignore)) continue;
+    if (!matches.length && isIgnored(r.url, ignore)) continue; // a known service has its own settings
     for (const { svc, loads } of matches) {
       const o = config.services?.[svc.id] ?? {};
       if (o.enabled === false) {
@@ -146,14 +161,18 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   // Tags of another consent manager (or a forgotten data-category): nothing starts them.
   const neverRuns = external || services.some((s) => OLD_MANAGERS.has(s.service.id)) ? [] : resources.filter((r) => r.tag === "script" && r.inline && !r.fromCode && (r.attrs["type"] ?? "").trim().toLowerCase() === "text/plain" && !("data-category" in r.attrs)
     && ("data-cookieconsent" in r.attrs || /_iub_cs_activate/.test(r.attrs["class"] ?? "") || matchServices(r).length > 0));
+  // Fine for a service that needs no consent, or when the owner says so. One host can serve several services.
+  const early = external ? [] : hints.filter(({ svc, host, item }) => {
+    return (config.services?.[svc.id]?.category ?? svc.category) !== "necessary" && config.services?.[svc.id]?.enabled !== false && !services.some((s) => s.category === "necessary" && HOSTS.some((h) => h.svc.id === s.service.id && isOwnHost(host, h.host))) && !(isIgnored(item.url, ignore) && !services.some((s) => s.service.id === svc.id));
+  }).map(({ svc, host, item }) => ({ service: svc.name, host, item }));
   // Code that waits for an event of a consent manager that is gone.
-  const oldEvents = external || services.some((s) => OLD_MANAGERS.has(s.service.id)) ? [] : resources.filter((r) => r.tag === "script" && r.inline && OLD_EVENTS.test(r.inline));
+  const oldEvents = external || services.some((s) => OLD_MANAGERS.has(s.service.id)) ? [] : resources.filter((r) => r.oldEvent || (r.tag === "script" && r.inline && OLD_EVENTS.test(r.inline)));
   const undecided = services.flatMap(({ service: { id, name } }) => {
     const reason = SERVICES.find((s) => s.id === id)?.decide;
-    return reason && !config.services?.[id]?.category ? [{ id, name, reason }] : [];
+    return reason && !config.services?.[id]?.category ? [{ id, name, reason, otherwise: SERVICES.find((s) => s.id === id)!.otherwise ?? "preferences" }] : [];
   });
   const configured = services.filter((s) => s.category !== "necessary" && s.items.length && s.items.every((i) => !i.blocked && configOnly.get(i)?.has(s.service.id))).map((s) => s.service.name);
-  return { services, unclassified, images, mentioned: [...mentioned].filter((h) => !unknown.has(h)).sort(), configured, undecided, turnedOff: [...turnedOff.values()], unblocked, mismatched, neverRuns, oldEvents, ...(external ? { externalBlocking: external } : {}) };
+  return { services, unclassified, images, mentioned: [...mentioned].filter((h) => !unknown.has(h)).sort(), configured, undecided, turnedOff: [...turnedOff.values()], unblocked, mismatched, neverRuns, oldEvents, hints: early, ...(external ? { externalBlocking: external } : {}) };
 }
 
 /** Addresses that count visits, whatever the picture looks like. */

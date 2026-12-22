@@ -252,4 +252,4 @@ export function codeUrls(js: string, whole: boolean): CodeUrl[] {
 }
 
 /** Code that waits for an event of another consent manager. Without that manager it never runs. */
-export const OLD_EVENTS = /["'`](?:CookiebotOn\w+|CookieConsentDeclaration|OneTrustGroupsUpdated|UC_UI_INITIALIZED|iubenda_\w+)["'`]|\bCookiebotCallback_\w+|\bOptanonWrapper\b/;
+export const OLD_EVENTS = /["'`](?:CookiebotOn\w+|CookieConsentDeclaration|OneTrustGroupsUpdated|UC_UI_INITIALIZED|iubenda_\w+)["'`]|\bCookiebotCallback_\w+|\bOptanonWrapper\b|\bCookiebot\s*\??\.\s*consent\b|\b_iub\s*\??\.\s*cs\s*\??\.\s*consent\b/;

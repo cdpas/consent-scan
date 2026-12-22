@@ -1,7 +1,7 @@
 /** consent-scan check: reads the build folder, then opens the pages in a browser when there is one. */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { SERVICES } from "../classify.js";
+import { serviceForHost, SERVICES } from "../classify.js";
 import { CONFIG_FILE, isExampleController } from "../config.js";
 import { addPhpLog, CLOUDFLARE_LOG_FILE, cloudflareLogState, PHP_LOG_FILE } from "../consent-log.js";
 import { outputState } from "../generate.js";
@@ -46,14 +46,15 @@ function howToBlock(tag: string, id: string, category: string): string {
 function checkServices(result: Result, report: Report): InCode[] {
   const inCode: InCode[] = [];
   for (const { host, items } of result.unclassified) {
-    const problem = `unclassified third-party host ${host} (${items[0]?.tag} in ${items[0]?.file}). Add it to "hosts" with a category in ${CONFIG_FILE}, or to "ignore" if it is your own server.`;
+    const known = serviceForHost(host);
+    const problem = `unclassified third-party host ${host} (${items[0]?.tag} in ${items[0]?.file}). ${known ? `It belongs to ${known.provider}: if this is ${known.name}, add "${known.id}": {"include": true} under "services" in ${CONFIG_FILE} and let it wait for consent. Otherwise add the host` : "Add it"} to "hosts" with a category${known ? "." : ` in ${CONFIG_FILE}, or to "ignore" if it is your own server.`}`;
     if (!items.every((i) => i.tag === "js" || i.inFile)) report.error(problem);
     else inCode.push({ id: `host:${host}`, problem, ...(items.some((i) => i.tag === "js") ? {} : { files: items.map((i) => i.file) }) });
   }
   if (result.images.length) report.note(`${result.images.length} host(s) only serve images (${result.images.map((i) => i.host).join(", ")}). They see the visitor IP address and could set cookies. If you do not know one of them, add it to "hosts". "imageHosts": "fail" in ${CONFIG_FILE} makes that required.`);
   if (result.mentioned.length) report.note(`your JavaScript also names ${result.mentioned.length} host(s) that the check does not know: ${result.mentioned.slice(0, 12).join(", ")}${result.mentioned.length > 12 ? ", ..." : ""}. Links are fine: add those to "ignore" in ${CONFIG_FILE}. A tracker must wait for consent and belongs in "hosts". "consent-scan runtime" shows which ones the pages contact.`);
   if (result.configured.length) report.warning(`the site has settings for ${result.configured.join(", ")}, but the check did not find what loads it (a tag manager, or a copy on your own domain?), so it cannot say that it waits for consent. Check it with "consent-scan runtime".`);
-  for (const u of result.undecided) report.error(`${u.name} needs your decision: ${u.reason}. Under "services" in ${CONFIG_FILE}, set "${u.id}": {"category": "preferences"} and load it after consent, or {"category": "necessary"} if you have checked that your site may use it without.`);
+  for (const u of result.undecided) report.error(`${u.name} needs your decision: ${u.reason}. Under "services" in ${CONFIG_FILE}, set "${u.id}": {"category": "${u.otherwise}"} and load it after consent, or {"category": "necessary"} if you have checked that your site may use it without.`);
   const ads = result.services.filter((s) => SERVICES.find((x) => x.id === s.service.id)?.personalisedAds && s.category !== "necessary");
   if (ads.length) report.note(`the site shows ads (${ads.map((s) => s.service.name).join(", ")}). For personalised ads in the EEA, the UK and Switzerland, Google asks for a consent tool that it has certified (IAB TCF), and this banner is not one. What to do: https://github.com/cdpas/consent-scan/blob/main/docs/ads.md`);
   return inCode;
@@ -89,8 +90,11 @@ function checkMarkup(result: Result, report: Report): InCode[] {
     const { service, category, item } = group[0]!;
     report.error(`${service.name} is listed as "${category}" but waits for "${item.categories.join(", ")}" consent (${item.tag} ${where(group.map((g) => g.item))}). Use the same category in the page, or change it under "services" in ${CONFIG_FILE}.`);
   }
+  for (const group of groupBy(result.hints, (h) => h.host).values()) report.error(`an early connection to ${group[0]!.host} (${group[0]!.service}) shows the visitor's address before consent (${where(group.map((g) => g.item))}). Remove this <link rel="${group[0]!.item.attrs["rel"]}">: the tag connects by itself after consent.`);
   if (result.neverRuns.length) report.error(`a script waits for consent but has no category, so it never runs (${where(result.neverRuns)}). Add data-category="analytics" or another category next to type="text/plain". "npx consent-scan migrate" finds the tags of another consent manager.`);
-  if (result.oldEvents.length) report.error(`a script waits for an event of another consent manager that the site does not load (${where(result.oldEvents)}), so it never runs. Use window.consentScan.whenAllowed("analytics", () => { ... }) with its category instead.`);
+  const files = result.oldEvents.filter((r) => r.oldEvent), scripts = result.oldEvents.filter((r) => !r.oldEvent);
+  if (files.length) report.warning(`your JavaScript uses "${files[0]!.oldEvent}" of another consent manager that the site does not load (${where(files)}). What waits for it never runs. Use window.consentScan.whenAllowed("analytics", () => { ... }) with its category instead. A library that only supports several consent managers is fine.`);
+  if (scripts.length) report.error(`a script waits for another consent manager that the site does not load (${where(scripts)}), so it never runs. Use window.consentScan.whenAllowed("analytics", () => { ... }) with its category instead.`);
   return inCode;
 }
 

@@ -362,7 +362,9 @@
   ],
   "country": [
    "EE"
-  ]
+  ],
+  "decide": "it sets no cookies, and many sites use it without consent, but it sends each visit with the visitor's address to another company, and the rules differ by country",
+  "otherwise": "analytics"
  },
  {
   "id": "matomo",
@@ -1814,7 +1816,9 @@
   ],
   "country": [
    "US"
-  ]
+  ],
+  "decide": "it sets no cookies, and many sites use it without consent, but it sends each visit with the visitor's address to another company, and the rules differ by country",
+  "otherwise": "analytics"
  },
  {
   "id": "fathom",
@@ -1834,7 +1838,9 @@
   ],
   "country": [
    "CA"
-  ]
+  ],
+  "decide": "it sets no cookies, and many sites use it without consent, but it sends each visit with the visitor's address to another company, and the rules differ by country",
+  "otherwise": "analytics"
  },
  {
   "id": "new-relic",
@@ -2272,6 +2278,26 @@
   ],
   "globals": [
    "Calendly"
+  ]
+ },
+ {
+  "id": "cal-com",
+  "name": "Cal.com",
+  "provider": "Cal.com, Inc.",
+  "category": "embedded-media",
+  "domains": [
+   "app.cal.com",
+   "cal.com/embed.js"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "booking calendar",
+  "policyUrl": "https://cal.com/privacy",
+  "country": [
+   "US"
+  ],
+  "globals": [
+   "Cal"
   ]
  },
  {

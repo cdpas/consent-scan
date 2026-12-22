@@ -276,3 +276,30 @@ test("a script that waits without a category never runs", () => {
   assert.equal(never(`<script type="text/plain">some text for a widget</script>`), 0);
   assert.equal(never(`<script src="https://consent.cookiebot.com/uc.js"></script><script type="text/plain" data-cookieconsent="statistics">${config}</script>`), 0, "Cookiebot is still there");
 });
+
+test("early connections: remove those to trackers, keep those to what may load", () => {
+  const hint = (host: string, rel = "preconnect") => `<link rel="${rel}" href="https://${host}">`;
+  const hints = (html: string, c: Partial<Config> = {}) => { const r = page(html, c); return [r.hints.map((h) => h.host), hosts(r), r.services.length]; };
+  assert.deepEqual(hints(hint("www.googletagmanager.com")), [["www.googletagmanager.com"], [], 0]);
+  assert.deepEqual(hints(hint("www.google-analytics.com", "dns-prefetch")), [["www.google-analytics.com"], [], 0]);
+  assert.deepEqual(hints(hint("js.stripe.com")), [[], [], 0]);
+  assert.deepEqual(hints(hint("fonts.gstatic.com"), { services: { "google-fonts": { category: "necessary" } } }), [[], [], 0]);
+  assert.deepEqual(hints(hint("cdn.other.example")), [[], ["cdn.other.example"], 0]);
+});
+
+test("ignore is for unknown hosts: it does not hide a known tracker", () => {
+  const ignore = ["www.googletagmanager.com", "cdn.leadtracker.example"];
+  assert.deepEqual(open(page(`<script src="${GA}"></script>`, { ignore })), ["ga4"]);
+  assert.deepEqual(hosts(page(`<script src="${UNKNOWN}"></script>`, { ignore })), []);
+});
+
+test("statistics without cookies need a decision", () => {
+  const plausible = '<script defer data-domain="a" src="https://plausible.io/js/script.js"></script>';
+  assert.deepEqual(page(plausible).undecided.map((u) => [u.id, u.otherwise]), [["plausible", "analytics"]]);
+  assert.deepEqual(page(plausible, { services: { plausible: { category: "necessary" } } }).undecided, []);
+});
+
+test("code of another consent manager in a .js file", () => {
+  assert.deepEqual(file("if (Cookiebot.consent.statistics) start()").oldEvents.map((r) => r.oldEvent), ["Cookiebot.consent"]);
+  assert.deepEqual(file("// Cookiebot.consent.statistics\nstart()").oldEvents, []);
+});

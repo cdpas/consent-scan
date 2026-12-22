@@ -146,7 +146,7 @@ async function observe({ browser, userAgent, base, local, cfg, opt, firstParty }
         else requests.push(url);
         // Necessary services (consent managers, captchas, payments) must run, or the page cannot ask for consent at all.
         // So must what the owner ignores: jQuery from a CDN, for example.
-        const ownersWord = isIgnored(url, cfg.ignore) && route.request().method() === "GET";
+        const ownersWord = !service && isIgnored(url, cfg.ignore) && route.request().method() === "GET";
         return opt.allowNetwork || ownersWord || service?.category === "necessary" ? route.continue() : route.abort();
       }
     }
@@ -206,9 +206,11 @@ async function observe({ browser, userAgent, base, local, cfg, opt, firstParty }
   const ids = (): Promise<Record<string, string>> => page.evaluate(() => {
     const found: Record<string, string> = {};
     const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+    /** Letters mixed with digits, or a random number. Also as a value inside JSON. Dates and times are not. */
+    const random = (part: string) => /^0\.\d{8,}$|^\d{10,}\.\d{6,}$/.test(part) || (/\d/.test(part) && /[a-z]/i.test(part) && !/^\d{4}-\d\d-/.test(part));
     for (const [s, p] of [[localStorage, "local:"], [sessionStorage, "session:"]] as const) for (const k of Object.keys(s)) {
       const v = (s.getItem(k) ?? "").replace(/^"|"$/g, "");
-      const id = uuid.exec(v)?.[0] ?? (/^(?:0\.\d{8,}|(?=.*\d)[\w-]{12,64})$/.test(v) && !/^(?:1\d{12}|\d{4}-\d\d.*)$/.test(v) ? v : "");
+      const id = uuid.exec(v)?.[0] ?? v.slice(0, 5000).match(/[\w.-]{8,64}/g)?.find(random) ?? "";
       if (id) found[p + k] = id;
     }
     return found;
@@ -220,7 +222,7 @@ async function observe({ browser, userAgent, base, local, cfg, opt, firstParty }
   await use();
   // An early connection shows the visitor's address too, and is not a request.
   const connected: string[] = await page.$$eval("link[rel~=preconnect][href], link[rel~=dns-prefetch][href]", (all: any[]) => all.map((l) => l.href)).catch(() => []);
-  requests.push(...connected.filter((u) => /^https?:/.test(u) && !own(hostOf(u))));
+  if (action === "none" || action === "reject") requests.push(...connected.filter((u) => /^https?:/.test(u) && !own(hostOf(u))));
   const cookies = await cookieNames();
   const storage = await storageKeys();
   const visitorIds = action === "none" ? await ids() : {};

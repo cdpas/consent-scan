@@ -41,7 +41,7 @@
   "vue3-google-map": "google-maps",
   "@fawmi/vue-google-maps": "google-maps",
   "react-tiktok-pixel": "tiktok-pixel",
-  "@calcom/embed-react": "calendly",
+  "@calcom/embed-react": "cal-com",
   "react-calendly": "calendly",
   "disqus-react": "disqus",
   "vue-disqus": "disqus"

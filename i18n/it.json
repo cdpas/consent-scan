@@ -148,6 +148,7 @@
     "firebase-analytics": "statistiche di visita di un'app o di un sito che usa Firebase",
     "shinystat": "contatore di visite e statistiche",
     "histats": "contatore di visite e statistiche",
+    "cal-com": "calendario per le prenotazioni",
     "amplitude": "analisi dell'uso del prodotto",
     "posthog": "analisi dell'uso del prodotto e registrazione delle sessioni",
     "segment": "raccoglie eventi statistici e li inoltra ad altri strumenti",

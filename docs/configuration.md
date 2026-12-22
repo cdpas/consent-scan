@@ -16,11 +16,12 @@
 }
 ```
 
-- **Unknown host** (not in the built-in database): add it under `hosts` with a category, or under `ignore`: a host (its subdomains count too) or the start of an address, like `cdn.example.com/fonts/`.
+- **Unknown host** (not in the built-in database): add it under `hosts` with a category, or under `ignore`: a host (its subdomains count too) or the start of an address, like `cdn.example.com/fonts/`. A known service is not hidden by `ignore`: it has its own settings under `services`.
 - **Not that service**: `"enabled": false` when a match is wrong. It hides the service from the check, the banner and the policy, so never use it
   for something your site really loads. The check prints a warning when it does.
 - **Needs your decision**: Google reCAPTCHA, hCaptcha and Sentry are often called necessary, but not everybody agrees (in 2023 France's CNIL
   [fined Cityscoot](https://www.hunton.com/privacy-and-cybersecurity-law-blog/cnil-issues-e125000-fine-against-e-scooter-rental-company), among other things for reCAPTCHA without consent).
+  Plausible, Fathom and Umami set no cookies, and many sites use them without consent, but the rules differ by country.
   `check` fails until you set their category yourself: `"recaptcha": { "category": "necessary" }`, or `"preferences"` and load it after consent.
 - **Change category or wording**: `category` / `purpose` / `provider` under `services` (for example your own company for self-hosted Matomo).
 - **Country**: where the provider and its parent company are based, as a two-letter code or a list (`["IE", "US"]`); the policy shows the name in its language. It is not a promise about where the data is stored: the provider's own policy says that.
@@ -29,13 +30,13 @@
 
 ## Known services
 
-`data/services.json` knows 92 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
+`data/services.json` knows 93 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
 
 - **necessary**: BugSnag, Cloudflare Turnstile, Cookiebot (consent manager), CookieYes (consent manager), Fathom Analytics, Google reCAPTCHA, hCaptcha, iubenda (consent manager), LaunchDarkly, Lorem Picsum, OneTrust (consent manager), PayPal, Plausible Analytics, Sentry, Stripe, Umami, Usercentrics (consent manager)
 - **preferences**: Adobe Fonts, Crisp chat, Google Fonts, tawk.to chat, Tidio chat, UserWay, Zendesk chat
 - **analytics**: Amplitude, Cloudflare Web Analytics, Crazy Egg, Datadog, Firebase Analytics, FullStory, Google Analytics 4, Heap, Histats, Hotjar, LogRocket, Lucky Orange, Matomo, Microsoft Clarity, Mixpanel, Mouseflow, New Relic, Optimizely, PostHog, RudderStack, Segment, ShinyStat, Smartlook, StatCounter, VWO, Yandex Metrica
 - **marketing**: Amazon Ads tag, Brevo (Sendinblue), Criteo, Drift, Google Ad Manager, Google Ads conversion, Google AdSense, Google Tag Manager, HubSpot, Intercom, Klaviyo, LinkedIn Insight Tag, Mailchimp, Meta Pixel, Microsoft Advertising (UET), Outbrain, Pinterest Tag, Reddit Pixel, ShareThis, Snap Pixel, Taboola, TikTok Pixel, X (Twitter) pixel
-- **embedded-media**: Calendly, Dailymotion video, Disqus comments, Facebook posts and plugins, Google Maps, Instagram embed, Jotform, Mapbox, OpenStreetMap, SoundCloud embed, Spotify embed, TikTok videos, Trustpilot widget, Twitch, Typeform, Vimeo video, Wistia video, X (Twitter) posts, YouTube video
+- **embedded-media**: Cal.com, Calendly, Dailymotion video, Disqus comments, Facebook posts and plugins, Google Maps, Instagram embed, Jotform, Mapbox, OpenStreetMap, SoundCloud embed, Spotify embed, TikTok videos, Trustpilot widget, Twitch, Typeform, Vimeo video, Wistia video, X (Twitter) posts, YouTube video
 
 Categories are defaults. Override any of them in `consent.config.json` (`services.<id>.category`). Corrections and new services are welcome as pull requests: add the entry, then `npm test` checks that no domain is claimed twice.
 

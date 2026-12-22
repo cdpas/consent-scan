@@ -11,7 +11,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **The visitor's choice for Microsoft**: `init.js` tells Microsoft Advertising (UET consent mode) and Clarity (`consentv2`), when the site uses them. Run `npm run consent:build` to get it.
 - **Consent log on Cloudflare with one setting**: `"consentLog": { "cloudflare": true }` writes `functions/consent-log.js` for Cloudflare Pages, with the same checks and limits as the PHP version. The separate Worker uses the same code, and makes its own tables.
 - `consent-scan stats`: how many visitors accept, reject or choose, from the files of the consent log.
-- Amazon Ads tag, Firebase Analytics, ShinyStat, Histats, New Relic, StatCounter, Mapbox and Adobe Fonts: 92 known services.
+- Amazon Ads tag, Firebase Analytics, ShinyStat, Histats, Cal.com, New Relic, StatCounter, Mapbox and Adobe Fonts: 93 known services.
 - **One click on a blocked video**: the notice names the provider and has a button that allows "Embedded media" and shows it. New texts: `embedAllow`, and `{provider}` in `embedPlaceholder`.
 - Consent withdrawn in one tab also stops the trackers in other open tabs, when the visitor comes back to them.
 - `migrate --fix` also converts scripts that only Cookiebot or iubenda starts, such as `gtag("config", ...)` or your own code. Before, Google Analytics could stay silent after the move. `check` fails for a script that waits without a category.
@@ -22,12 +22,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - The browser check also looks at a phone screen, at pages behind `#/` links, and at what a page sends when the visitor leaves.
 
 ### Changed (a build that passed can fail now)
-- **The browser opens your build under its real address** (`siteUrl`), so trackers that start only there are found: `if (location.hostname === "your-site.com")`. Your live site is not contacted.
+- **The browser opens your build under its real address** (`siteUrl`), so trackers that start only there are found: `if (location.hostname === "your-site.com")`. No page or file comes from your live site.
 - hCaptcha needs your decision, like reCAPTCHA: `"hcaptcha": {"category": "necessary"}` or `"preferences"`.
 - **Trackers for some visitors only**: the check also opens each page with the address of an ad (`?gclid=...`). Analytics or marketing in an inline script that nothing makes wait fails, also when the test did not start it.
 - Code that uses `window.consentScan` before it exists fails. Before, it was a warning.
 - Code that waits for an event of a consent manager that the site does not load, such as `CookiebotOnAccept`, fails.
 - `migrate --fix` leaves a library alone when your own code uses it, for example Google Maps, and says which line has to wait too.
+- **Plausible, Fathom and Umami need your decision**: `"plausible": {"category": "necessary"}`, or `"analytics"` and load it after consent. They were "necessary" without asking.
+- **`ignore` no longer hides a known service** such as Google Analytics. Use its settings under `services`.
+- A short random number in the browser's storage, also inside JSON, counts as a visitor number.
 - A popup that loads when the mouse leaves the window counts as before consent.
 - **A tracker that waits for the wrong category fails**, also when your own JavaScript starts it: the browser allows every category except one and looks what still loads. Meta Pixel after a yes to analytics only is a problem now.
 - **Withdrawing is tested on every page** where something loads after consent, not only on the first. Storage with an unknown name that stays is a warning.
@@ -42,6 +45,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 - **No failure for hosts that a library only names** (a video player, for example): with a browser, an unknown host in your JavaScript that no page loads becomes a note. Embeds inside `<template>` are decided by the browser too.
+- An early connection (`preconnect`, `dns-prefetch`) to a known tracker: the check says to remove it, and does not ask for an entry under `hosts`. After consent it is fine (vue-gtag adds one).
+- No failure for usual session, form protection and language cookies.
+- `migrate` and `check` find code in `.js` files that asks Cookiebot or iubenda (`Cookiebot.consent...`), and Cal.com is no longer taken for Calendly.
 - PostHog's entries in the session storage are removed when consent is withdrawn.
 - The consent log on PHP works for a site in a folder: write the folder in `siteUrl`.
 - Sites built for a subfolder (`/repo/` on GitHub Pages) are served in that folder, so their scripts run in the check. Hosts under `ignore` may load, for example jQuery from a CDN.

@@ -308,6 +308,7 @@ test("migrate: code that uses a library has to wait with it", () => {
   assert.equal(fixed('<script src="https://assets.calendly.com/assets/external/widget.js"></script><a onclick="Calendly.initPopupWidget({})">Book</a>').waits, false);
   const event = fixed(`<script>addEventListener("CookiebotOnAccept", () => { const s = document.createElement("script"); s.src = "https://static.hotjar.com/c/hotjar-1.js"; document.head.append(s); });</script>`);
   assert.match(event.text, /starts on an event of the old consent manager/);
+  assert.match(fixed('<link rel="preconnect" href="https://www.googletagmanager.com">').text, /Early connection to www\.googletagmanager\.com .* Remove this/);
   assert.match(fixed('<a href="javascript:Cookiebot.renew()">Cookies</a>').text, /data-cc="show-preferencesModal"/);
   rmSync(d, { recursive: true, force: true });
 });
