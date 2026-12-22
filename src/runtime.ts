@@ -8,28 +8,29 @@ import { hostOf, isIgnored, isOwnHost, scanHtml, walk } from "./scan.js";
 import { slashes } from "./text.js";
 import type { Config } from "./types.js";
 
+/** The address of a file in the build: "blog/index.html" is "/blog/". */
+export const pageOf = (file: string): string => "/" + file.replace(/index\.html?$/, "");
+
 export function pagePaths(dir: string, max: number): string[] {
   const paths = walk(dir)
     .filter((f) => !existsSync(join(dirname(f), "banner.config.js"))) // consent/ itself, published with the site
     .map((f) => slashes(relative(dir, f)))
     .filter((f) => !/^(200|404|500)(\.html?|\/index\.html?)$/i.test(f)) // app shells and error pages
-    .map((f) => "/" + f.replace(/index\.html?$/, ""))
+    .map(pageOf)
     .sort((a, b) => a.length - b.length);
   return [...new Set(paths)].slice(0, max);
 }
 
-/** Pages with other scripts or embeds than the ones before come first: they tell more than ten posts with the same template. */
-export function differentFirst(dir: string, paths: string[]): string[] {
-  const seen = new Set<string>();
-  const [first, rest]: [string[], string[]] = [[], []];
+/** The pages of the build, grouped by the scripts and embeds they have. */
+function byScripts(dir: string, paths: string[]): string[][] {
+  const groups = new Map<string, string[]>();
   for (const p of paths) {
     const file = join(dir, p.endsWith("/") ? p + "index.html" : p);
     const code = scanHtml(existsSync(file) ? readFileSync(file, "utf8") : "").filter((r) => ["script", "iframe", "js"].includes(r.tag)).map((r) => (r.tag === "iframe" ? hostOf(r.url) : r.url || r.inline));
     const key = [...new Set(code)].sort().join("\n");
-    (seen.has(key) ? rest : first).push(p);
-    seen.add(key);
+    groups.set(key, [...(groups.get(key) ?? []), p]);
   }
-  return [...first, ...rest];
+  return [...groups.values()];
 }
 
 const LATE = 2000;
@@ -134,7 +135,7 @@ async function observe({ browser, userAgent, base, clicks, cfg, opt, firstParty 
   // The site's own scripts and styles that do not load: the page is not running as it does online.
   const missing: string[] = [];
   page.on("response", (r: any) => {
-    if (r.status() >= 400 && hostOf(r.url()) === siteHost && ["script", "stylesheet"].includes(r.request().resourceType())) missing.push(new URL(r.url()).pathname);
+    if (r.status() >= 400 && hostOf(r.url()) === siteHost && !/\/(?:_vercel|cdn-cgi|\.netlify)\//.test(r.url()) && ["script", "stylesheet"].includes(r.request().resourceType())) missing.push(new URL(r.url()).pathname);
   });
   let failed = "";
   let tooEarly = false, scriptError = "";
@@ -174,6 +175,17 @@ async function observe({ browser, userAgent, base, clicks, cfg, opt, firstParty 
     await page.waitForTimeout(opt.wait ?? cfg.runtime.wait);
   };
   const cookieNames = async (): Promise<string[]> => (await ctx.cookies()).map((c: any) => c.name as string);
+  /** Entries whose value looks like the number of a visitor: long and not a date. */
+  const ids = (): Promise<Record<string, string>> => page.evaluate(() => {
+    const found: Record<string, string> = {};
+    const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+    for (const [s, p] of [[localStorage, "local:"], [sessionStorage, "session:"]] as const) for (const k of Object.keys(s)) {
+      const v = (s.getItem(k) ?? "").replace(/^"|"$/g, "");
+      const id = uuid.exec(v)?.[0] ?? (/^(?:0\.\d{8,}|(?=.*\d)[\w-]{12,64})$/.test(v) && !/^(?:1\d{12}|\d{4}-\d\d.*)$/.test(v) ? v : "");
+      if (id) found[p + k] = id;
+    }
+    return found;
+  }).catch(() => ({}));
   const storageKeys = (): Promise<string[]> => page.evaluate(() => {
     const keys = (s: Storage, p: string) => { const o: string[] = []; for (let i = 0; i < s.length; i++) o.push(p + s.key(i)); return o; };
     try { return [...keys(localStorage, "local:"), ...keys(sessionStorage, "session:")]; } catch { return []; }
@@ -184,6 +196,7 @@ async function observe({ browser, userAgent, base, clicks, cfg, opt, firstParty 
   requests.push(...connected.filter((u) => /^https?:/.test(u) && !own(hostOf(u))));
   const cookies = await cookieNames();
   const storage = await storageKeys();
+  const visitorIds = action === "none" ? await ids() : {};
   // Categories that tags and embeds on the page wait for (they must exist in the banner, or nobody can allow them).
   const inCode: string[] = await page.evaluate(() => (globalThis as any).consentScan?.waitingFor?.() ?? []).catch(() => []);
   const waitingCategories: string[] = await page.$$eval('iframe[data-src]:not([src]), script[type="text/plain"][data-category]',
@@ -198,6 +211,7 @@ async function observe({ browser, userAgent, base, clicks, cfg, opt, firstParty 
   const stopped = scriptError; // before the clicks
   if (action === "none" && clicks) {
     const from = requests.length;
+    page.on("framenavigated", (f: any) => { if (f === page.mainFrame()) links.push(f.url()); }); // a page that a button opens
     await page.evaluate(pressEverything).catch(() => undefined);
     await page.waitForTimeout(500);
     clicked = requests.splice(from);
@@ -209,7 +223,7 @@ async function observe({ browser, userAgent, base, clicks, cfg, opt, firstParty 
   }).then(() => page.waitForTimeout(200)).catch(() => undefined);
   await ctx.close();
   const ownLinks = links.filter((l) => l === base || l.startsWith(base + "/")).map((l) => pathOf(l.slice(base.length)));
-  return { requests, cookies, storage, links: [...new Set(ownLinks)], images: [...new Set(images)], waitingCategories: [...new Set([...waitingCategories, ...inCode])], missing: [...new Set(missing)], tooEarly, scriptError: stopped, clicked, categories, ...(withdrawn ? { requests: withdrawn.before, withdrawn: withdrawn.after } : {}) };
+  return { requests, cookies, storage, links: [...new Set(ownLinks)], images: [...new Set(images)], waitingCategories: [...new Set([...waitingCategories, ...inCode])], missing: [...new Set(missing)], tooEarly, scriptError: stopped, clicked, visitorIds, categories, ...(withdrawn ? { requests: withdrawn.before, withdrawn: withdrawn.after } : {}) };
 }
 
 /** Runs in the page: every button and form once, without leaving the page. */
@@ -246,10 +260,13 @@ async function allowAllBut(page: any, category: string): Promise<boolean> {
   } catch { return false; }
 }
 
-/** The page of a link on the site, without query and anchor. Some single-page apps keep the page after "#/". */
+/** The page of a link on the site, without anchor and what else follows. Some single-page apps keep the page after "#/". */
 const pathOf = (link: string): string => {
   const [address = "", hash = ""] = link.split("#");
-  return (address.split("?")[0] || "/") + (/^!?\//.test(hash) ? "#" + hash.split("?")[0] : "");
+  const [path, query = ""] = address.split("?");
+  // Some servers choose the page by the query: /?p=2, /index.php?page=about
+  const chosen = query.split("&").filter((q) => /^(?:p|page|page_id|id|cat|content|site|view)=[\w/.-]+$/i.test(q)).join("&");
+  return (path || "/") + (chosen ? "?" + chosen : "") + (/^!?\//.test(hash) ? "#" + hash.split("?")[0] : "");
 };
 
 /** Rejects everything in the settings of our own banner and looks again. Other banners: undefined. */
@@ -272,7 +289,7 @@ const samePage = (p: string): string => p.replace(/\.html?$/i, "").replace(/(?<=
 export interface PageResult { path: string; banner: boolean; /** Allowing every category but one was tested here. */ separate: boolean; /** Withdrawing consent was tested here. */ withdrawn: boolean; findings: RuntimeFindings; imageHosts: string[]; waitingCategories: string[]; /** Own scripts and styles that did not load. */ missing: string[]; /** Code used window.consentScan before it was there. */ tooEarly: boolean; /** The first error of the page's own scripts. */ scriptError: string; /** Services that start when a button is pressed or a form is sent. */ onClick: string[] }
 
 /** Scan the build folder (served locally) or, with `url`, a deployed site. */
-export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOptions & { url?: string } = {}): Promise<{ pages: PageResult[]; /** How many pages are known: in the build, or linked from an opened one. */ total: number; notOpened: { path: string; why: string }[] }> {
+export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOptions & { url?: string } = {}): Promise<{ pages: PageResult[]; /** How many pages are known: in the build, or linked from an opened one. */ total: number; /** Pages of the build that were opened, or have the same scripts as one that was. */ covered: Set<string>; notOpened: { path: string; why: string }[] }> {
   const browser = await launch(await loadPlaywright());
   const userAgent = await normalUserAgent(browser);
   const srv = opt.url ? { url: new URL(opt.url).origin, close: () => undefined } : await serve(buildDir, basePathOf(buildDir));
@@ -281,7 +298,9 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
   try {
     const fixed = opt.pages?.length ? opt.pages : cfg.runtime.pages;
     const max = opt.maxPages ?? cfg.runtime.maxPages;
-    const queue = fixed.length ? [...fixed] : opt.url ? [new URL(opt.url).pathname || "/"] : differentFirst(buildDir, pagePaths(buildDir, Infinity));
+    const groups = opt.url ? [] : byScripts(buildDir, pagePaths(buildDir, Infinity));
+    let queue = fixed.length ? [...fixed] : opt.url ? [new URL(opt.url).pathname || "/"] : [...groups.map((g) => g[0]!), ...groups.flatMap((g) => g.slice(1))]; // one page of each kind first: it tells more than ten posts with the same template
+    const later: string[] = []; // addresses with a query: often the same page again
     const done = new Set<string>();
     const out: PageResult[] = [];
     const notOpened: { path: string; why: string }[] = [];
@@ -290,7 +309,7 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
     let gone = 0;
     /** The next address that was not seen yet. */
     const next = (): string | undefined => {
-      while (queue.length && done.size < (fixed.length || max)) {
+      while ((queue.length || (queue = later.splice(0)).length) && done.size < (fixed.length || max)) {
         const p = queue.shift()!;
         const page = samePage(p);
         if (!done.has(page)) { done.add(page); return p; }
@@ -323,13 +342,14 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
       }));
       const seen = [desktop, phone, all];
       out.push({ path: p, banner, separate: Object.keys(withoutOne).length > 0, withdrawn: !!accepted.withdrawn, waitingCategories: desktop.waitingCategories ?? [], missing: desktop.missing ?? [], tooEarly: !!desktop.tooEarly, scriptError: desktop.scriptError ?? "", onClick: [...new Set((desktop.clicked ?? []).flatMap((u) => serviceOf(u, rules)?.service ?? []))], imageHosts: [...new Set(seen.flatMap((o) => o.images ?? []))], findings: analyze(before, all, rejected, firstParty, rules, withoutOne) });
-      if (!fixed.length) for (const l of [...desktop.links ?? [], ...phone.links ?? []]) if (!/\.(?!html?$)[a-z0-9]{1,5}$/i.test(l)) queue.push(l);
+      if (!fixed.length) for (const l of [...desktop.links ?? [], ...phone.links ?? []]) if (!/\.(?!(?:html?|php|aspx?|jsp|cfm)$)[a-z0-9]{1,5}$/i.test(l.split(/[?#]/)[0]!)) (l.includes("?") ? later : queue).push(l);
     };
     for (let p = next(); p !== undefined; p = next()) {
       const more = done.size > 1 ? [next(), next()].filter((x) => x !== undefined) : []; // three at a time, after the first page (it gives the links)
       await Promise.all([p, ...more].map(visit));
     }
-    return { pages: out, total: new Set([...done, ...(fixed.length && !opt.url ? pagePaths(buildDir, Infinity) : queue).map(samePage)]).size - gone, notOpened };
+    const opened = new Set(out.map((p) => samePage(p.path)));
+    return { pages: out, covered: new Set(groups.filter((g) => g.some((p) => opened.has(samePage(p)))).flat()), total: new Set([...done, ...(fixed.length && !opt.url ? pagePaths(buildDir, Infinity) : queue).map(samePage)]).size - gone, notOpened };
   } finally {
     await browser.close();
     srv.close();

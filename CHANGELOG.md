@@ -22,11 +22,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `whenAllowed("analytics", (function () { ... })())` counts as not waiting: the function runs at once.
 - **The browser clears a service only when the pages really ran.** Before, a tracker that did not load because a script was missing or stopped with an error became a note, and the check passed.
 - The check presses buttons and sends forms in the built pages: an analytics or marketing service that starts then needs consent too.
+- A number of its own for each visitor in the browser's storage, set before consent, is a problem like a cookie. Before, it was a warning.
+- App pages that a button opens are checked too.
 - The check opens up to 10 pages instead of 6, and those with other scripts or embeds first.
 - The Node log template listens on `127.0.0.1` unless `HOST` is set, and accepts only what the banner sends, like the PHP and Cloudflare versions.
 
 ### Fixed
 - Sites built for a subfolder (`/repo/` on GitHub Pages) are served in that folder, so their scripts run in the check. Hosts under `ignore` may load, for example jQuery from a CDN.
+- **Tags start after a page change without a reload** (Astro `<ClientRouter />`), also when the visitor says yes on a later page, and only once. Tags no longer start twice when a visitor swaps one category for another. Run `npm run consent:build` to get it.
+- **Embeds written in JavaScript text are found**: `innerHTML = "<iframe ...>"` and compiled Svelte templates.
+- **An inline script that waits for a click passes**: the browser decides about inline scripts too, for example a "play" button that loads the video.
+- `runtime --url` follows `.php` links and pages chosen by the address (`/?p=2`).
+- `policyUrl` with the folder of the site in it no longer gives a warning.
 - **Embeds follow a changed `data-src`** (galleries in Vue or React), and the notice goes when its embed goes. Run `npm run consent:build` to get it.
 - `if (window.consentScan && consentScan.allowed("..."))` and `if (!consentScan.allowed("...")) return;` count as waiting. Markup in page data (`window.__DATA__ = {...}`) loads nothing.
 - Found now: `<script type="module">` with only imports, and `wss://` addresses.

@@ -56,6 +56,7 @@ export function toResource(file: string, tag: string, url: string, inline: strin
 export function scriptResources(file: string, inline: string, attrs: Record<string, string>): Resource[] {
   const { rest, waiting } = splitWaiting(inline);
   const whole = toResource(file, "script", "", rest, attrs);
+  whole.inFile = true;
   const parts = [...(rest.trim() ? [whole] : []), ...waiting.map((w) => ({ ...whole, inline: w.text, blocked: true, categories: w.category ? [w.category] : [] }))];
   return parts.flatMap((p) => [p, ...(isDataOnly(p.inline) ? [] : codeUrls(p.inline, true)).map((u): Resource => ({ ...p, tag: PICTURE.test(u.url) ? "img" : "script", url: u.url, inline: "", fromCode: true, blocked: p.blocked || !!u.waits, ...(u.loads ? {} : { mentioned: true }) }))]);
 }
@@ -95,7 +96,7 @@ export function scanHtml(html: string, file = ""): Resource[] {
       const parts = scriptResources(file, inline, attrs);
       found.push(...parts);
       // Tags inside running code count too (document.write("<iframe ...")), unless the code waits.
-      for (const p of parts) if (p.inline && !p.blocked && !isDataOnly(p.inline)) found.push(...scanHtml(p.inline, file));
+      for (const p of parts) if (p.inline && !p.blocked && !isDataOnly(p.inline)) found.push(...scanHtml(p.inline, file).map((r) => ({ ...r, inFile: true })));
       continue;
     }
     // A page written inside the tag: <iframe srcdoc="..."> wins over src.

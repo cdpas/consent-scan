@@ -8,7 +8,7 @@ import type { Category, Config } from "../types.js";
 export type Rules = Partial<Pick<Config, "hosts" | "services" | "ignore">> & { necessaryStorage?: string[] };
 
 /** What the browser did in one scenario (nothing chosen, accepted all, rejected all). */
-export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[]; storage?: string[]; waitingCategories?: string[]; missing?: string[]; notFound?: boolean; tooEarly?: boolean; scriptError?: string; /** Requests after buttons were pressed and forms sent, without a choice. */ clicked?: string[]; /** Why the page did not open. */ failed?: string; /** Optional categories of our banner. */ categories?: string[]; /** The same, on a phone. */ phone?: Observation; /** The same page after the visitor took the consent back. */ withdrawn?: Observation }
+export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[]; storage?: string[]; waitingCategories?: string[]; missing?: string[]; notFound?: boolean; tooEarly?: boolean; scriptError?: string; /** Storage entries that look like the number of a visitor, with their value. */ visitorIds?: Record<string, string>; /** Requests after buttons were pressed and forms sent, without a choice. */ clicked?: string[]; /** Why the page did not open. */ failed?: string; /** Optional categories of our banner. */ categories?: string[]; /** The same, on a phone. */ phone?: Observation; /** The same page after the visitor took the consent back. */ withdrawn?: Observation }
 
 export interface HostInfoRt { host: string; service?: string; category?: Category; url?: string; /** Seen on the phone screen only. */ phone?: boolean; /** Seen after a click or a sent form. */ click?: boolean }
 export interface RuntimeFindings {
@@ -40,6 +40,8 @@ export interface RuntimeFindings {
   servicesAfterAccept: string[];
   /** localStorage/sessionStorage keys of known non-necessary services before consent or after reject (violation, like cookies). */
   trackerStorage: string[];
+  /** Storage with a number that is another one for each visitor, before a choice. */
+  visitorIds: string[];
   /** Other storage keys present before consent: fine only if strictly necessary (ePrivacy covers storage, not only cookies). */
   storageToReview: string[];
 }
@@ -110,6 +112,7 @@ export function analyze(before: Observation, accepted: Observation, rejected: Ob
   const early = { requests: [...before.requests, ...before.phone?.requests ?? []], cookies: unique([...before.cookies, ...before.phone?.cookies ?? []]), storage: unique([...before.storage ?? [], ...before.phone?.storage ?? []]) };
   // One name can belong to services of several categories.
   const onlyOf = (category: string, name: string) => { const rules = cookies.filter((c) => c.re.test(name)); return rules.length > 0 && rules.every((c) => c.category === category); };
+  const numbers = Object.entries(before.visitorIds ?? {}).filter(([k, v]) => { const other = before.phone?.visitorIds?.[k]; return other !== undefined && other !== v && !tracker(key(k)) && !okStorage.some((re) => re.test(key(k))); }).map(([k]) => k);
   const wrong = Object.entries(withoutOne).flatMap(([category, o]) => {
     const alreadySeen = (h: HostInfoRt) => [...b, ...r].some((x) => x.service === h.service);
     const names = [...o.cookies, ...(o.storage ?? []).map(key)].filter((n) => onlyOf(category, n) && ![...early.cookies, ...early.storage.map(key)].includes(n));
@@ -132,12 +135,13 @@ export function analyze(before: Observation, accepted: Observation, rejected: Ob
     cookiesAfterReject: unique(rejected.cookies.filter((c) => !necessary(c) && !early.cookies.includes(c))),
     servicesAfterAccept: unique(a.flatMap((h) => (h.service ? [h.service] : []))),
     trackerStorage: unique([...early.storage, ...(rejected.storage ?? [])].filter((k) => tracker(key(k)))),
-    storageToReview: unique(early.storage.filter((k) => !tracker(key(k)) && !okStorage.some((re) => re.test(key(k))))),
+    visitorIds: numbers,
+    storageToReview: unique(early.storage.filter((k) => !numbers.includes(k) && !tracker(key(k)) && !okStorage.some((re) => re.test(key(k))))),
   };
 }
 
 const unique = (l: string[]): string[] => [...new Set(l)];
 
 export function hasViolations(f: RuntimeFindings): boolean {
-  return f.beforeConsent.length > 0 || f.afterReject.length > 0 || f.cookiesBeforeConsent.length > 0 || f.cookiesAfterReject.length > 0 || f.trackerStorage.length > 0 || f.afterWithdrawal.length > 0 || f.wrongCategory.length > 0 || f.leftAfterWithdrawal.length > 0 || f.unknownBeforeConsent.length > 0 || f.unknownAfterReject.length > 0;
+  return f.beforeConsent.length > 0 || f.afterReject.length > 0 || f.cookiesBeforeConsent.length > 0 || f.cookiesAfterReject.length > 0 || f.trackerStorage.length > 0 || f.visitorIds.length > 0 || f.afterWithdrawal.length > 0 || f.wrongCategory.length > 0 || f.leftAfterWithdrawal.length > 0 || f.unknownBeforeConsent.length > 0 || f.unknownAfterReject.length > 0;
 }

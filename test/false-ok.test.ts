@@ -251,3 +251,9 @@ test("early returns and guards wait, module imports and sockets load, page data 
   const data = inline(`window.__DATA__={html:"<iframe src='https://www.youtube.com/embed/x'></iframe>"}`);
   assert.deepEqual([open(data), hosts(data)], [[], []]);
 });
+
+test("markup in the text of a JavaScript file loads", () => {
+  const map = "https://www.google.com/maps/embed?pb=1";
+  for (const js of [`el.innerHTML='<iframe class="map" src="${map}"></iframe>'`, `el.innerHTML="<iframe src=\\"${map}\\"></iframe>"`, `var root=from_html(\`<div><iframe title="Map" loading="lazy" src="${map}"></iframe></div>\`)`])
+    assert.deepEqual(open(file(js)), ["google-maps"], js);
+});

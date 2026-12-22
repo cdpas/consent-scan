@@ -45,7 +45,7 @@ export interface Resource {
   fromCode?: boolean;
   /** An address in JavaScript that nothing around it seems to load: it counts only for services that are never just a link. */
   mentioned?: boolean;
-  /** Written in one of the site's JavaScript files, whatever `tag` it makes. */
+  /** Written in the site's own JavaScript (a file or an inline script), whatever `tag` it makes: when it runs can only be seen in the browser. */
   inFile?: boolean;
 }
 

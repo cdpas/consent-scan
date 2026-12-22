@@ -96,7 +96,7 @@ export function reportUnreliable(pages: PageResult[], out: Out): void {
   if (missing.length) out.log(`runtime warning: ${missing.length} of the site's own script/style file(s) did not load, e.g. ${missing[0]}, so this result is not reliable. If the site is built for a subfolder, build it with the base path "/" for this scan, or scan the deployed site with --url.`);
 }
 
-const CLASSIFY = `Add it under "hosts" in ${CONFIG_FILE}: "category": "necessary" if the page cannot work without it, or make it wait for consent.`;
+const CLASSIFY = `Add it under "hosts" in ${CONFIG_FILE}: "category": "necessary" and "include": true if the page cannot work without it, or make it wait for consent.`;
 
 /** Problems (counted) and warnings of one page. */
 function reportPage({ path, findings: f }: PageResult, out: Out): number {
@@ -109,6 +109,7 @@ function reportPage({ path, findings: f }: PageResult, out: Out): number {
     ...f.leftAfterWithdrawal.map((k) => `${k} is still in the browser after the visitor WITHDREW consent. Add its name to "cookies" of its service under "hosts", or clear it in your own code`),
     ...f.wrongCategory.map(({ name, category }) => `${name} starts although the visitor did not allow "${category}", only other categories. Make it wait for "${category}", or change its category in ${CONFIG_FILE}`),
     ...f.trackerStorage.map((k) => `tracker storage ${k} set before consent or kept after reject`),
+    ...f.visitorIds.map((k) => `storage ${k} holds a number of its own for each visitor, set BEFORE consent. If the site cannot work without it, list it under runtime.necessaryStorage in ${CONFIG_FILE}`),
     ...f.unknownBeforeConsent.map((h) => `unknown host ${h} contacted BEFORE consent. ${CLASSIFY}`),
     ...f.unknownAfterReject.filter((h) => !f.unknownBeforeConsent.includes(h)).map((h) => `unknown host ${h} contacted AFTER reject. ${CLASSIFY}`),
   ];

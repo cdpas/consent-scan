@@ -18,11 +18,11 @@ It serves the build folder itself (no deployed site needed), opens up to 10 page
 - a tag, an embed or your code waits for a category that the banner does not have, so nobody could ever allow it,
 - something waits on a page without the banner (without anything waiting, it is a warning).
 
-A small site takes 15 to 60 seconds, a large page with many tags longer. Storage with an unknown name that stays after withdrawing is a warning. Timers of up to a minute run after two seconds, so late trackers are seen too; `runtime.wait` (3000) is how long each page is watched.
+A small site takes 15 to 60 seconds, a large page with many tags longer. Storage before a choice is a problem when it holds a number of its own for each visitor, and otherwise a warning. Storage with an unknown name that stays after withdrawing is a warning. Timers of up to a minute run after two seconds, so late trackers are seen too; `runtime.wait` (3000) is how long each page is watched.
 A picture from an unknown host counts as a tracker when its address carries data of the visit; with `"imageHosts": "fail"` every unknown one does.
 
 A service that your own JavaScript starts passes without `"include": true` when the browser opened **every** page, saw it load after "accept all" and never before.
-In the built pages it also presses the buttons and sends the forms (nothing leaves your computer): an analytics or marketing service that starts then fails too. A video or a chat that the visitor asks for by a click does not: the check names it in a note.
+In the built pages it also presses the buttons and sends the forms (nothing leaves your computer), and opens the pages that they lead to: an analytics or marketing service that starts then fails too. A video or a chat that the visitor asks for by a click does not: the check names it in a note.
 A service that still no page loaded, for example unused code of a library, becomes a note. When the pages did not run properly (a script is missing or stops with an error), it stays a failure.
 A site that is built for a subfolder (`/repo/` on GitHub Pages) is served in that folder. Hosts under `ignore` may load, so that a page that needs them works.
 On a larger site, raise `runtime.maxPages` or use `"include": true`.
@@ -55,7 +55,7 @@ When a deployed site does not open, `runtime --url` stops with code 2 instead of
 - The phone screen is tested before a choice only. What loads only on phones after "accept all" is not compared with the banner.
 - What a page keeps in IndexedDB is not seen. `.php` pages are not read: scan the deployed site with `runtime --url`.
 - `404.html` is read, but not opened.
-- What needs a login or several steps is not seen. On a deployed site (`runtime --url`) nothing is clicked.
+- What needs a login or several steps is not seen. On a deployed site (`runtime --url`) nothing is clicked, so a page that only a button opens needs `--pages`.
 - An unknown host in your JavaScript fails the check when the code around it clearly loads it. Otherwise (`const API = "https://..."`, `fetch(API)`) it can be a link, your own server or a tracker:
   the check names it in a note, and you decide. `runtime` shows what the pages contact.
 - A lazy loader of your own that copies `data-src` to `src` can load embeds without consent, and only the browser can show that. Remove it for iframes: the browser has `loading="lazy"`.
@@ -65,5 +65,5 @@ When a deployed site does not open, `runtime --url` stops with code 2 instead of
 - `"include": true` for a service in your JavaScript files is your word that it waits. The browser check confirms it when the service loads on one of the pages it opens.
 - Code in event attributes (`onclick="..."`) is only checked for tags written in it.
 - With a Content Security Policy, allow the inline script of `consent/head.html` by its hash or a nonce.
-- After consent, `<script type="text/plain">` tags start on the page where they are. With page changes without a reload (Astro `<ClientRouter />`), tags that exist only on a later page start after the next full load.
+- With page changes without a reload (Astro `<ClientRouter />`), a tag of the layout runs once, like every other script there. To count later pages, send the page view on `astro:page-load`.
 - The banner output targets vanilla-cookieconsent v3 first.

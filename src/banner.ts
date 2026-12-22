@@ -163,6 +163,36 @@ w.consentScan = {
 };
 for (const [c, f] of early) whenAllowed(c, f);
 
+// Tags: <script type="text/plain" data-category="analytics"> starts after consent, one after the other, in the order of the page.
+const loaded = new Set(); // what has started: addresses, and the code of inline tags of the pages before
+let onThisPage = [];
+let starting = false;
+async function startTags() {
+  if (starting) return;
+  starting = true;
+  const seen = new Set();
+  for (;;) {
+    const old = [...document.querySelectorAll('script[type="text/plain"][data-category]')].find((s) => !seen.has(s) && allowed(s.getAttribute("data-category")));
+    if (!old) break;
+    seen.add(old);
+    const src = old.getAttribute("src") || old.getAttribute("data-src") || "";
+    const key = src || old.textContent;
+    if (loaded.has(key)) continue; // a page change without a reload brings the tags of the layout again
+    if (src) loaded.add(src); else onThisPage.push(key);
+    const tag = document.createElement("script");
+    for (const { name, value } of old.attributes) if (!["type", "data-type", "data-category", "data-src", "src"].includes(name)) tag.setAttribute(name, value);
+    if (old.nonce) tag.nonce = old.nonce;
+    if (old.getAttribute("data-type")) tag.type = old.getAttribute("data-type");
+    tag.textContent = old.textContent;
+    const ready = src && new Promise((done) => { tag.onload = tag.onerror = done; });
+    if (src) tag.src = src;
+    old.replaceWith(tag);
+    if (ready) await ready;
+  }
+  starting = false;
+}
+document.addEventListener("astro:after-swap", () => { for (const code of onThisPage) loaded.add(code); onThisPage = []; });
+
 // Embeds: <iframe data-src="..." data-category="embedded-media"> gets its src only after consent.
 const started = new WeakMap(); // the address each embed got from here
 function embeds() {
@@ -189,7 +219,7 @@ function embeds() {
   });
 }
 let embedTimer = 0;
-function scheduleEmbeds() { clearTimeout(embedTimer); embedTimer = setTimeout(() => { keepBanner(); embeds(); }, 50); }
+function scheduleEmbeds() { clearTimeout(embedTimer); embedTimer = setTimeout(() => { keepBanner(); startTags(); embeds(); }, 50); }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", embeds); else embeds();
 new MutationObserver(scheduleEmbeds).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-src"] });
 
@@ -284,7 +314,7 @@ function clearTracking() {
 function onChoice() {
   clearTracking(); // also after the reload that follows a withdrawal: a tracker may have written again while the page closed
   if (!(CookieConsent.getCookie("data") || {}).services) remember(); // a choice made before this version
-  applyConsentMode(); flush(); embeds();
+  applyConsentMode(); startTags(); flush(); embeds();
 }
 
 // Optional consent log: one small record per choice. No name, no email, no IP address in the record.
@@ -311,8 +341,8 @@ function onChange(e) {
   logConsent("change");
   applyConsentMode();
   clearTracking();
-  if (withdrawn) { location.reload(); return; }
-  flush(); embeds();
+  if (withdrawn) { location.reload(); return; } // what is newly allowed starts after that
+  startTags(); flush(); embeds();
 }
 
 // With a consent log, the preferences window shows the visitor's consent id, so they can quote it.
@@ -339,7 +369,7 @@ if (FLOATING_BUTTON) {
 }
 
 CookieConsent.run({
-  ...config, revision,
+  ...config, revision, manageScriptTags: false,
   autoShow: !signalStopsMarketing || added.length > 0,
   onFirstConsent: () => { remember(); logConsent(logAction); logAction = "first"; },
   onConsent: onChoice, onChange,

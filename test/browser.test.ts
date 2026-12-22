@@ -361,3 +361,57 @@ test("browser: a page that did not run clears nothing, a subfolder and an ignore
     assert.match(folder.text, /meta-pixel contacted BEFORE consent/);
   } finally { writeFileSync(config, before); writeFileSync(index, page); lib.close(); }
 });
+
+test("browser: pages behind a button, .php links and ?p= on a deployed site", { skip }, async () => {
+  const config = join(root, "consent.config.json"), before = readFileSync(config, "utf8");
+  const lines: string[] = [];
+  const out = { log: (s: string) => lines.push(s), error: (s: string) => lines.push(s) };
+  const web = createServer((req, res) => {
+    const url = req.url ?? "/";
+    res.writeHead(200, { "content-type": "text/html" });
+    res.end(url === "/" ? '<a href="/about.php">About</a><a href="/?p=2">Two</a><a href="/?add-to-cart=3">Buy</a>' : `<p>${url}</p><script>${url.includes("about") || url.includes("p=2") ? add : ""}</script>`);
+  });
+  await new Promise<void>((r) => web.listen(0, "127.0.0.1", r));
+  writeFileSync(config, JSON.stringify({ ...JSON.parse(before), runtime: { wait: 300 } }));
+  try {
+    assert.equal(await main(["runtime", "--url", `http://127.0.0.1:${(web.address() as { port: number }).port}/`], root, out), 1);
+    assert.match(lines.join("\n"), /\/about\.php: unknown host px\.quietmetrics\.example contacted BEFORE consent/);
+    assert.match(lines.join("\n"), /\/\?p=2: unknown host/);
+    assert.doesNotMatch(lines.join("\n"), /add-to-cart/);
+    const route = await checkPage("<button>Contact</button>" + app(`const draw=()=>{if(location.pathname==="/contact"){${add}}};draw();document.querySelector("button")?.addEventListener("click",()=>{history.pushState({},"","/contact")})`));
+    assert.match(route.text, /\/contact: unknown host px\.quietmetrics\.example contacted BEFORE consent/);
+  } finally { writeFileSync(config, before); web.close(); }
+});
+
+test("browser: an inline script that waits for a click passes, one that does not fails; a visitor number in storage fails", { skip }, async () => {
+  const config = join(root, "consent.config.json"), before = readFileSync(config, "utf8");
+  const cfg = JSON.parse(before);
+  writeFileSync(config, JSON.stringify({ ...cfg, services: { ...cfg.services, youtube: { category: "embedded-media" } } }));
+  try {
+    const play = await checkPage(`<button>Play</button><script>document.querySelector("button").onclick=()=>{${frame}}</script>`);
+    assert.equal(play.code, 0, play.text);
+    assert.match(play.text, /youtube starts only when the visitor presses a button/);
+    assert.equal((await checkPage(`<script>${frame}</script>`)).code, 1);
+  } finally { writeFileSync(config, before); }
+  const id = await checkPage(app('localStorage.setItem("who",crypto.randomUUID());localStorage.setItem("opened",String(Date.now()));localStorage.setItem("theme","dark")'));
+  assert.equal(id.code, 1, id.text);
+  assert.match(id.text, /storage local:who holds a number of its own for each visitor/);
+  assert.doesNotMatch(id.text, /local:opened holds/);
+});
+
+test("browser: tags start once, in order, also when the page changed without a reload before the choice", { skip }, async () => {
+  const { page } = await visit();
+  const tags = '<script type="text/plain" data-category="analytics">(window.order=window.order||[]).push("a")</script><script type="text/plain" data-category="analytics" src="/one.js"></script><script type="text/plain" data-category="analytics" data-type="module">window.order.push(import.meta.url?"module":"")</script><script type="text/plain" data-category="marketing">window.order.push("never")</script>';
+  writeFileSync(join(site, "one.js"), 'window.order.push("one")');
+  // What Astro's ClientRouter does: the new page takes the place of the old one, with the same tags.
+  const swap = () => page.evaluate((html: string) => { let box = document.querySelector("#tags"); if (!box) { box = document.createElement("div"); box.id = "tags"; document.body.append(box); } box.innerHTML = html; document.dispatchEvent(new Event("astro:after-swap")); }, tags);
+  await swap(); await swap();
+  await page.evaluate(() => (window as any).consentScan.showPreferences());
+  await page.evaluate(() => document.querySelector<HTMLInputElement>('.section__toggle[value="analytics"]')!.click());
+  await page.click('.pm__btn[data-role="save"]');
+  await page.waitForFunction(() => (window as any).order?.length === 3);
+  await swap();
+  await page.waitForTimeout(300);
+  assert.deepEqual(await page.evaluate(() => (window as any).order), ["a", "one", "module"]);
+  rmSync(join(site, "one.js"));
+});

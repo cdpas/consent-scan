@@ -219,6 +219,8 @@ const FILLED_IN = /\/\/(?:\$?\{[^{}"'`\s]{1,60}\}[.-]?)+/;
 const URL_TEXT = /(["'`])((?:(?:https?|wss?):)?\/\/(?:[^"'`\s/@]{1,80}@)?(?:\$?\{[^{}"'`\s]{1,60}\}[.-]?)*[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[/?#][^"'`\s\\<>]*)?|\.?(?:[\w-]+\.)+[a-z]{2,}(?:\/[^"'`\s\\<>]*)?)/gi;
 /** Unquoted, in styles written in code: @import url(https://...). */
 const STYLE_URL = /(?:(@import)\s+)?\burl\(\s*((?:https?:)?\/\/[^"'`()\s\\$]+)\s*\)/gi;
+/** Markup in a string or a compiled template: '<iframe src="...' */
+const MARKUP_BEFORE = /<(?:iframe|script|embed)\b[^<>]*\bsrc\s*=\s*\\?$/i;
 const LOADS_BEFORE = /(?:\.src\s*=[^;]{0,120}|["']?\bsrc["']?\s*[:,]\s*|\b(?:import|importScripts|getScript|loadScript|sendBeacon|WebSocket|EventSource)\s*\(\s*|\b(?:from|import)\s*)$/;
 /** Names, not addresses: createElementNS("http://www.w3.org/2000/svg", ...). */
 const NAMESPACE = /https?:\/\/www\.w3\.org\/(?:1998|1999|2000)\/[\w/-]*/g;
@@ -245,6 +247,6 @@ export function codeUrls(js: string, whole: boolean): CodeUrl[] {
     const near = () => /\.m?js(?:[?#]|$)/i.test(m[2]!) && loader(code.slice(Math.max(0, m.index - 800), m.index + 800));
     // An address without "//" ("cdn.x.com/t.js" after a protocol): only when it cannot be a file name.
     const url = whole && /^\.?[\w-]+(?:\.[\w-]+)+\/\S*\.js(?:[?#]|$)/i.test(m[2]!) && !/^[^/]+\.(?:m?js|css|html?|json|php)\//i.test(m[2]!) ? `//${m[2]!.replace(/^\./, "")}` : m[2]!.replace(/\/\/[^/@]*@/, "//").replace(FILLED_IN, "//").replace(/^ws(?=s?:)/i, "http"); // Sentry's address starts with a key
-    return [{ url, loads: LOADS_BEFORE.test(before) || all || near() }];
+    return [{ url, loads: LOADS_BEFORE.test(before) || MARKUP_BEFORE.test(code.slice(Math.max(0, m.index - 600), m.index)) || all || near() }];
   })];
 }
