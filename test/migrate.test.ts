@@ -292,3 +292,22 @@ test("migrate: scripts that only Cookiebot or iubenda starts get a category", ()
   assert.deepEqual(migrate(d, cfg, { fix: true }).fixedFiles, [], "a second run changes nothing");
   rmSync(d, { recursive: true, force: true });
 });
+
+test("migrate: code that uses a library has to wait with it", () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-lib-"));
+  const maps = '<script src="https://maps.googleapis.com/maps/api/js?key=K"></script>';
+  const fixed = (html: string) => {
+    writeFileSync(join(d, "index.html"), html);
+    const r = migrate(d, cfg, { fix: true });
+    return { waits: readFileSync(join(d, "index.html"), "utf8").includes('type="text/plain"'), text: r.findings.map((f) => f.message).join("\n") };
+  };
+  const inline = fixed(`${maps}\n<script>var m = new google.maps.Map(document.getElementById("map"), {});</script>`);
+  assert.equal(inline.waits, false);
+  assert.match(inline.text, /index\.html:2 uses "google\.maps" from it and has to wait too/);
+  assert.equal(fixed(maps.replace("key=K", "key=K&callback=initMap") + "<script>function initMap() { new google.maps.Map(document.body, {}); }</script>").waits, true);
+  assert.equal(fixed('<script src="https://assets.calendly.com/assets/external/widget.js"></script><a onclick="Calendly.initPopupWidget({})">Book</a>').waits, false);
+  const event = fixed(`<script>addEventListener("CookiebotOnAccept", () => { const s = document.createElement("script"); s.src = "https://static.hotjar.com/c/hotjar-1.js"; document.head.append(s); });</script>`);
+  assert.match(event.text, /starts on an event of the old consent manager/);
+  assert.match(fixed('<a href="javascript:Cookiebot.renew()">Cookies</a>').text, /data-cc="show-preferencesModal"/);
+  rmSync(d, { recursive: true, force: true });
+});

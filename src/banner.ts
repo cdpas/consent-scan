@@ -128,6 +128,7 @@ const text = TEXTS[LANGUAGE];
 // Tags that wait for consent. Inline scripts in <head> can register before this module has loaded:
 //   window.consentScan = window.consentScan || { q: [], whenAllowed(c, f) { this.q.push([c, f]); } };
 const waiting = [];
+let running = null; // while tags are being started
 const early = (w.consentScan && w.consentScan.q) || [];
 
 w.dataLayer = w.dataLayer || [];
@@ -160,7 +161,7 @@ function flush() {
 /** Run fn once the category is accepted (immediately if it already is). */
 export function whenAllowed(category, fn) {
   waiting.push({ category, fn, done: false });
-  flush();
+  if (running) running.then(flush); else flush();
 }
 
 w.consentScan = {
@@ -178,10 +179,12 @@ for (const [c, f] of early) whenAllowed(c, f);
 // Tags: <script type="text/plain" data-category="analytics"> starts after consent, one after the other, in the order of the page.
 const loaded = new Set(); // what has started: addresses, and the code of inline tags of the pages before
 let onThisPage = [];
-let starting = false;
+/** Starts the tags, then what waits in code: it may use what the tags create. */
+function start() {
+  running = running || startTags().then(() => { running = null; });
+  running.then(flush);
+}
 async function startTags() {
-  if (starting) return;
-  starting = true;
   const seen = new Set();
   for (;;) {
     const old = [...document.querySelectorAll('script[type="text/plain"][data-category]')].find((s) => !seen.has(s) && allowed(s.getAttribute("data-category")));
@@ -196,13 +199,54 @@ async function startTags() {
     if (old.nonce) tag.nonce = old.nonce;
     if (old.getAttribute("data-type")) tag.type = old.getAttribute("data-type");
     tag.textContent = old.textContent;
-    const ready = src && new Promise((done) => { tag.onload = tag.onerror = done; });
+    const ready = src && new Promise((done) => { tag.onload = tag.onerror = done; setTimeout(done, 4000); }); // a server that does not answer must not hold the others
     if (src) tag.src = src;
+    ours.add(tag);
+    const onload = w.onload;
     old.replaceWith(tag);
     if (ready) await ready;
+    if (w.onload !== onload && typeof w.onload === "function" && isOver("load")) w.onload(new Event("load"));
   }
-  starting = false;
 }
+
+// Tags are written for a page that is still loading. After a choice it has loaded, so the tags started here get what they expect:
+// "load" and "DOMContentLoaded" listeners run at once, and document.write adds to the page instead of replacing it.
+const ours = new WeakSet();
+const startedHere = () => document.currentScript && ours.has(document.currentScript);
+function isOver(event) {
+  const page = performance.getEntriesByType("navigation")[0] || {};
+  if (event === "load") return page.loadEventStart > 0;
+  return event === "DOMContentLoaded" && page.domContentLoadedEventStart > 0;
+}
+for (const target of [w, document]) {
+  const add = target.addEventListener;
+  target.addEventListener = function (event, listener, options) {
+    if (!isOver(event) || !startedHere()) return add.call(this, event, listener, options);
+    setTimeout(() => { const e = new Event(event); if (typeof listener === "function") listener.call(target, e); else if (listener) listener.handleEvent(e); });
+  };
+}
+const write = document.write, writeln = document.writeln;
+const written = new Map(); // what a tag wrote: often one element in several pieces
+function writeInto(original) {
+  return function (...html) {
+    if (!startedHere()) return original.apply(document, html);
+    const tag = document.currentScript;
+    if (!written.has(tag)) {
+      written.set(tag, "");
+      queueMicrotask(() => {
+        const range = document.createRange();
+        range.selectNode(document.body);
+        const added = range.createContextualFragment(written.get(tag));
+        written.delete(tag);
+        added.querySelectorAll("script").forEach((s) => ours.add(s));
+        if (document.body.contains(tag)) tag.after(added); else document.body.append(added);
+      });
+    }
+    written.set(tag, written.get(tag) + html.join(""));
+  };
+}
+document.write = writeInto(write);
+document.writeln = writeInto(writeln);
 document.addEventListener("astro:after-swap", () => { for (const code of onThisPage) loaded.add(code); onThisPage = []; });
 
 // Embeds: <iframe data-src="..." data-category="embedded-media"> gets its src only after consent.
@@ -250,7 +294,7 @@ function embeds() {
   });
 }
 let embedTimer = 0;
-function scheduleEmbeds() { clearTimeout(embedTimer); embedTimer = setTimeout(() => { keepBanner(); startTags(); embeds(); }, 50); }
+function scheduleEmbeds() { clearTimeout(embedTimer); embedTimer = setTimeout(() => { keepBanner(); start(); embeds(); }, 50); }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", embeds); else embeds();
 new MutationObserver(scheduleEmbeds).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-src"] });
 
@@ -342,12 +386,12 @@ function clearTracking() {
   } catch (e) { /* storage is blocked */ }
 }
 
-let running = []; // the categories this page started with
+let active = []; // the categories this page started with
 function onChoice() {
-  running = CookieConsent.getCookie("categories") || [];
+  active = CookieConsent.getCookie("categories") || [];
   clearTracking(); // also after the reload that follows a withdrawal: a tracker may have written again while the page closed
   if (!(CookieConsent.getCookie("data") || {}).services) remember(); // a choice made before this version
-  applyConsentMode(); startTags(); flush(); embeds();
+  applyConsentMode(); start(); embeds();
 }
 
 // Optional consent log: one small record per choice. No name, no email, no IP address in the record.
@@ -374,15 +418,15 @@ function onChange(e) {
   logConsent("change");
   applyConsentMode();
   clearTracking();
-  running = CookieConsent.getCookie("categories") || [];
+  active = CookieConsent.getCookie("categories") || [];
   if (withdrawn) { location.reload(); return; } // what is newly allowed starts after that
-  startTags(); flush(); embeds();
+  start(); embeds();
 }
 
 // Consent withdrawn in another tab: what runs in this one stops when the visitor comes back to it.
 function sameAsStored() {
   const now = CookieConsent.getCookie("categories");
-  if (document.visibilityState === "visible" && now && running.some((c) => !now.includes(c))) location.reload();
+  if (document.visibilityState === "visible" && now && active.some((c) => !now.includes(c))) location.reload();
 }
 document.addEventListener("visibilitychange", sameAsStored);
 w.addEventListener("pageshow", (e) => { if (e.persisted) sameAsStored(); });

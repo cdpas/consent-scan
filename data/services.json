@@ -434,6 +434,9 @@
   "links": [
    "youtube.com/embed",
    "youtube-nocookie.com"
+  ],
+  "globals": [
+   "YT"
   ]
  },
  {
@@ -465,6 +468,9 @@
   ],
   "links": [
    "player.vimeo.com"
+  ],
+  "globals": [
+   "Vimeo"
   ]
  },
  {
@@ -492,6 +498,9 @@
   "links": [
    "google.com/maps",
    "maps.google.com"
+  ],
+  "globals": [
+   "google.maps"
   ]
  },
  {
@@ -550,6 +559,9 @@
   "policyUrl": "https://soundcloud.com/pages/privacy",
   "country": [
    "DE"
+  ],
+  "globals": [
+   "SC"
   ]
  },
  {
@@ -578,6 +590,9 @@
   ],
   "links": [
    "instagram.com/p/"
+  ],
+  "globals": [
+   "instgrm"
   ]
  },
  {
@@ -792,6 +807,9 @@
    "__hs_cookie_cat_pref",
    "__hs_gpc_banner_dismiss",
    "__hs_notify_banner_dismiss"
+  ],
+  "globals": [
+   "hbspt"
   ]
  },
  {
@@ -1469,6 +1487,18 @@
    {
     "name": "ph_*_posthog",
     "duration": "1 year"
+   },
+   {
+    "name": "ph_*_window_id",
+    "duration": "session"
+   },
+   {
+    "name": "ph_*_primary_window_exists",
+    "duration": "session"
+   },
+   {
+    "name": "ph_*_session_registered_properties",
+    "duration": "session"
    }
   ],
   "purpose": "product analytics and session recording",
@@ -1877,6 +1907,9 @@
   "policyUrl": "https://www.mapbox.com/legal/privacy",
   "country": [
    "US"
+  ],
+  "globals": [
+   "mapboxgl"
   ]
  },
  {
@@ -2056,6 +2089,9 @@
   "policyUrl": "https://x.com/en/privacy",
   "country": [
    "US"
+  ],
+  "globals": [
+   "twttr"
   ]
  },
  {
@@ -2094,6 +2130,9 @@
   "ocdbCookies": [
    "sb",
    "wd"
+  ],
+  "globals": [
+   "FB"
   ]
  },
  {
@@ -2146,6 +2185,9 @@
   "policyUrl": "https://legal.dailymotion.com/en/privacy-policy/",
   "country": [
    "FR"
+  ],
+  "globals": [
+   "DM"
   ]
  },
  {
@@ -2197,6 +2239,9 @@
    "unique_id_durable",
    "server_session_id",
    "device_id"
+  ],
+  "globals": [
+   "Twitch"
   ]
  },
  {
@@ -2224,6 +2269,9 @@
   ],
   "links": [
    "calendly.com/"
+  ],
+  "globals": [
+   "Calendly"
   ]
  },
  {
@@ -2249,6 +2297,9 @@
   ],
   "links": [
    "form.typeform.com"
+  ],
+  "globals": [
+   "tf"
   ]
  },
  {
@@ -2269,6 +2320,9 @@
   ],
   "links": [
    "form.jotform.com"
+  ],
+  "globals": [
+   "JotForm"
   ]
  },
  {
@@ -2321,6 +2375,9 @@
   ],
   "country": [
    "DK"
+  ],
+  "globals": [
+   "Trustpilot"
   ]
  },
  {
@@ -2465,5 +2522,32 @@
    "US"
   ],
   "personalisedAds": true
+ },
+ {
+  "id": "shinystat",
+  "name": "ShinyStat",
+  "provider": "ShinyStat",
+  "category": "analytics",
+  "domains": [
+   "shinystat.com",
+   "shinystat.it"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "visit counter and statistics",
+  "policyUrl": "https://www.shinystat.com/legal"
+ },
+ {
+  "id": "histats",
+  "name": "Histats",
+  "provider": "Wisecode",
+  "category": "analytics",
+  "domains": [
+   "histats.com"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "visit counter and statistics",
+  "policyUrl": "https://www.histats.com/"
  }
 ]

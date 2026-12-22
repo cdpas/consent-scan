@@ -1,5 +1,5 @@
 /** Markup (HTML, components, templates): tags that load a service before consent. */
-import { classify } from "../classify.js";
+import { classify, OLD_MANAGERS } from "../classify.js";
 import { hostOf, LAZY_LIBRARY, scriptResources, TAG_RE, tagUrls, toResource } from "../scan.js";
 import { attrMap, blankHtmlComments, isDataScript, readTag } from "../tags.js";
 import { blank, lineCol } from "../text.js";
@@ -7,7 +7,7 @@ import type { Category, Config, Result } from "../types.js";
 import { findInCss } from "./css.js";
 import { COMPONENTS } from "./files.js";
 import { BOUND_SRC, HELD, blockIframe, blockScript, withCategory } from "./fix.js";
-import { codeOnly } from "../js.js";
+import { codeOnly, OLD_EVENTS } from "../js.js";
 import { globalsOf } from "./js.js";
 import { categoryFor, serviceById } from "./services.js";
 import type { Block, Finding } from "./types.js";
@@ -15,8 +15,6 @@ import type { Block, Finding } from "./types.js";
 /** Hugo shortcodes that render an iframe or script of a known service. */
 const SHORTCODES: Record<string, string> = { youtube: "youtube", vimeo: "vimeo", tweet: "x-embed", x: "x-embed", instagram: "instagram-embed" };
 
-/** Old consent managers (their own tagging is converted, their script removed). */
-const OLD_MANAGERS = new Set(["iubenda", "cookiebot", "onetrust", "usercentrics", "cookieyes"]);
 const IUBENDA = "iubenda (consent manager)";
 
 /** Page behaviour next to the tracker (menus, storage, content): waiting for consent would stop it too. */
@@ -110,7 +108,7 @@ export function findInMarkup(file: string, ext: string, text: string, cfg: Confi
     blocks.push({ start: 0, text: js });
   }
   const styles = [...s.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style/gi)].flatMap((m) => findInCss(file, text, { start: m.index + m[0].indexOf(">") + 1, text: m[1]! }, cfg));
-  return { findings: [...tags.flatMap((t) => checkTag(t, text, cfg)), ...styles, ...policyLinks(file, s), ...shortcodes(file, ext, s, cfg)], blocks };
+  return { findings: [...tags.flatMap((t) => checkTag(t, text, cfg)), ...styles, ...policyLinks(file, s), ...settingsLinks(file, s), ...shortcodes(file, ext, s, cfg)], blocks };
 }
 
 function readTags(file: string, ext: string, s: string, text: string): { tags: Tag[]; blocks: Block[]; ranges: [number, number][] } {
@@ -165,7 +163,7 @@ function checkTag(t: Tag, text: string, cfg: Config): Finding[] {
     ...(t.name === "script" && !t.component ? scriptFindings(t, r, from) : r.unblocked.map((u) => otherTag(t, u.service.name, categoryOf(r, u.service.id), from))),
     ...unknownHosts(t, r),
   ];
-  if (old && !drafts.some((d) => d.fixable) && !t.component && !("data-category" in t.attrs)) drafts.push(...leftBehind(t, r, old));
+  if (old && !drafts.some((d) => d.kind === "script" || d.kind === "iframe") && !t.component && !("data-category" in t.attrs)) drafts.push(...leftBehind(t, r, old));
   if (!drafts.length) return [];
   const at = { file: t.file, ...lineCol(text, t.start), start: t.start, end: t.end };
   return drafts.map((d) => ({ ...at, fixable: false, ...d }));
@@ -232,11 +230,13 @@ function scriptFindings(t: Tag, r: Result, from: string): Draft[] {
       draft.category = cat;
       draft.message += `It should wait for "${cat}".`;
       if (t.quoted) draft.message += ` Not changed by --fix: the tag is written inside program code. Add type="text/plain" data-category="${cat}" there by hand.`;
+      else if (OLD_EVENTS.test(t.inline)) draft.message += " Not changed by --fix: it starts on an event of the old consent manager, which never comes without it. Take the tracker out of that event listener, then run --fix again.";
       else if (OTHER_WORK.test(codeOnly(t.inline))) draft.message += " Not changed by --fix: it also does other work on the page (content, styles or storage), which would stop until consent. Move the tracker into its own script, then run --fix again.";
       else {
         draft.fixable = true;
         draft.after = block(cat);
-        draft.defines = t.inline ? [...new Set([...globalsOf(t.inline), ...trackerCalls([...services.keys()])])] : [];
+        draft.defines = t.inline ? [...new Set([...globalsOf(t.inline), ...trackerCalls([...services.keys()])])] : /[?&]callback=/.test(t.url) ? [] : [...services.keys()].flatMap((id) => serviceById(id)?.globals ?? []); // with a callback, the file starts the code that uses it
+        draft.library = !t.inline;
       }
     }
     out.push(draft);
@@ -285,6 +285,13 @@ function policyLinks(file: string, s: string): Finding[] {
   return [...s.matchAll(/<a\b[^>]*\bhref\s*=\s*["'][^"']*\biubenda\.com\/(?:privacy-policy|terms-and-conditions)[^>]*>/gi)].map((m) => ({
     file, ...lineCol(s, m.index), kind: "old-manager", service: IUBENDA, fixable: false,
     message: "Link to a policy hosted by iubenda: it needs a replacement on your own site before you leave iubenda. consent-scan generates the cookie part (consent/policy.<lang>.html), not the full privacy policy." }));
+}
+
+/** Links and buttons that open the settings of the old manager. */
+function settingsLinks(file: string, s: string): Finding[] {
+  return [...s.matchAll(/<(?:a|button)\b[^>]*?(?:\bCookiebot\s*\.\s*(?:renew|show)\b|\biubenda-cs-preferences-link\b|\biubenda-cs-uspr-link\b|\bot-sdk-show-settings\b)[^>]*>/gi)].map((m) => ({
+    file, ...lineCol(s, m.index), kind: "old-manager", service: /cookiebot/i.test(m[0]) ? "Cookiebot (consent manager)" : /iubenda/i.test(m[0]) ? IUBENDA : "OneTrust (consent manager)", fixable: false,
+    message: 'This opens the settings of the old consent manager. Use <button type="button" data-cc="show-preferencesModal"> instead.' }));
 }
 
 /** Hugo shortcodes ({{< youtube ID >}}) render an iframe that loads at once. */

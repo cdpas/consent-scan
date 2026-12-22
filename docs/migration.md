@@ -71,6 +71,8 @@ git diff
 
 `--fix` leaves a script alone, and says why, when changing it could break the page:
 
+- your own code uses the library: `new google.maps.Map(...)`, `Calendly.initPopupWidget(...)`. That code has to wait too. Give its script the same `type="text/plain" data-category="..."`, after the tag of the library.
+- it starts on an event of the old consent manager, such as `CookiebotOnAccept`. Take the tracker out of that listener.
 - other code uses something the script creates (a shared helper, or `fbq(...)` in a button) without the same consent. Move the shared code into its own script that always runs, or check there that it exists: `if (window.fbq) fbq(...)`;
 - it loads services of different categories: split it into one script per category;
 - it also changes content, styles or storage: move the tracker into its own script;

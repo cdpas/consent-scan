@@ -85,6 +85,9 @@ binding. With it, marketing stays off even after "Accept all", and the banner sa
 its own switch. If someone allowed marketing before turning the signal on, it is switched off without a new banner. The policy
 explains this too. To ignore the signal: `"globalPrivacyControl": false`.
 
+**Tags started after a click:** old snippets expect a page that is still loading. `init.js` helps them: their `load` and `DOMContentLoaded` listeners run
+at once, and `document.write` adds to the page instead of replacing it. Code in `whenAllowed` starts after the tags of the page, so it can use what they create.
+
 **Embeds** (YouTube, Maps, podcasts): use `data-src` instead of `src`. `init.js` shows a short notice that names the provider,
 with a button that allows "embedded-media" and shows the content, and one for the settings. It works for iframes added later by Vue/React too:
 

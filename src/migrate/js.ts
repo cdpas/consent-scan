@@ -18,7 +18,7 @@ export function globalsOf(inline: string): string[] {
 /** Offset of the first use of a global that would fail when the global does not exist, or -1. */
 export function unguardedUse(code: string, name: string): number {
   if (!code.includes(name)) return -1;
-  const n = name.replace(/\$/g, "\\$&");
+  const n = name.replace(/[.$]/g, "\\$&");
   const declared = new RegExp(`(?<![\\w$.])(?:var|let|const|class|function|import)\\b[^;=()]*(?<![\\w$])${n}(?![\\w$])`).test(code)
     || new RegExp(`(?<![\\w$.])${n}\\s*=>|,\\s*${n}\\s*=(?!=)|\\([^()]*(?<![\\w$.])${n}(?![\\w$])[^()]*\\)\\s*(?:=>|\\{)`).test(code.replace(/\b(?:if|while|for|switch)\s*\(/g, "[")); // a parameter
   const guard = new RegExp(`typeof\\s+(?:window\\s*\\.\\s*)?${n}(?![\\w$])|(?:!|\\(|&&|\\|\\|)\\s*window\\s*\\.\\s*${n}\\s*(?:\\)|&&|\\|\\||\\?)|window\\s*\\.\\s*${n}\\s*&&|["'\`]\\s*in\\s+window`);

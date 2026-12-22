@@ -146,6 +146,8 @@
     "sharethis": "pulsanti di condivisione sui social",
     "mixpanel": "analisi dell'uso del prodotto",
     "firebase-analytics": "statistiche di visita di un'app o di un sito che usa Firebase",
+    "shinystat": "contatore di visite e statistiche",
+    "histats": "contatore di visite e statistiche",
     "amplitude": "analisi dell'uso del prodotto",
     "posthog": "analisi dell'uso del prodotto e registrazione delle sessioni",
     "segment": "raccoglie eventi statistici e li inoltra ad altri strumenti",

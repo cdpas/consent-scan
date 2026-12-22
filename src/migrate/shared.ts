@@ -62,7 +62,8 @@ export function keepSharedScripts(findings: Finding[], texts: Map<string, string
       const { line } = lineCol(texts.get(r.file)!, r.start + hit.i);
       f.fixable = false;
       delete f.after;
-      f.message += ` Not changed by --fix: ${r.file}:${line} uses "${hit.name}" from this script and would fail without that consent. Move shared code into its own script that always runs, or check there that it exists (if (window.${hit.name}) ...), then run --fix again.`;
+      if (f.library) f.message += ` Not changed by --fix: ${r.file}:${line} uses "${hit.name}" from it and has to wait too. Add type="text/plain" data-category="${f.category}" to that script (for a click: check if (window.${hit.name.split(".")[0]}) first), then run --fix again.`;
+      else f.message += ` Not changed by --fix: ${r.file}:${line} uses "${hit.name}" from this script and would fail without that consent. Move shared code into its own script that always runs, or check there that it exists (if (window.${hit.name}) ...), then run --fix again.`;
       changed = true;
       break;
     }

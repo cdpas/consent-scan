@@ -24,6 +24,8 @@ export interface Finding {
   starts?: boolean;
   /** Inline scripts: the globals this script creates, for the shared-code check. Internal. */
   defines?: string[];
+  /** `defines` are the objects of a service's own file (`google.maps`). */
+  library?: boolean;
   /** Where the change goes (offsets in the file). Internal: used by --fix. */
   start?: number;
   end?: number;

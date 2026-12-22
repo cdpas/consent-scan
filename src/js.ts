@@ -250,3 +250,6 @@ export function codeUrls(js: string, whole: boolean): CodeUrl[] {
     return [{ url, loads: LOADS_BEFORE.test(before) || MARKUP_BEFORE.test(code.slice(Math.max(0, m.index - 600), m.index)) || all || near() }];
   })];
 }
+
+/** Code that waits for an event of another consent manager. Without that manager it never runs. */
+export const OLD_EVENTS = /["'`](?:CookiebotOn\w+|CookieConsentDeclaration|OneTrustGroupsUpdated|UC_UI_INITIALIZED|iubenda_\w+)["'`]|\bCookiebotCallback_\w+|\bOptanonWrapper\b/;

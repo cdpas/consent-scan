@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isDataOnly, withoutNavigation } from "./js.js";
+import { isDataOnly, OLD_EVENTS, withoutNavigation } from "./js.js";
 import { PKG_ROOT } from "./paths.js";
 import { hostOf, isIgnored, isOwnHost } from "./scan.js";
 import { escapeRegExp } from "./text.js";
@@ -66,6 +66,14 @@ const OWN_GTM = /gtm\.start[\s\S]*\.src\s*=/;
 function googleTag(url: string): Service | undefined {
   const id = /[?&]id=(G|GT|GTM|AW|DC)-[A-Z0-9]{4,}(?:&|$)/.exec(url)?.[1];
   return id && SERVICES.find((s) => s.id === (id === "GTM" ? "gtm" : id === "AW" || id === "DC" ? "google-ads" : "ga4")) || undefined;
+}
+
+/** Other consent managers. */
+export const OLD_MANAGERS = new Set(["iubenda", "cookiebot", "onetrust", "usercentrics", "cookieyes"]);
+
+/** The functions and objects that a service creates, for example "fbq" and "google.maps": code that uses them needs the service. */
+export function namesOf(service: Service): string[] {
+  return [...service.calls ?? [], ...service.globals ?? [], ...service.fingerprints.flatMap((f) => /^([A-Za-z_$][\w$]*)\($/.exec(f)?.[1] ?? [])];
 }
 
 /** Hosts that libraries name in error messages and as XML namespaces. */
@@ -136,14 +144,16 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   const unblocked = toCheck.filter(({ item, service }) => !item.blocked && !(item.tag === "js" && declared(service.id))).map(({ service, item }) => ({ service, item }));
   const mismatched = toCheck.filter(({ item, category }) => item.blocked && item.categories.length && !item.categories.includes(category));
   // Tags of another consent manager (or a forgotten data-category): nothing starts them.
-  const neverRuns = external || byService.has("cookiebot") || byService.has("iubenda") ? [] : resources.filter((r) => r.tag === "script" && r.inline && !r.fromCode && (r.attrs["type"] ?? "").trim().toLowerCase() === "text/plain" && !("data-category" in r.attrs)
+  const neverRuns = external || services.some((s) => OLD_MANAGERS.has(s.service.id)) ? [] : resources.filter((r) => r.tag === "script" && r.inline && !r.fromCode && (r.attrs["type"] ?? "").trim().toLowerCase() === "text/plain" && !("data-category" in r.attrs)
     && ("data-cookieconsent" in r.attrs || /_iub_cs_activate/.test(r.attrs["class"] ?? "") || matchServices(r).length > 0));
+  // Code that waits for an event of a consent manager that is gone.
+  const oldEvents = external || services.some((s) => OLD_MANAGERS.has(s.service.id)) ? [] : resources.filter((r) => r.tag === "script" && r.inline && OLD_EVENTS.test(r.inline));
   const undecided = services.flatMap(({ service: { id, name } }) => {
     const reason = SERVICES.find((s) => s.id === id)?.decide;
     return reason && !config.services?.[id]?.category ? [{ id, name, reason }] : [];
   });
   const configured = services.filter((s) => s.category !== "necessary" && s.items.length && s.items.every((i) => !i.blocked && configOnly.get(i)?.has(s.service.id))).map((s) => s.service.name);
-  return { services, unclassified, images, mentioned: [...mentioned].filter((h) => !unknown.has(h)).sort(), configured, undecided, turnedOff: [...turnedOff.values()], unblocked, mismatched, neverRuns, ...(external ? { externalBlocking: external } : {}) };
+  return { services, unclassified, images, mentioned: [...mentioned].filter((h) => !unknown.has(h)).sort(), configured, undecided, turnedOff: [...turnedOff.values()], unblocked, mismatched, neverRuns, oldEvents, ...(external ? { externalBlocking: external } : {}) };
 }
 
 /** Addresses that count visits, whatever the picture looks like. */

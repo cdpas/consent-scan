@@ -110,7 +110,7 @@ Yarn 2+ does not run `post...` scripts: use `"build": "<your build> && consent-s
 
 ## What the check sees
 
-It reads the tags, inline scripts and stylesheets of your pages and the addresses in your JavaScript files, and compares them with 90 known services.
+It reads the tags, inline scripts and stylesheets of your pages and the addresses in your JavaScript files, and compares them with 92 known services.
 Then, with a browser, it opens the pages: before a choice, after "accept all", after "reject all", after withdrawing, and with each category switched off.
 
 An unknown host that is clearly loaded fails the build until you classify it. One that is only mentioned in your code can be a link or a tracker:

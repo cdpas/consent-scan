@@ -6,6 +6,7 @@ import { CONFIG_FILE, loadConfig } from "../config.js";
 import { runtimeScan, type PageResult } from "../runtime.js";
 import type { RuntimeFindings } from "../runtime/analyze.js";
 import { scanDir } from "../scan.js";
+import { groupBy } from "../text.js";
 import type { Config, Out } from "../types.js";
 import { listOption, option } from "./args.js";
 import { buildFolder } from "./folder.js";
@@ -64,7 +65,9 @@ const include = (service: string): string => `Add ${service.startsWith("host:") 
 
 /** Prints every problem and returns how many there are. */
 export function reportProblems(pages: PageResult[], bannerFile: string, out: Out): number {
-  return pages.reduce((n, p) => n + reportPage(p, out), 0) + reportMissingCategories(pages, bannerFile, out);
+  const early = pages.filter((p) => p.tooEarly).map((p) => p.path);
+  if (early.length) out.error(`runtime: ${early.join(", ")}: a script uses window.consentScan before it exists, so it stops with an error and nothing in it can start. Put the content of consent/head.html first in <head>.`);
+  return early.length + pages.reduce((n, p) => n + reportPage(p, out), 0) + reportMissingCategories(pages, bannerFile, out);
 }
 
 /** What loads after "accept all" must be in the banner and the policy, or nobody agreed to it. */
@@ -91,8 +94,7 @@ export function reportPagesWithoutBanner(pages: PageResult[], out: Out): number 
 /** The site's own files did not load: the page is not running as it does online. */
 export function reportUnreliable(pages: PageResult[], out: Out): void {
   const missing = [...new Set(pages.flatMap((p) => p.missing))];
-  const early = pages.filter((p) => p.tooEarly).map((p) => p.path);
-  if (early.length) out.log(`runtime warning: ${early.join(", ")}: a script uses window.consentScan before it exists, so it stops with an error and nothing in it can start. Put the content of consent/head.html first in <head>.`);
+  for (const [error, on] of groupBy(pages.filter((p) => p.scriptError && !p.tooEarly), (p) => p.scriptError)) out.log(`runtime warning: ${on.map((p) => p.path).slice(0, 5).join(", ")}: a script stops with an error before the visitor chooses: ${error}. If it uses something that waits for consent, it has to wait too.`);
   if (missing.length) out.log(`runtime warning: ${missing.length} of the site's own script/style file(s) did not load, e.g. ${missing[0]}, so this result is not reliable. If the site is built for a subfolder, build it with the base path "/" for this scan, or scan the deployed site with --url.`);
 }
 
@@ -101,7 +103,7 @@ const CLASSIFY = `Add it under "hosts" in ${CONFIG_FILE}: "category": "necessary
 /** Problems (counted) and warnings of one page. */
 function reportPage({ path, findings: f }: PageResult, out: Out): number {
   const problems = [
-    ...f.beforeConsent.map((h) => `${h.service ?? h.host} contacted BEFORE consent${h.phone ? ", on a phone" : h.click ? ", when the visitor presses a button or sends a form" : ""} (${h.url})`),
+    ...f.beforeConsent.map((h) => `${h.service ?? h.host} contacted BEFORE consent${h.phone ? ", on a phone or for a visitor from an ad" : h.click ? ", when the visitor presses a button or sends a form" : ""} (${h.url})`),
     ...f.afterReject.map((h) => `${h.service ?? h.host} still contacted AFTER reject (${h.url})`),
     ...f.cookiesBeforeConsent.map((c) => `cookie ${c} set BEFORE consent. If the site cannot work without it, list it under runtime.necessaryStorage in ${CONFIG_FILE}`),
     ...f.cookiesAfterReject.map((c) => `cookie ${c} present AFTER reject`),

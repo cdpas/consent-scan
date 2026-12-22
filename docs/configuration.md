@@ -29,11 +29,11 @@
 
 ## Known services
 
-`data/services.json` knows 90 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
+`data/services.json` knows 92 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
 
 - **necessary**: BugSnag, Cloudflare Turnstile, Cookiebot (consent manager), CookieYes (consent manager), Fathom Analytics, Google reCAPTCHA, hCaptcha, iubenda (consent manager), LaunchDarkly, Lorem Picsum, OneTrust (consent manager), PayPal, Plausible Analytics, Sentry, Stripe, Umami, Usercentrics (consent manager)
 - **preferences**: Adobe Fonts, Crisp chat, Google Fonts, tawk.to chat, Tidio chat, UserWay, Zendesk chat
-- **analytics**: Amplitude, Cloudflare Web Analytics, Crazy Egg, Datadog, Firebase Analytics, FullStory, Google Analytics 4, Heap, Hotjar, LogRocket, Lucky Orange, Matomo, Microsoft Clarity, Mixpanel, Mouseflow, New Relic, Optimizely, PostHog, RudderStack, Segment, Smartlook, StatCounter, VWO, Yandex Metrica
+- **analytics**: Amplitude, Cloudflare Web Analytics, Crazy Egg, Datadog, Firebase Analytics, FullStory, Google Analytics 4, Heap, Histats, Hotjar, LogRocket, Lucky Orange, Matomo, Microsoft Clarity, Mixpanel, Mouseflow, New Relic, Optimizely, PostHog, RudderStack, Segment, ShinyStat, Smartlook, StatCounter, VWO, Yandex Metrica
 - **marketing**: Amazon Ads tag, Brevo (Sendinblue), Criteo, Drift, Google Ad Manager, Google Ads conversion, Google AdSense, Google Tag Manager, HubSpot, Intercom, Klaviyo, LinkedIn Insight Tag, Mailchimp, Meta Pixel, Microsoft Advertising (UET), Outbrain, Pinterest Tag, Reddit Pixel, ShareThis, Snap Pixel, Taboola, TikTok Pixel, X (Twitter) pixel
 - **embedded-media**: Calendly, Dailymotion video, Disqus comments, Facebook posts and plugins, Google Maps, Instagram embed, Jotform, Mapbox, OpenStreetMap, SoundCloud embed, Spotify embed, TikTok videos, Trustpilot widget, Twitch, Typeform, Vimeo video, Wistia video, X (Twitter) posts, YouTube video
 

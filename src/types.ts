@@ -13,6 +13,8 @@ export interface Service {
   fingerprints: string[];
   /** Functions the service's snippet creates, when no fingerprint names them. */
   calls?: string[];
+  /** Objects that the service's own file creates, for example "google.maps": code that uses them has to wait too. */
+  globals?: string[];
   cookies: CookieInfo[];
   purpose: string;
   policyUrl: string;
@@ -114,6 +116,8 @@ export interface Result {
   undecided: { id: string; name: string; reason: string }[];
   /** Inline scripts with type="text/plain" and no category: nothing starts them. */
   neverRuns: Resource[];
+  /** Inline scripts that wait for an event of a consent manager that the site does not have. */
+  oldEvents: Resource[];
   unclassified: { host: string; items: Resource[] }[];
   /** Unknown hosts written in JavaScript that nothing around them seems to load: often links, sometimes trackers. */
   mentioned: string[];

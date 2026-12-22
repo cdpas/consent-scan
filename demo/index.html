@@ -114,7 +114,7 @@ npx consent-scan init</code></pre>
           <h2>How it works</h2>
           <ol class="steps">
             <li><strong>You build your site</strong> as usual (<code>npm run build</code>).</li>
-            <li><strong><code>consent-scan check</code> runs after the build.</strong> It reads every HTML file in the output and matches scripts, iframes, images and fonts against 90 known services (Google Analytics, Meta Pixel, YouTube, Hotjar, Stripe and more). Unknown hosts are reported so you can classify them.</li>
+            <li><strong><code>consent-scan check</code> runs after the build.</strong> It reads every HTML file in the output and matches scripts, iframes, images and fonts against 92 known services (Google Analytics, Meta Pixel, YouTube, Hotjar, Stripe and more). Unknown hosts are reported so you can classify them.</li>
             <li><strong>If something is wrong, the build stops</strong> with a plain message, for example <em>"Meta Pixel loads before consent (script in index.html)"</em>, and the exact markup to fix it.</li>
             <li><strong><code>consent-scan generate</code> writes the <code>consent/</code> folder</strong>: banner config, cookie policy, Consent Mode snippet and a cookies list. Cookie names and durations come from the public Open Cookie Database, kept as a local copy.</li>
             <li><strong>You commit <code>consent/</code></strong> with your code. The next build is green, and the policy can never silently go stale.</li>
@@ -208,7 +208,7 @@ npx consent-scan migrate --fix    # change scripts and iframes, then review with
       <section class="band" id="features">
         <h2>Features</h2>
         <ul class="features">
-          <li><strong>90 known services</strong> in five categories: necessary, preferences, analytics, marketing, embedded media.</li>
+          <li><strong>92 known services</strong> in five categories: necessary, preferences, analytics, marketing, embedded media.</li>
           <li><strong>Google Consent Mode v2</strong> defaults (all denied) and updates, added only when Google tags are found.</li>
           <li><strong>Microsoft Advertising and Clarity</strong> get the visitor's choice too, when the site uses them.</li>
           <li><strong>Weekly check of the live site</strong>: a ready-made GitHub job opens an issue when a tag appears that the banner does not list, for example from Tag Manager.</li>

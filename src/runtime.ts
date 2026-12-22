@@ -95,10 +95,12 @@ function addressOf(dir: string, siteUrl: string): string {
 
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+/** What advertising adds to the address: some code starts trackers only then. */
+const FROM_AD = "?gclid=consent-scan&fbclid=consent-scan&utm_source=consent-scan&utm_medium=cpc";
 const phoneAgent = (ua: string): string => ua.replace(/\([^)]*\)/, "(Linux; Android 10; K)").replace(" Safari/", " Mobile Safari/");
 
 /** Opens one page and makes one choice. External requests are recorded and blocked unless allowNetwork. */
-async function observe({ browser, userAgent, base, local, cfg, opt, firstParty }: Visit, path: string, action: Action, { phone = false, withdraw = false } = {}): Promise<Observation> {
+async function observe({ browser, userAgent, base, local, cfg, opt, firstParty }: Visit, path: string, action: Action, { phone = false, withdraw = false, fromAd = false } = {}): Promise<Observation> {
   const ctx = await browser.newContext({ ...(phone ? PHONE : DESKTOP), userAgent: phone ? phoneAgent(userAgent) : userAgent, serviceWorkers: "block" }); // a service worker would hide requests from us
   // For Chrome our pages come from an unknown network, which may not load a script from this computer without asking. Older browsers do not know this permission.
   if (local) await ctx.grantPermissions(["local-network-access"]).catch(() => undefined);
@@ -162,7 +164,7 @@ async function observe({ browser, userAgent, base, local, cfg, opt, firstParty }
   let failed = "";
   let tooEarly = false, scriptError = "";
   page.on("pageerror", (e: Error) => { scriptError ||= e.message.split("\n")[0]!; tooEarly ||= /consentScan is not defined|(?:undefined|null) \(reading '(?:whenAllowed|allowed)'\)/.test(e.message); });
-  const answer = await page.goto(base + path, { waitUntil: "load" }).catch((e: Error) => { failed = e.message.split("\n")[0]!.replace(/^page\.goto: /, ""); });
+  const answer = await page.goto(base + (fromAd && !/[?#]/.test(path) ? path + FROM_AD : path), { waitUntil: "load" }).catch((e: Error) => { failed = e.message.split("\n")[0]!.replace(/^page\.goto: /, ""); });
   const status: number = answer?.status() ?? 0;
   // A page that opened but never finishes loading is still a page.
   if (status >= 400) failed = `the server answered ${status}`;
@@ -258,6 +260,11 @@ function pressEverything(): void {
   addEventListener("click", (e) => { if ((e.target as Element).closest?.("a[href]")) e.preventDefault(); });
   const mine = (el: Element) => !el.closest("#cc-main, .consent-scan-embed, [data-cc]");
   for (const f of [...document.querySelectorAll("form")].slice(0, 20)) f.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true }));
+  // What looks like something to press: a preview picture of a video, for example.
+  const looksPressable = [...document.querySelectorAll<HTMLElement>("body div, body span, body img, body figure, body li, body svg")]
+    .filter((el) => getComputedStyle(el).cursor === "pointer" && getComputedStyle(el.parentElement!).cursor !== "pointer" && !el.closest("a, button, label, summary"));
+  const press = (el: Element) => el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+  for (const el of looksPressable.filter(mine).slice(0, 40)) press(el);
   for (const b of [...document.querySelectorAll<HTMLElement>("button, a[onclick], a[href^='tel:'], a[href^='mailto:'], a[href='#'], [role=button], input[type=submit], input[type=button]")].filter(mine).slice(0, 60)) {
     try { b.click(); } catch { /* the page's own error */ }
   }
@@ -349,7 +356,7 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
         const seen = await observe(site, p, action, how);
         return seen.failed && !seen.notFound ? observe(site, p, action, how) : seen; // once more: a deployed site can have a short problem
       };
-      const [desktop, phone, accepted, afterReject] = await Promise.all([look("none"), look("none", { phone: true }), look("accept", { withdraw: !out.length }), look("reject")]);
+      const [desktop, phone, accepted, afterReject] = await Promise.all([look("none"), look("none", { phone: true, fromAd: true }), look("accept", { withdraw: !out.length }), look("reject")]);
       if (desktop.notFound && out.length && !fixed.length) { gone++; return; } // a broken link is not a page of the site
       const failed = [desktop, phone, accepted, afterReject].find((o) => o.failed)?.failed;
       if (failed) { notOpened.push({ path: p, why: failed }); return; }
