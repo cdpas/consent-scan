@@ -54,10 +54,17 @@ test("php log: saves a choice next to the web root and deletes old months", { sk
   assert.equal(existsSync(join(root, "consent-log")), false);
 });
 
+test("php log: an old browser that sends no Origin is known by its page", { skip }, async () => {
+  assert.equal(await post(record, { Origin: "", Referer: `${base}/about/?a=b` }), 204);
+});
+
 test("php log: refuses other sites and anything the banner does not send", { skip }, async () => {
   const before = saved().length;
   for (const Origin of ["https://evil.test", "null", `${base}.evil.test`, "http://", "", base.replace("http://", "")]) assert.equal(await post(record, { Origin }), 403, Origin);
   assert.equal(await post(record, { Origin: "https://evil.test", "Sec-Fetch-Site": "cross-site" }), 403);
+  for (const Referer of ["https://evil.test/", `https://evil.test/?${base}/`, `${base}.evil.test/`, `${base}@evil.test/`, "http:///", "nonsense"]) assert.equal(await post(record, { Origin: "", Referer }), 403, Referer);
+  assert.equal(await post(record, { Origin: "", Referer: `${base}/`, "Sec-Fetch-Site": "cross-site" }), 403);
+  assert.equal(await post(record, { Origin: "https://evil.test", Referer: `${base}/` }), 403);
   const wrong: Record<string, unknown[]> = {
     consentId: ["", "../../x", "abcdefgh", [record.consentId], `${record.consentId}\n`], action: ["x", {}, null], acceptType: ["<b>"], accepted: ["all", [["a"]], ["<?php"], Array(11).fill("a")],
     rejected: [null], consentTimestamp: ["now"], lastConsentTimestamp: [5], revision: [-1, 1.5, true, "x"], bannerVersion: ["zz"], language: ["en\n", "<x>"],

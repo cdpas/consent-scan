@@ -60,6 +60,11 @@ function checkServices(result: Result, report: Report): InCode[] {
   return inCode;
 }
 
+/** The path without %20 and the like. A stray "%" stays as it is. */
+function decoded(path: string): string {
+  try { return decodeURI(path); } catch { return path; }
+}
+
 /** Settings that would put something wrong online. */
 function checkSettings(cfg: Config, dir: string, report: Report): void {
   if (isExampleController(cfg.controller)) report.warning(`"controller" in ${CONFIG_FILE} still has the example name or email address, and the policy shows it. Write who runs the site.`);
@@ -67,7 +72,7 @@ function checkSettings(cfg: Config, dir: string, report: Report): void {
   const log = cfg.consentLog?.php ? cfg.consentLog.endpoint : "";
   if (base && log === `/${PHP_LOG_FILE}`) report.error(`the site is built for the folder ${base}, but the banner sends the choices to ${log}. Write the folder in "siteUrl" too (https://your-site.com${base}), then run "npm run consent:build".`);
   for (const url of new Set(typeof cfg.policyUrl === "string" ? [cfg.policyUrl] : Object.values(cfg.policyUrl))) {
-    const full = url.startsWith("/") && !url.startsWith("//") ? decodeURI(url.split(/[?#]/)[0]!) : "/";
+    const full = url.startsWith("/") && !url.startsWith("//") ? decoded(url.split(/[?#]/)[0]!) : "/";
     const path = base && full.startsWith(base + "/") ? full.slice(base.length) : full;
     if (![path, `${path}.html`, `${path}/index.html`].some((p) => existsSync(join(dir, p)))) report.warning(`"policyUrl" in ${CONFIG_FILE} is ${url}, but the build has no such page. The banner links to it.`);
   }

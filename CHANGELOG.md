@@ -46,6 +46,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Fixed
 - **No failure for hosts that a library only names** (a video player, for example): with a browser, an unknown host in your JavaScript that no page loads becomes a note. Embeds inside `<template>` are decided by the browser too.
 - An early connection (`preconnect`, `dns-prefetch`) to a known tracker: the check says to remove it, and does not ask for an entry under `hosts`. After consent it is fine (vue-gtag adds one).
+- The consent log on PHP and Cloudflare also takes choices from old browsers that send neither `Origin` nor `Sec-Fetch-Site`, when the page address is of the same site.
 - No failure for usual session, form protection and language cookies.
 - `migrate` and `check` find code in `.js` files that asks Cookiebot or iubenda (`Cookiebot.consent...`), and Cal.com is no longer taken for Calendly.
 - PostHog's entries in the session storage are removed when consent is withdrawn.

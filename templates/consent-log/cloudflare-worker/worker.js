@@ -100,7 +100,11 @@ async function withTables(db, work) {
 
 async function handle(request, env) {
   const db = env.CONSENT_LOG || env.DB; // DB: the name in the first version of this template
-  const url = new URL(request.url), origin = request.headers.get("Origin") || "";
+  const url = new URL(request.url);
+  let origin = request.headers.get("Origin") || "";
+  // Old browsers that send neither Origin nor Sec-Fetch-Site: the address of the page.
+  const page = request.headers.get("Referer") || "";
+  if (!origin && !request.headers.get("Sec-Fetch-Site") && URL.canParse(page)) origin = new URL(page).origin;
   // Other sites that may send records here, comma-separated in the variable ALLOWED_ORIGINS. The site it is on always may.
   const listed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean).includes(origin);
   const cors = listed ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {};

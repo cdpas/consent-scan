@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { serialize } from "../src/banner.js";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -177,4 +178,10 @@ test("init adds files that are missing and keeps the others", async () => {
 test("the docs give the real number of services", () => {
   for (const f of ["README.md", "demo/index.html"])
     for (const [, n] of readFileSync(join(PKG_ROOT, f), "utf8").matchAll(/(\d+) (?:known )?services\b/g)) assert.equal(Number(n), SERVICES.length, f);
+});
+
+test("cookie names with quotes, slashes and backslashes stay valid code", () => {
+  const names = [/^a"b.*$/, /^a\/b$/, /^a\\b\.c$/];
+  const code = serialize({ names: names.map((name) => ({ name })) }).replace("export default", "return");
+  assert.deepEqual((new Function(code)() as { names: { name: RegExp }[] }).names.map((n) => String(n.name)), names.map(String));
 });

@@ -55,6 +55,8 @@ test("cloudflare log: refuses other sites and anything the banner does not send"
   const { call, post, saved } = await log();
   for (const Origin of ["https://evil.test", "null", "https://t.test.evil.test", ""]) assert.equal(await post(record, { Origin }), 403, Origin);
   assert.equal(await post(record, { Origin: "https://shop.test" }), 204);
+  assert.equal(await post(record, { Origin: "", Referer: "https://t.test/about/" }), 204);
+  for (const Referer of ["https://evil.test/", "https://t.test.evil.test/", "https://t.test@evil.test/", "nonsense"]) assert.equal(await post(record, { Origin: "", Referer }), 403, Referer);
   const before = saved().length;
   const wrong: Record<string, unknown[]> = {
     consentId: ["", "x' OR 1=1--", [record.consentId], `${record.consentId}\n`], action: ["x", {}, null], accepted: ["all", [["a"]], ["a'b"], Array(11).fill("a"), { length: 1 }], rejected: [null],

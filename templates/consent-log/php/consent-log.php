@@ -60,6 +60,11 @@ function allowedOrigin(): bool
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
     if (in_array($origin, ALLOWED_ORIGINS, true)) return true;
     $host = $_SERVER['HTTP_HOST'] ?? '';
+    // Old browsers that send neither: the address of the page.
+    if ($origin === '' && !isset($_SERVER['HTTP_SEC_FETCH_SITE'])) {
+        $page = parse_url($_SERVER['HTTP_REFERER'] ?? '') ?: [];
+        $origin = ($page['scheme'] ?? '') . '://' . ($page['host'] ?? '') . (isset($page['port']) ? ':' . $page['port'] : '');
+    }
     return $host !== '' && ($origin === "https://$host" || $origin === "http://$host");
 }
 
