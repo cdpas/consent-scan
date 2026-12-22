@@ -3,6 +3,24 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.11.0] - 2026-12-22
+
+### Changed (a build that passed can fail now)
+- **`check` also opens the pages in a browser** when `playwright-core` and Chrome are there: before a choice, after accept, after reject and after withdrawing. `--no-browser` or `"runtime": { "check": false }` turns it off, `--browser` requires it.
+- The browser scan scrolls down each page, so it sees lazy embeds, and tests **withdrawing consent**: nothing may be contacted and no tracker cookie or storage may stay. It is faster: the scenarios run side by side.
+
+### Added
+- A service that your own JavaScript starts passes without `"include": true` when the browser shows that it waits.
+- Sites with AdSense or Google Ad Manager get a note about the certified consent tool that Google asks for, and a guide: [docs/ads.md](docs/ads.md).
+- Google Ad Manager: 84 known services.
+- `runtime.necessaryStorage` also covers cookies of your own.
+
+### Fixed
+- No false alarm for tags shown as a code sample, or with a placeholder id (`G-XXXXXXX`).
+
+### Docs
+- A short README with a quick start. The details are in `docs/`.
+
 ## [0.10.0] - 2026-12-22
 
 No false "ok": two independent reviews found sites that load something without consent and still passed.

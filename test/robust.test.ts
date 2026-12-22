@@ -75,7 +75,7 @@ test("check accepts generated files with Windows line endings; a broken config n
   const text = readFileSync(file, "utf8");
   assert.ok(text.includes('"blog/index.html"'));
   writeFileSync(file, text.replace(/\n/g, "\r\n"));
-  assert.equal(await main(["check"], d, out), 0);
+  assert.equal(await main(["check", "--no-browser"], d, out), 0);
   writeFileSync(join(d, CONFIG_FILE), "{ oops");
   assert.throws(() => loadConfig(d), /consent\.config\.json is not valid JSON/);
 });
@@ -138,22 +138,22 @@ test("check: fails without pages or without a policy per language, does not fail
   const out = { log: (s: string) => { log.push(s); }, error: (s: string) => { log.push(s); } };
   mkdirSync(join(d, "dist"));
   await main(["init"], d, out);
-  assert.equal(await main(["check"], d, out), 1);
+  assert.equal(await main(["check", "--no-browser"], d, out), 1);
   assert.match(log.at(-1)!, /no HTML pages/);
   const page = '<script type="text/plain" data-category="analytics" src="https://static.hotjar.com/x.js"></script>';
   writeFileSync(join(d, "dist", "index.html"), page);
   await main(["generate"], d, out);
   writeFileSync(join(d, "dist", "new.html"), page);
   log.length = 0;
-  assert.equal(await main(["check"], d, out), 0);
+  assert.equal(await main(["check", "--no-browser"], d, out), 0);
   assert.match(log[0]!, /"controller".*example name/);
   assert.equal(log.length, 2);
   const config = JSON.parse(readFileSync(join(d, CONFIG_FILE), "utf8"));
   writeFileSync(join(d, CONFIG_FILE), JSON.stringify({ ...config, floatingButton: false }));
-  assert.equal(await main(["check"], d, out), 0);
+  assert.equal(await main(["check", "--no-browser"], d, out), 0);
   assert.ok(log.some((l) => /other settings/.test(l)));
   writeFileSync(join(d, CONFIG_FILE), JSON.stringify({ ...config, languages: ["en", "it"] }));
-  assert.equal(await main(["check"], d, out), 1);
+  assert.equal(await main(["check", "--no-browser"], d, out), 1);
 });
 
 test("init adds the check after an existing postbuild", async () => {

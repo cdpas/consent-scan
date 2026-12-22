@@ -46,12 +46,12 @@ test("check exits 1 on tracked, 0 on clean and blocked; generate writes English 
   const d = mkdtempSync(join(tmpdir(), "cs-"));
   writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site" }));
   cpSync(fx("tracked"), join(d, "site"), { recursive: true });
-  assert.equal(await main(["check"], d, quiet), 1);
+  assert.equal(await main(["check", "--no-browser"], d, quiet), 1);
   cpSync(fx("blocked"), join(d, "site"), { recursive: true, force: true });
   // the tracked index.html was overwritten by the blocked one
-  assert.equal(await main(["check"], d, quiet), 1); // not generated yet: stale
+  assert.equal(await main(["check", "--no-browser"], d, quiet), 1); // not generated yet: stale
   assert.equal(await main(["generate"], d, quiet), 0);
-  assert.equal(await main(["check"], d, quiet), 0);
+  assert.equal(await main(["check", "--no-browser"], d, quiet), 0);
   const md = readFileSync(join(d, "consent", "policy.en.md"), "utf8");
   assert.match(md, /Google Analytics 4/);
   assert.match(md, /Stripe/);
@@ -100,11 +100,11 @@ test("Open Cookie Database: CSV parsing, filtering, enrichment and stale detecti
   writeFileSync(join(d, "db.csv"), csv);
   cpSync(fx("blocked"), join(d, "site"), { recursive: true });
   await main(["generate"], d, quiet);
-  assert.equal(await main(["check"], d, quiet), 0);
+  assert.equal(await main(["check", "--no-browser"], d, quiet), 0);
   assert.equal(await main(["update-db", "--file", join(d, "db.csv")], d, quiet), 0);
-  assert.equal(await main(["check"], d, quiet), 1); // cookie list changed: policy is stale
+  assert.equal(await main(["check", "--no-browser"], d, quiet), 1); // cookie list changed: policy is stale
   await main(["generate"], d, quiet);
-  assert.equal(await main(["check"], d, quiet), 0);
+  assert.equal(await main(["check", "--no-browser"], d, quiet), 0);
   assert.match(readFileSync(join(d, "consent", "policy.en.md"), "utf8"), /_gat_\* \(1 minute\)/);
 });
 
@@ -334,7 +334,7 @@ test("consent log on PHP hosting: one setting, the check adds the file, the poli
 
   config({ endpoint: "https://log.example/log" });
   await main(["generate"], d, quiet);
-  await main(["check"], d, quiet);
+  await main(["check", "--no-browser"], d, quiet);
   assert.equal(existsSync(php), false);
   assert.match(file("policy.en.md"), /As proof of your choice/);
   assert.doesNotMatch(file("policy.en.md"), /deleted after/);
@@ -345,24 +345,24 @@ test("consent log on PHP hosting: one setting, the check adds the file, the poli
   assert.match(file("init.js"), /const LOG_ENDPOINT = "\/consent-log\.php";/);
   assert.match(file("policy.en.html"), /deleted after 36 months/);
   assert.match(file("policy.it.md"), /cancellate dopo 36 mesi/);
-  await main(["check"], d, quiet);
+  await main(["check", "--no-browser"], d, quiet);
   assert.match(readFileSync(php, "utf8"), /const KEEP_MONTHS = 36;/);
 
   config({ php: true, keepMonths: 0, endpoint: "/shop/consent-log.php" });
   await main(["generate"], d, quiet);
-  await main(["check"], d, quiet);
+  await main(["check", "--no-browser"], d, quiet);
   assert.match(readFileSync(php, "utf8"), /const KEEP_MONTHS = 0;/);
   assert.match(file("init.js"), /const LOG_ENDPOINT = "\/shop\/consent-log\.php";/);
   assert.doesNotMatch(file("policy.en.md"), /deleted after/);
 
   config({ php: true, ipHeader: "CF-Connecting-IP" });
-  await main(["check"], d, quiet);
+  await main(["check", "--no-browser"], d, quiet);
   assert.match(readFileSync(php, "utf8"), /const IP_HEADER = 'CF-Connecting-IP';/);
 
   config({ php: true, ipHeader: "x'; evil();" });
-  await assert.rejects(main(["check"], d, quiet), /ipHeader/);
+  await assert.rejects(main(["check", "--no-browser"], d, quiet), /ipHeader/);
   config({ php: true, keepMonths: "1; evil()" });
-  await assert.rejects(main(["check"], d, quiet), /keepMonths/);
+  await assert.rejects(main(["check", "--no-browser"], d, quiet), /keepMonths/);
   rmSync(d, { recursive: true, force: true });
 });
 
@@ -370,7 +370,7 @@ test("check without consent.config.json says how to start", async () => {
   const d = mkdtempSync(join(tmpdir(), "cs-"));
   cpSync(fx("blocked"), join(d, "dist"), { recursive: true });
   const errors: string[] = [];
-  assert.equal(await main(["check"], d, { log() {}, error: (s: string) => errors.push(s) }), 1);
+  assert.equal(await main(["check", "--no-browser"], d, { log() {}, error: (s: string) => errors.push(s) }), 1);
   assert.match(errors.join("\n"), /no consent\.config\.json.*consent-scan init/);
 });
 
@@ -380,7 +380,7 @@ test("check ok line separates services that wait for consent from necessary ones
   cpSync(fx("blocked"), join(d, "site"), { recursive: true });
   await main(["generate"], d, quiet);
   const logs: string[] = [];
-  assert.equal(await main(["check"], d, { log: (s: string) => logs.push(s), error() {} }), 0);
+  assert.equal(await main(["check", "--no-browser"], d, { log: (s: string) => logs.push(s), error() {} }), 0);
   assert.match(logs.join("\n"), /ok \(\d+ service\(s\) classified: \d+ waits? for consent, 1 necessary, loads without consent\)/);
   assert.match(readFileSync(join(d, "consent", "policy.en.md"), "utf8"), /Matomo.*\| Me \(self-hosted\) \|/);
 });

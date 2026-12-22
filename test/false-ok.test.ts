@@ -90,7 +90,7 @@ test("check: turned-off services are named, reCAPTCHA needs a decision, Partytow
     const out: string[] = [];
     const say = { log: (s: string) => out.push(s), error: (s: string) => out.push(s) };
     await main(["generate"], d, { log() {}, error() {} });
-    return { code: await main(["check"], d, say), text: out.join("\n") };
+    return { code: await main(["check", "--no-browser"], d, say), text: out.join("\n") };
   };
   const ga = `<script async src="${GA}"></script>`;
   const plain = await run(ga, {});
@@ -130,4 +130,9 @@ test("going to a page and embeds with data-src load nothing, and whenAllowed wor
     for (const r of [inline(js), file(js)]) assert.deepEqual([open(r), hosts(r), r.mentioned], [[], [], []], js);
   assert.deepEqual(open(file(`jsx("iframe",{"data-src":"https://www.youtube.com/embed/x",title:"v"})`)), []);
   assert.deepEqual(open(file(`const cs=window.consentScan;cs.whenAllowed("analytics",()=>{${load(GA)}})`)), []);
+});
+
+test("tags that are shown to the reader, or have a placeholder id, do not run", () => {
+  assert.deepEqual(open(file(`export const post={body:'<pre>&lt;script src="https://www.googletagmanager.com/gtag/js?id=G-ABC1234567"&gt;</pre>'}`)), []);
+  assert.deepEqual(open(file(`const s="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"`)), []);
 });

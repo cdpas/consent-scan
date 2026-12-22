@@ -107,8 +107,8 @@ npm run build              # now green
 npx consent-scan runtime   # optional: opens the pages in a browser, nothing before consent, nothing after reject
 ```
 
-Load the banner as in the README (step 2, or one line with the Astro integration), put the policy
-table on your cookie page (step 3), set `policyUrl` so the banner links to that page, and commit your changes together with `consent/`.
+Load the banner as in the README (step 3, or one line with the Astro integration), put the policy
+table on your cookie page (step 5), set `policyUrl` so the banner links to that page, and commit your changes together with `consent/`.
 
 ## 6. Leaving iubenda or Cookiebot
 
@@ -117,7 +117,7 @@ tagged for iubenda or Cookiebot use consent-scan's markup, so the old service no
 
 1. Run `npx consent-scan migrate --fix`. Their tagging is converted (see the table in step 3).
 2. Remove their loader script (`cs.iubenda.com`, `consent.cookiebot.com`, ...) and their inline config (`var _iub = ...`). The finder lists the loader as "consent manager loader".
-3. Add the consent-scan banner (README step 2, or the Astro integration).
+3. Add the consent-scan banner (README step 3, or the Astro integration).
 4. Replace their policy embed with your own cookie page, which shows `consent/policy.<lang>.html`.
 5. Build, `npm run consent:build`, build again, and run `npx consent-scan runtime` on the preview.
 6. Old consents do not carry over: every visitor sees the new banner once.
@@ -133,3 +133,33 @@ before you remove them.
 - Third-party code inside `node_modules` that adds scripts by itself.
 
 The build check and `consent-scan runtime` cover these after the build, so run both before going live.
+
+## Sites that keep their consent manager
+
+Some managers block scripts **in the browser** (iubenda "auto-blocking", Cookiebot automatic mode), so the
+static HTML still shows the tags unblocked. consent-scan recognises these (iubenda, Cookiebot, OneTrust,
+Usercentrics, CookieYes are in the service list as "necessary") and, when it sees iubenda auto-blocking or
+Cookiebot automatic mode, it does not report "loads before consent" and prints a note instead. It still lists
+every service, so you can use the generated cookie table for your policy. Set `"blocking": "manual"`
+to always check the markup, or `"blocking": "external"` if some other tool does the blocking.
+To switch from one of them to consent-scan, follow the steps above: `npx consent-scan migrate --fix`
+converts their script and iframe tagging.
+
+## Speed: what changes when the banner is your own
+
+Measured on one real Astro site that moved from iubenda to consent-scan (December 2026):
+
+| Before any choice in the banner | iubenda | consent-scan |
+|---|---|---|
+| Requests to the consent service, per page | 5 to 8 | 0 |
+| Data from the consent service, per page | 141 to 155 KB | 0 (banner code: about 18 KB from your own server) |
+| Banner visible, slow phone | 3.7 to 5.0 s | 1.1 s |
+| Banner visible, fast connection | 0.6 to 0.7 s | 0.4 s |
+| First paint, slow phone | 0.82 to 0.84 s | 0.85 to 0.86 s |
+| Server response (TTFB) | same | same |
+
+So the page gets lighter and the banner shows sooner, but the first paint does not get faster and TTFB does not change:
+no consent banner is involved in how fast your server answers. One site is not a benchmark, measure your own.
+
+<sub>Lab test: both versions of the same two pages on the same machine, 15 loads each with an empty cache in headless Chrome 159, phone-size
+screen, median values. Slow phone = 1.6 Mbps, 150 ms latency, 4x slower CPU. iubenda with auto-blocking, loaded from its real servers.</sub>

@@ -24,14 +24,26 @@ export async function runtime(args: string[], cwd: string, out: Out): Promise<nu
     allowNetwork: live, pages: listOption(args, "--pages"), ...(url ? { url } : {}), ...(max ? { maxPages: Number(max) } : {}),
     log: (s) => out.log(s)
   });
-  let bad = 0;
-  for (const p of pages) bad += reportPage(p, out);
-  bad += reportMissingCategories(pages, join(cwd, cfg.outDir, "banner.config.js"), out);
+  const bad = reportProblems(pages, join(cwd, cfg.outDir, "banner.config.js"), out);
   reportSummary(pages, dir, cfg, out);
   if (!live) out.log("Note: third-party requests were recorded and blocked (no test hits in your analytics). Tags that third-party scripts load themselves are not seen; use --live for that on a staging copy.");
   const except = pages.some((p) => p.findings.turnedOff.length) ? ", apart from the services turned off in the config" : "";
-  out.log(bad ? `consent-scan runtime: ${bad} problem(s)` : except ? `consent-scan runtime: ok (${pages.length} page(s))${except}` : pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${pages.length} page(s): nothing before consent, nothing after reject)`);
+  out.log(bad ? `consent-scan runtime: ${bad} problem(s)` : except ? `consent-scan runtime: ok (${pages.length} page(s))${except}` : pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${tested(pages)})`);
   return bad ? 1 : 0;
+}
+
+/** What an "ok" covers. */
+export const tested = (pages: PageResult[]): string => `${pages.length} page(s): nothing before consent${pages.some((p) => p.banner) ? pages.some((p) => p.withdrawn) ? ", after reject or after withdrawing" : " or after reject" : ", no banner seen"}`;
+
+/** Prints every problem and returns how many there are. */
+export function reportProblems(pages: PageResult[], bannerFile: string, out: Out): number {
+  return pages.reduce((n, p) => n + reportPage(p, out), 0) + reportMissingCategories(pages, bannerFile, out);
+}
+
+/** The site's own files did not load: the page is not running as it does online. */
+export function reportUnreliable(pages: PageResult[], out: Out): void {
+  const missing = [...new Set(pages.flatMap((p) => p.missing))];
+  if (missing.length) out.log(`runtime warning: ${missing.length} of the site's own script/style file(s) did not load, e.g. ${missing[0]}, so this result is not reliable. If the site is built for a subfolder, build it with the base path "/" for this scan, or scan the deployed site with --url.`);
 }
 
 const CLASSIFY = `Add it under "hosts" in ${CONFIG_FILE}: "category": "necessary" if the page cannot work without it, or make it wait for consent.`;
@@ -41,8 +53,10 @@ function reportPage({ path, findings: f }: PageResult, out: Out): number {
   const problems = [
     ...f.beforeConsent.map((h) => `${h.service ?? h.host} contacted BEFORE consent (${h.url})`),
     ...f.afterReject.map((h) => `${h.service ?? h.host} still contacted AFTER reject (${h.url})`),
-    ...f.cookiesBeforeConsent.map((c) => `cookie ${c} set BEFORE consent`),
+    ...f.cookiesBeforeConsent.map((c) => `cookie ${c} set BEFORE consent. If the site cannot work without it, list it under runtime.necessaryStorage in ${CONFIG_FILE}`),
     ...f.cookiesAfterReject.map((c) => `cookie ${c} present AFTER reject`),
+    ...f.afterWithdrawal.map((h) => `${h.service ?? h.host} still contacted after the visitor WITHDREW consent (${h.url})`),
+    ...f.leftAfterWithdrawal.map((k) => `${k} is still in the browser after the visitor WITHDREW consent. Add its name to "cookies" of its service under "hosts", or clear it in your own code`),
     ...f.trackerStorage.map((k) => `tracker storage ${k} set before consent or kept after reject`),
     ...f.unknownBeforeConsent.map((h) => `unknown host ${h} contacted BEFORE consent. ${CLASSIFY}`),
     ...f.unknownAfterReject.filter((h) => !f.unknownBeforeConsent.includes(h)).map((h) => `unknown host ${h} contacted AFTER reject. ${CLASSIFY}`),
@@ -68,8 +82,7 @@ function reportMissingCategories(pages: PageResult[], bannerFile: string, out: O
 function reportSummary(pages: PageResult[], dir: string, cfg: Config, out: Out): void {
   const imgHosts = [...new Set(pages.flatMap((p) => p.imageHosts))];
   if (imgHosts.length) out.log(`Image-only hosts (they see the visitor IP address and could set cookies): ${imgHosts.join(", ")}`);
-  const missing = [...new Set(pages.flatMap((p) => p.missing))];
-  if (missing.length) out.log(`runtime warning: ${missing.length} of the site's own script/style file(s) did not load, e.g. ${missing[0]}, so this result is not reliable. If the site is built for a subfolder, build it with the base path "/" for this scan, or scan the deployed site with --url.`);
+  reportUnreliable(pages, out);
   const noBanner = pages.filter((p) => !p.banner).map((p) => p.path);
   const all = (pick: (f: RuntimeFindings) => string[]) => [...new Set(pages.flatMap((p) => pick(p.findings)))];
   const services = all((f) => f.servicesAfterAccept), unknownHosts = all((f) => f.unknownAfterAccept), unknownCookies = all((f) => f.unknownCookies);

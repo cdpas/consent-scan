@@ -1,5 +1,6 @@
-import { check, generate, scan } from "./commands/build.js";
+import { generate, scan } from "./commands/build.js";
 import { option } from "./commands/args.js";
+import { check } from "./commands/check.js";
 import { init } from "./commands/init.js";
 import { migrateCommand } from "./commands/migrate.js";
 import { runtime } from "./commands/runtime.js";
@@ -13,9 +14,9 @@ const HELP = `consent-scan: find third-party scripts in your built site and gene
   consent-scan scan       list what the build loads from third parties
   consent-scan generate   write banner config, cookie table and policy (see outDir)
   consent-scan update-db  download the Open Cookie Database into consent/ (cookie names, durations); then run generate
-  consent-scan runtime    load the built pages in a browser: nothing before consent, nothing after reject, find injected scripts (needs playwright-core)
+  consent-scan runtime    load the built pages in a browser: nothing before consent, after reject or after withdrawing, find injected scripts (needs playwright-core)
   consent-scan migrate    find the places in your source files that load a service before consent and say how to change each one; --fix changes the simple ones (scripts, iframes)
-  consent-scan check      for postbuild/CI: exit 1 on unclassified or unblocked resources, or when the generated files are out of date
+  consent-scan check      for postbuild/CI: exit 1 on unclassified or unblocked resources, or when the generated files are out of date; also tests the pages in a browser when playwright-core and Chrome are there (--no-browser: never, --browser: always)
 
 Options: --dir <build folder>   --json   --file <csv> (update-db, offline)   --pages /a,/b   --max <n>   --live (runtime: let third-party requests through; default blocks and records them)   --url <https://site> (runtime: scan a deployed site)   --src <folders> (migrate: where to look, default: the whole project)   --fix (migrate)`;
 

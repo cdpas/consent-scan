@@ -148,6 +148,9 @@ export interface CodeUrl {
 const URL_TEXT = /(["'`])((?:https?:)?\/\/(?:[^"'`\s/@]{1,80}@)?[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[/?#][^"'`\s\\<>]*)?|(?:[\w-]+\.)+[a-z]{2,}(?:\/[^"'`\s\\<>]*)?)/gi;
 const LOADS_BEFORE = /(?:\.src\s*=[^;]{0,120}|["']?\bsrc["']?\s*[:,]\s*|\b(?:import|importScripts|getScript|loadScript|sendBeacon|WebSocket|EventSource)\s*\(\s*|\b(?:from|import)\s*)$/;
 const LINK_BEFORE = /href["']?\s*(?:[:,]|=(?!=))\s*\\?$/i;
+/** Inside escaped markup, as in a code sample: &lt;script src="..."&gt; */
+const SAMPLE_BEFORE = /&lt;[a-z](?:(?!&gt;)[^<>]){0,150}$/i;
+const PLACEHOLDER = /[?&]id=(?:G|GT|GTM|AW|UA|DC)-X+(?:-X+)?(?:&|$)/;
 const CREATES = /createElement(?:NS)?\s*\(/;
 const FRAME_OR_SCRIPT = /["'`](?:script|iframe)["'`]/i;
 
@@ -161,6 +164,7 @@ export function codeUrls(js: string, whole: boolean): CodeUrl[] {
     const stylesheet = () => /["'`]stylesheet["'`]/.test(code.slice(Math.max(0, m.index - 200), m.index + m[0].length + 200));
     if (LINK_BEFORE.test(before)) return stylesheet() ? [{ url: m[2]!, loads: true, css: true }] : [];
     if (/\bdata-src["'`]?\s*[:,]\s*$/.test(before)) return [{ url: m[2]!, loads: true, waits: true }];
+    if (SAMPLE_BEFORE.test(before) || PLACEHOLDER.test(m[2]!)) return []; // shown to the reader, not run
     const near = () => /\.m?js(?:[?#]|$)/i.test(m[2]!) && loader(code.slice(Math.max(0, m.index - 800), m.index + 800));
     // An address without "//" ("cdn.x.com/t.js" after a protocol): only when it cannot be a file name.
     const url = whole && /^[\w-]+(?:\.[\w-]+)+\/\S*\.js(?:[?#]|$)/i.test(m[2]!) && !/^[^/]+\.(?:m?js|css|html?|json|php)\//i.test(m[2]!) ? `//${m[2]}` : m[2]!.replace(/\/\/[^/@]*@/, "//"); // Sentry's address starts with a key

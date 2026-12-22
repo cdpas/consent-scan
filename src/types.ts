@@ -24,6 +24,8 @@ export interface Service {
   country?: string[];
   note?: string;
   /** Why the owner has to choose the category: often called necessary, but regulators or lawyers may disagree. */
+  /** Google asks for a certified consent tool before it shows personalised ads with it. */
+  personalisedAds?: boolean;
   decide?: string;
   /** Addresses of this service that are often plain links. In JavaScript they only count when the code around them loads them. */
   links?: string[];
@@ -83,7 +85,8 @@ export interface Config {
   theme: Record<string, string>;
   /** Unknown hosts that only serve <img>: "warn" lists them without failing the check, "fail" treats them like any unknown host. */
   imageHosts: "warn" | "fail";
-  runtime: { acceptSelector: string; rejectSelector: string; pages: string[]; maxPages: number; wait: number; necessaryStorage: string[] };
+  /** The browser scan. `check`: "consent-scan check" runs it too when a browser is there. */
+  runtime: { check: boolean; acceptSelector: string; rejectSelector: string; pages: string[]; maxPages: number; wait: number; necessaryStorage: string[] };
   /** detect: notice a consent manager that blocks at runtime (iubenda, Cookiebot auto mode); manual: always require markup; external: blocking is handled elsewhere. */
   blocking: "detect" | "manual" | "external";
   cookieDatabaseUrl: string;

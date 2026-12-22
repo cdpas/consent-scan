@@ -21,7 +21,7 @@ export const DEFAULT_CONFIG: Config = {
   policyUrl: "",
   theme: {},
   imageHosts: "warn",
-  runtime: { acceptSelector: '.cm__btn[data-role="all"]', rejectSelector: '.cm__btn[data-role="necessary"]', pages: [], maxPages: 6, wait: 4000, necessaryStorage: [] },
+  runtime: { check: true, acceptSelector: '.cm__btn[data-role="all"]', rejectSelector: '.cm__btn[data-role="necessary"]', pages: [], maxPages: 6, wait: 4000, necessaryStorage: [] },
   blocking: "detect",
   cookieDatabaseUrl: "https://raw.githubusercontent.com/jkwakman/Open-Cookie-Database/master/open-cookie-database.csv",
   maxCookiesPerService: 15

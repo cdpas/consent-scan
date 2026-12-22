@@ -1009,6 +1009,7 @@
  },
  {
   "id": "google-adsense",
+  "personalisedAds": true,
   "name": "Google AdSense",
   "provider": "Google Ireland Ltd",
   "category": "marketing",
@@ -2275,5 +2276,35 @@
    "US"
   ],
   "decide": "it gives each visitor an id, and experiments that measure visitors need consent"
+ },
+ {
+  "id": "google-ad-manager",
+  "name": "Google Ad Manager",
+  "provider": "Google Ireland Ltd",
+  "category": "marketing",
+  "domains": [
+   "securepubads.g.doubleclick.net",
+   "googletagservices.com/tag/js"
+  ],
+  "fingerprints": [
+   "googletag.cmd"
+  ],
+  "cookies": [
+   {
+    "name": "__gads",
+    "duration": "13 months"
+   },
+   {
+    "name": "__gpi",
+    "duration": "13 months"
+   }
+  ],
+  "purpose": "shows advertising and measures ad performance",
+  "policyUrl": "https://policies.google.com/technologies/ads",
+  "country": [
+   "IE",
+   "US"
+  ],
+  "personalisedAds": true
  }
 ]

@@ -8,7 +8,7 @@ import type { Category, Config } from "../types.js";
 export type Rules = Partial<Pick<Config, "hosts" | "services" | "ignore">> & { necessaryStorage?: string[] };
 
 /** What the browser did in one scenario (nothing chosen, accepted all, rejected all). */
-export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[]; storage?: string[]; waitingCategories?: string[]; missing?: string[] }
+export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[]; storage?: string[]; waitingCategories?: string[]; missing?: string[]; /** The same page after the visitor took the consent back. */ withdrawn?: Observation }
 
 export interface HostInfoRt { host: string; service?: string; category?: Category; url?: string }
 export interface RuntimeFindings {
@@ -16,6 +16,8 @@ export interface RuntimeFindings {
   beforeConsent: HostInfoRt[];
   /** Non-necessary third parties still contacted after "reject all". */
   afterReject: HostInfoRt[];
+  /** Non-necessary third parties contacted after the visitor withdrew consent. */
+  afterWithdrawal: HostInfoRt[];
   /** Hosts nobody classified yet, contacted before a choice or after reject. Nobody can say that they need no consent, so they count as problems. */
   unknownBeforeConsent: string[];
   unknownAfterReject: string[];
@@ -29,6 +31,8 @@ export interface RuntimeFindings {
   cookiesBeforeConsent: string[];
   /** Cookies that remain after reject. */
   cookiesAfterReject: string[];
+  /** Cookies and storage of trackers that remain after withdrawing. */
+  leftAfterWithdrawal: string[];
   servicesAfterAccept: string[];
   /** localStorage/sessionStorage keys of known non-necessary services before consent or after reject (violation, like cookies). */
   trackerStorage: string[];
@@ -77,8 +81,9 @@ const TRACKER_STORAGE = /^(_hj|_cl[ks]|_ga|_fb|_tt|_pin|_uet|amplitude|mp_|ajs_)
 export function analyze(before: Observation, accepted: Observation, rejected: Observation, firstParty: string[], rules: Rules = {}): RuntimeFindings {
   const cookies = cookieRules(rules);
   const known = (name: string) => cookies.some((c) => c.re.test(name));
-  const necessary = (name: string) => cookies.some((c) => c.necessary && c.re.test(name));
-  const okStorage = [...(rules.necessaryStorage ?? []), ...FRAMEWORK_STORAGE].map(globRegExp);
+  const okOwn = (rules.necessaryStorage ?? []).map(globRegExp);
+  const okStorage = [...okOwn, ...FRAMEWORK_STORAGE.map(globRegExp)];
+  const necessary = (name: string) => cookies.some((c) => c.necessary && c.re.test(name)) || okOwn.some((re) => re.test(name));
   const key = (k: string) => k.replace(/^(local|session):/, "");
   // Known services (Hotjar, Clarity, GA, ...) also keep their ids in storage, under the cookie's name.
   const tracker = (name: string) => cookies.some((c) => !c.necessary && c.re.test(name)) || (TRACKER_STORAGE.test(name) && !necessary(name));
@@ -89,6 +94,8 @@ export function analyze(before: Observation, accepted: Observation, rejected: Ob
   return {
     beforeConsent: needsConsent(b),
     afterReject: needsConsent(r),
+    afterWithdrawal: needsConsent(thirdParties(accepted.withdrawn?.requests ?? [], firstParty, rules)),
+    leftAfterWithdrawal: unique([...(accepted.withdrawn?.cookies ?? []).filter((c) => !necessary(c)), ...(accepted.withdrawn?.storage ?? []).filter((k) => tracker(key(k)))]),
     unknownBeforeConsent: unknown(b),
     unknownAfterReject: unknown(r),
     unknownAfterAccept: unknown(a),
@@ -105,5 +112,5 @@ export function analyze(before: Observation, accepted: Observation, rejected: Ob
 const unique = (l: string[]): string[] => [...new Set(l)];
 
 export function hasViolations(f: RuntimeFindings): boolean {
-  return f.beforeConsent.length > 0 || f.afterReject.length > 0 || f.cookiesBeforeConsent.length > 0 || f.cookiesAfterReject.length > 0 || f.trackerStorage.length > 0 || f.unknownBeforeConsent.length > 0 || f.unknownAfterReject.length > 0;
+  return f.beforeConsent.length > 0 || f.afterReject.length > 0 || f.cookiesBeforeConsent.length > 0 || f.cookiesAfterReject.length > 0 || f.trackerStorage.length > 0 || f.afterWithdrawal.length > 0 || f.leftAfterWithdrawal.length > 0 || f.unknownBeforeConsent.length > 0 || f.unknownAfterReject.length > 0;
 }

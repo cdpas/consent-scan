@@ -28,7 +28,7 @@ before(async () => {
   mkdirSync(join(site, "vendor"), { recursive: true });
   for (const f of ["cookieconsent.css", "cookieconsent.esm.js"]) cpSync(join(PKG_ROOT, "node_modules/vanilla-cookieconsent/dist", f), join(site, "vendor", f));
   const services = Object.fromEntries(["ga4", "mixpanel", "meta-pixel", "youtube"].map((id) => [id, { include: true }]));
-  writeFileSync(join(root, "consent.config.json"), JSON.stringify({ siteUrl: "https://shop.test", buildDir: "site", outDir: "site/consent", controller: { name: "Shop", address: "Street 1", email: "me@shop.test" }, services }));
+  writeFileSync(join(root, "consent.config.json"), JSON.stringify({ siteUrl: "https://shop.test", buildDir: "site", outDir: "site/consent", controller: { name: "Shop", address: "Street 1", email: "me@shop.test" }, runtime: { pages: ["/"], wait: 800 }, services }));
   const quiet = { log() {}, error() {} };
   writeFileSync(join(site, "video.html"), "<p>video</p>");
   await main(["generate"], root, quiet);
@@ -38,7 +38,7 @@ before(async () => {
 <script type="module" src="/consent/init.js"></script></head><body>${BODY}</body></html>`;
   writeFileSync(join(site, "index.html"), page(readFileSync(join(site, "consent/head.html"), "utf8")));
   await main(["generate"], root, quiet);
-  assert.equal(await main(["check"], root, quiet), 0);
+  assert.equal(await main(["check", "--no-browser"], root, quiet), 0);
   server = await serve(site);
 });
 
@@ -92,4 +92,45 @@ test("browser: accept starts everything, withdrawing clears cookies and browser 
   await page.waitForTimeout(300);
   assert.deepEqual(await state(page), { ...NOTHING, stored: ["cart"] });
   assert.deepEqual(errors, []);
+});
+
+/** `check` on a page with this body, on the same site. */
+async function checkPage(body: string): Promise<{ code: number; text: string }> {
+  const index = join(site, "index.html");
+  const page = readFileSync(index, "utf8");
+  const lines: string[] = [];
+  const out = { log: (s: string) => lines.push(s), error: (s: string) => lines.push(s) };
+  writeFileSync(index, page.replace(BODY, body));
+  try { return { code: await main(["check", "--browser"], root, out), text: lines.join("\n") }; } finally { writeFileSync(index, page); }
+}
+const app = (js: string) => { writeFileSync(join(site, "app.js"), js); return '<h1>App</h1><script type="module" src="/app.js"></script>'; };
+const frame = 'const f=document.createElement("iframe");f.src="https://www.youtube.com/embed/x";document.body.append(f)';
+
+test("browser: check opens the pages and says so", { skip }, async () => {
+  const r = await checkPage(BODY);
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.text, /Tested in a browser: 1 page\(s\): nothing before consent, after reject or after withdrawing/);
+});
+
+test("browser: code that waits in a way the files do not show passes, code that does not wait fails", { skip }, async () => {
+  const config = join(root, "consent.config.json");
+  const before = readFileSync(config, "utf8");
+  const cfg = JSON.parse(before);
+  writeFileSync(config, JSON.stringify({ ...cfg, services: { ...cfg.services, youtube: { category: "embedded-media" } } })); // not the owner's word: the browser has to show it
+  try {
+    const waits = await checkPage(app(`let ok=false;function draw(){if(ok){${frame}}}window.consentScan.whenAllowed("embedded-media",()=>{ok=true;draw()})`));
+    assert.equal(waits.code, 0, waits.text);
+    const early = await checkPage(app(frame));
+    assert.equal(early.code, 1);
+    assert.match(early.text, /youtube contacted BEFORE consent/);
+  } finally { writeFileSync(config, before); }
+});
+
+test("browser: a lazy loader that ignores consent, and data that stays after withdrawing", { skip }, async () => {
+  const lazy = await checkPage('<div style="height:3000px"></div><iframe data-src="https://www.youtube.com/embed/x"></iframe>' + app(`addEventListener("scroll",()=>{const f=document.querySelector("iframe");f.src=f.dataset.src},{once:true})`));
+  assert.equal(lazy.code, 1);
+  assert.match(lazy.text, /youtube contacted BEFORE consent/);
+  const left = await checkPage(app(`window.consentScan.whenAllowed("analytics",()=>{document.cookie="visitor=1;path=/"})`));
+  assert.equal(left.code, 1);
+  assert.match(left.text, /visitor is still in the browser after the visitor WITHDREW consent/);
 });
