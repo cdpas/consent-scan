@@ -10,6 +10,7 @@ export const DEFAULT_CONFIG: Config = {
   siteUrl: "https://example.com",
   buildDir: "",
   languages: ["en"],
+  bannerLanguage: "browser",
   i18nDir: "",
   outDir: "consent",
   controller: { name: "Your company", address: "Your address", email: "privacy@example.com" },
@@ -22,7 +23,7 @@ export const DEFAULT_CONFIG: Config = {
   policyUrl: "",
   theme: {},
   imageHosts: "warn",
-  runtime: { check: true, acceptSelector: '.cm__btn[data-role="all"]', rejectSelector: '.cm__btn[data-role="necessary"]', pages: [], maxPages: 6, wait: 3000, necessaryStorage: [] },
+  runtime: { check: true, acceptSelector: '.cm__btn[data-role="all"]', rejectSelector: '.cm__btn[data-role="necessary"]', pages: [], maxPages: 10, wait: 3000, necessaryStorage: [] },
   blocking: "detect",
   cookieDatabaseUrl: "https://raw.githubusercontent.com/jkwakman/Open-Cookie-Database/master/open-cookie-database.csv",
   maxCookiesPerService: 15
@@ -48,6 +49,7 @@ function configMistakes(user: Partial<Config>): string[] {
     .filter(([k, v]) => !/^[$_]/.test(k) && (v?.category === undefined ? required : !(CATEGORIES as string[]).includes(v.category)))
     .map(([k, v]) => `"${k}" under "${where}" has ${v?.category === undefined ? "no category" : `the category "${v.category}"`}. Use one of: ${CATEGORIES.join(", ")}.`);
   return [
+    ...(["browser", "page", undefined].includes(user.bannerLanguage) ? [] : ['"bannerLanguage" can be "browser" or "page".']),
     ...unknown(user, [...Object.keys(DEFAULT_CONFIG), "consentLog"], ""),
     ...unknown(user.runtime, Object.keys(DEFAULT_CONFIG.runtime), ' under "runtime"'),
     ...unknown(user.consentLog, ["endpoint", "php", "cloudflare", "keepMonths", "ipHeader"], ' under "consentLog"'),

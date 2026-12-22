@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { appendFile } from "node:fs/promises";
 
 const PORT = Number(process.env.PORT || 8787);
+const HOST = process.env.HOST || "127.0.0.1"; // only your own proxy reaches it, and the limit per address relies on that proxy
 const FILE = process.env.LOG_FILE || "consent-log.jsonl";
 const ALLOWED = (process.env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
 const MAX_BODY = 4096;
@@ -51,4 +52,4 @@ createServer((req, res) => {
       res.writeHead(204); res.end();
     } catch { res.writeHead(400); res.end(); }
   });
-}).listen(PORT, () => console.log(`consent log on :${PORT} -> ${FILE}`));
+}).listen(PORT, HOST, () => console.log(`consent log on :${PORT} -> ${FILE}`));

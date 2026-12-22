@@ -38,6 +38,16 @@ export function closingBracket(s: string, i: number): number {
   return -1;
 }
 
+/** Offset of the "}" that ends the block around i, or -1 at the top level. */
+function blockEnd(s: string, i: number): number {
+  for (let depth = 0; i < s.length; i++) {
+    i = skipText(s, i);
+    if (s[i] === "{") depth++;
+    else if (s[i] === "}" && !depth--) return i;
+  }
+  return -1;
+}
+
 /** The code with its comments blanked out, and also with its strings blanked out. Works on minified files. */
 function readCode(js: string): { code: string; names: string } {
   const code: string[] = [], names: string[] = [];
@@ -82,7 +92,9 @@ type Range = readonly [from: number, to: number];
 const inside = (i: number, ranges: Range[]): boolean => ranges.some(([a, b]) => i >= a && i < b);
 const NAME = /(?<![\w$.])[A-Za-z_$][\w$]*/g;
 /** if (consentScan.allowed("analytics")) { ... } */
-const IF_ALLOWED = /\bif\s*\(\s*(?:window\s*\.\s*)?consentScan\s*(?:\?\s*)?\.\s*allowed\s*(?:\?\s*\.\s*)?\(\s*["'`]([\w-]+)["'`]\s*\)\s*\)\s*\{/g;
+const IF_ALLOWED = /\bif\s*\(\s*(?:(?:window\s*\.\s*)?consentScan\s*&&\s*)?(?:window\s*\.\s*)?consentScan\s*(?:\?\s*)?\.\s*allowed\s*(?:\?\s*\.\s*)?\(\s*["'`]([\w-]+)["'`]\s*\)\s*\)\s*\{/g;
+/** if (!consentScan.allowed("analytics")) return; : the rest of the function waits. */
+const UNLESS_ALLOWED = /\bif\s*\(\s*(?:!\s*(?:window\s*\.\s*)?consentScan\s*\|\|\s*)?!\s*(?:window\s*\.\s*)?consentScan\s*(?:\?\s*)?\.\s*allowed\s*(?:\?\s*\.\s*)?\(\s*["'`]([\w-]+)["'`]\s*\)\s*\)\s*(?:return\b[^;{}\n]*[;\n]|\{\s*return\b[^;{}]*;?\s*\})/g;
 /** consentScan.whenAllowed(...), also after `const cs = consentScan` or `const { whenAllowed } = consentScan`. */
 const WAITS = /(?<![\w$])whenAllowed\s*(?:\?\s*\.\s*)?\(/g;
 
@@ -150,6 +162,10 @@ export function splitWaiting(js: string): { rest: string; waiting: { text: strin
     const end = closingBracket(code, m.index + m[0].length - 1);
     if (end > 0) calls.push({ range: [m.index, end], category: m[1]! });
   }
+  for (const m of code.matchAll(UNLESS_ALLOWED)) {
+    const from = m.index + m[0].length, end = blockEnd(code, from);
+    if (end > 0) calls.push({ range: [from, end], category: m[1]! });
+  }
   if (!calls.length) return { rest: js, waiting: [] };
   const ranges: Range[] = calls.map((c) => c.range);
   const parts = calls.map((c) => ({ category: c.category, ranges: [c.range] }));
@@ -181,7 +197,7 @@ export function splitWaiting(js: string): { rest: string; waiting: { text: strin
 /** Data written as a script (Next.js, Nuxt, window.X = {...}): it calls nothing, so the addresses in it load nothing. */
 export function isDataOnly(js: string): boolean {
   const code = readCode(js).names.replace(/\(?\s*(?:self|window)\.__next_f\s*(?:=[^;()]*)?\)?\s*\.\s*push\s*\(/g, "[").replace(/\b(?:JSON\.parse|Object\.freeze)\s*\(/g, "[");
-  return !/[\w$)\]]\s*\(|`/.test(code) && !/\.\s*(?:src|href|innerHTML)\s*=/.test(code);
+  return !/[\w$)\]]\s*\(|`/.test(code) && !/(?:^|[;}\n])\s*(?:import|export)\b/.test(code) && !/\.\s*(?:src|href|innerHTML)\s*=/.test(code);
 }
 
 /** Going to another page is not loading from it: location = "...", window.open("..."). */
@@ -200,7 +216,7 @@ export interface CodeUrl {
 
 /** A host can start with a part that code fills in: "https://{s}.tile.example.org", `https://${region}.example.com`. */
 const FILLED_IN = /\/\/(?:\$?\{[^{}"'`\s]{1,60}\}[.-]?)+/;
-const URL_TEXT = /(["'`])((?:https?:)?\/\/(?:[^"'`\s/@]{1,80}@)?(?:\$?\{[^{}"'`\s]{1,60}\}[.-]?)*[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[/?#][^"'`\s\\<>]*)?|\.?(?:[\w-]+\.)+[a-z]{2,}(?:\/[^"'`\s\\<>]*)?)/gi;
+const URL_TEXT = /(["'`])((?:(?:https?|wss?):)?\/\/(?:[^"'`\s/@]{1,80}@)?(?:\$?\{[^{}"'`\s]{1,60}\}[.-]?)*[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[/?#][^"'`\s\\<>]*)?|\.?(?:[\w-]+\.)+[a-z]{2,}(?:\/[^"'`\s\\<>]*)?)/gi;
 /** Unquoted, in styles written in code: @import url(https://...). */
 const STYLE_URL = /(?:(@import)\s+)?\burl\(\s*((?:https?:)?\/\/[^"'`()\s\\$]+)\s*\)/gi;
 const LOADS_BEFORE = /(?:\.src\s*=[^;]{0,120}|["']?\bsrc["']?\s*[:,]\s*|\b(?:import|importScripts|getScript|loadScript|sendBeacon|WebSocket|EventSource)\s*\(\s*|\b(?:from|import)\s*)$/;
@@ -228,7 +244,7 @@ export function codeUrls(js: string, whole: boolean): CodeUrl[] {
     if (SAMPLE_BEFORE.test(before) || PLACEHOLDER.test(m[2]!)) return []; // shown to the reader, not run
     const near = () => /\.m?js(?:[?#]|$)/i.test(m[2]!) && loader(code.slice(Math.max(0, m.index - 800), m.index + 800));
     // An address without "//" ("cdn.x.com/t.js" after a protocol): only when it cannot be a file name.
-    const url = whole && /^\.?[\w-]+(?:\.[\w-]+)+\/\S*\.js(?:[?#]|$)/i.test(m[2]!) && !/^[^/]+\.(?:m?js|css|html?|json|php)\//i.test(m[2]!) ? `//${m[2]!.replace(/^\./, "")}` : m[2]!.replace(/\/\/[^/@]*@/, "//").replace(FILLED_IN, "//"); // Sentry's address starts with a key
+    const url = whole && /^\.?[\w-]+(?:\.[\w-]+)+\/\S*\.js(?:[?#]|$)/i.test(m[2]!) && !/^[^/]+\.(?:m?js|css|html?|json|php)\//i.test(m[2]!) ? `//${m[2]!.replace(/^\./, "")}` : m[2]!.replace(/\/\/[^/@]*@/, "//").replace(FILLED_IN, "//").replace(/^ws(?=s?:)/i, "http"); // Sentry's address starts with a key
     return [{ url, loads: LOADS_BEFORE.test(before) || all || near() }];
   })];
 }

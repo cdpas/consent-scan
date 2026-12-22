@@ -101,7 +101,7 @@ const CLASSIFY = `Add it under "hosts" in ${CONFIG_FILE}: "category": "necessary
 /** Problems (counted) and warnings of one page. */
 function reportPage({ path, findings: f }: PageResult, out: Out): number {
   const problems = [
-    ...f.beforeConsent.map((h) => `${h.service ?? h.host} contacted BEFORE consent${h.phone ? ", on a phone" : ""} (${h.url})`),
+    ...f.beforeConsent.map((h) => `${h.service ?? h.host} contacted BEFORE consent${h.phone ? ", on a phone" : h.click ? ", when the visitor presses a button or sends a form" : ""} (${h.url})`),
     ...f.afterReject.map((h) => `${h.service ?? h.host} still contacted AFTER reject (${h.url})`),
     ...f.cookiesBeforeConsent.map((c) => `cookie ${c} set BEFORE consent. If the site cannot work without it, list it under runtime.necessaryStorage in ${CONFIG_FILE}`),
     ...f.cookiesAfterReject.map((c) => `cookie ${c} present AFTER reject`),

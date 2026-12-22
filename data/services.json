@@ -1828,6 +1828,45 @@
   ]
  },
  {
+  "id": "mapbox",
+  "name": "Mapbox",
+  "provider": "Mapbox, Inc.",
+  "category": "embedded-media",
+  "domains": [
+   "api.mapbox.com",
+   "events.mapbox.com",
+   "tiles.mapbox.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "mapbox.eventData*"
+   }
+  ],
+  "purpose": "shows maps",
+  "policyUrl": "https://www.mapbox.com/legal/privacy",
+  "country": [
+   "US"
+  ]
+ },
+ {
+  "id": "adobe-fonts",
+  "name": "Adobe Fonts",
+  "provider": "Adobe Inc.",
+  "category": "preferences",
+  "domains": [
+   "use.typekit.net",
+   "p.typekit.net"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "loads fonts from Adobe servers, which receive the visitor IP address",
+  "policyUrl": "https://www.adobe.com/privacy/policy.html",
+  "country": [
+   "US"
+  ]
+ },
+ {
   "id": "sentry",
   "name": "Sentry",
   "provider": "Functional Software Inc.",

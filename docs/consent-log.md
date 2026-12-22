@@ -74,6 +74,6 @@ Two more templates:
 - [`templates/consent-log/cloudflare-worker`](../templates/consent-log/cloudflare-worker): a separate Cloudflare Worker, for a site on another host
   or one log for several sites, with lookup by consent id.
 - [`templates/consent-log/node`](../templates/consent-log/node/server.mjs): a dependency-free Node server that appends
-  JSON Lines, for a site that already has a server.
+  JSON Lines, for a site that already has a server. It listens on `127.0.0.1`, so put your HTTPS proxy in front (or set `HOST`, for example in Docker): the limit per address needs the address that the proxy adds.
 
 Any other backend works too: accept a `POST` with a JSON body (sent as `text/plain`) and store it.

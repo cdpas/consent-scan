@@ -70,6 +70,8 @@ export interface Config {
   siteUrl: string;
   buildDir: string;
   languages: string[];
+  /** Which language the banner shows: the one of the visitor's browser, or the one of the page (<html lang>). */
+  bannerLanguage: "browser" | "page";
   i18nDir: string;
   outDir: string;
   controller: { name: string; address: string; email: string };

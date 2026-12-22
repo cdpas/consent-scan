@@ -4,7 +4,7 @@ import { esc, serviceRows } from "./policy.js";
 import { globSource } from "./text.js";
 import type { Category, Config, Result, Strings } from "./types.js";
 
-type BannerOptions = Partial<Pick<Config, "maxCookiesPerService" | "controller" | "policyUrl">>;
+type BannerOptions = Partial<Pick<Config, "maxCookiesPerService" | "controller" | "policyUrl" | "bannerLanguage">>;
 
 /** The first text visitors read: which categories the site uses and where the policy is. */
 function bannerText(t: Strings, lang: string, optional: Category[], policyUrl: BannerOptions["policyUrl"]): string {
@@ -37,7 +37,7 @@ export function bannerConfig(result: Result, strings: Record<string, Strings>, c
     };
   }
   const langs = Object.keys(strings);
-  return { categories, language: { default: langs[0], autoDetect: "browser", translations } };
+  return { categories, language: { default: langs[0], autoDetect: cfg?.bannerLanguage === "page" ? "document" : "browser", translations } };
 }
 
 /** The services of one category, shown inside its section of the preferences window: what it is and which cookies. */
@@ -110,7 +110,7 @@ const w = window;
 
 // Our own texts, in the language the banner shows: the browser's, or else the first one.
 const TEXTS = ${JSON.stringify(texts)};
-const LANGUAGE = (navigator.languages || [navigator.language]).flatMap((l) => [l, l.slice(0, 2)]).find((l) => l in TEXTS) || Object.keys(TEXTS)[0];
+const LANGUAGE = (config.language.autoDetect === "document" ? [document.documentElement.lang] : navigator.languages || [navigator.language]).flatMap((l) => [l, l.slice(0, 2)]).find((l) => l in TEXTS) || Object.keys(TEXTS)[0];
 const text = TEXTS[LANGUAGE];
 
 // Tags that wait for consent. Inline scripts in <head> can register before this module has loaded:
@@ -164,12 +164,17 @@ w.consentScan = {
 for (const [c, f] of early) whenAllowed(c, f);
 
 // Embeds: <iframe data-src="..." data-category="embedded-media"> gets its src only after consent.
+const started = new WeakMap(); // the address each embed got from here
 function embeds() {
-  document.querySelectorAll("iframe[data-src]:not([src])").forEach((f) => {
+  // A notice whose embed is gone (v-if, page changes).
+  document.querySelectorAll(".consent-scan-embed").forEach((box) => { if (!box.nextElementSibling || !box.nextElementSibling.matches("iframe[data-src]")) box.remove(); });
+  document.querySelectorAll("iframe[data-src]").forEach((f) => {
+    if (f.hasAttribute("src") && (!started.has(f) || started.get(f) === f.getAttribute("data-src"))) return;
     const prev = f.previousElementSibling;
     const marked = prev && prev.classList.contains("consent-scan-embed");
     if (allowed(f.getAttribute("data-category") || "embedded-media")) {
       f.setAttribute("src", f.getAttribute("data-src"));
+      started.set(f, f.getAttribute("data-src"));
       if (marked) prev.remove();
     } else if (!marked) {
       const box = document.createElement("div");
@@ -186,14 +191,14 @@ function embeds() {
 let embedTimer = 0;
 function scheduleEmbeds() { clearTimeout(embedTimer); embedTimer = setTimeout(() => { keepBanner(); embeds(); }, 50); }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", embeds); else embeds();
-new MutationObserver(scheduleEmbeds).observe(document.documentElement, { childList: true, subtree: true });
+new MutationObserver(scheduleEmbeds).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-src"] });
 
 // Page changes without a reload (Astro ClientRouter, Turbo, ...) replace <body>: put the banner and the cookie button back.
 const root = document.documentElement;
 const OPEN = { consentModal: "show--consent", preferencesModal: "show--preferences" };
 const open = new Set();
 let banner = null, cookieButton = null;
-w.addEventListener("cc:onModalShow", (e) => { open.add(OPEN[e.detail.modalName]); keepBanner(); });
+w.addEventListener("cc:onModalShow", (e) => { open.add(OPEN[e.detail.modalName]); keepBanner(); if (banner) banner.lang = LANGUAGE; });
 w.addEventListener("cc:onModalHide", (e) => { open.delete(OPEN[e.detail.modalName]); });
 function keepBanner() {
   banner = document.querySelector("#cc-main") || banner;

@@ -8,9 +8,9 @@ import type { Category, Config } from "../types.js";
 export type Rules = Partial<Pick<Config, "hosts" | "services" | "ignore">> & { necessaryStorage?: string[] };
 
 /** What the browser did in one scenario (nothing chosen, accepted all, rejected all). */
-export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[]; storage?: string[]; waitingCategories?: string[]; missing?: string[]; notFound?: boolean; tooEarly?: boolean; /** Why the page did not open. */ failed?: string; /** Optional categories of our banner. */ categories?: string[]; /** The same, on a phone. */ phone?: Observation; /** The same page after the visitor took the consent back. */ withdrawn?: Observation }
+export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[]; storage?: string[]; waitingCategories?: string[]; missing?: string[]; notFound?: boolean; tooEarly?: boolean; scriptError?: string; /** Requests after buttons were pressed and forms sent, without a choice. */ clicked?: string[]; /** Why the page did not open. */ failed?: string; /** Optional categories of our banner. */ categories?: string[]; /** The same, on a phone. */ phone?: Observation; /** The same page after the visitor took the consent back. */ withdrawn?: Observation }
 
-export interface HostInfoRt { host: string; service?: string; category?: Category; url?: string; /** Seen on the phone screen only. */ phone?: boolean }
+export interface HostInfoRt { host: string; service?: string; category?: Category; url?: string; /** Seen on the phone screen only. */ phone?: boolean; /** Seen after a click or a sent form. */ click?: boolean }
 export interface RuntimeFindings {
   /** Non-necessary third parties contacted before the visitor chose anything. */
   beforeConsent: HostInfoRt[];
@@ -105,6 +105,8 @@ export function analyze(before: Observation, accepted: Observation, rejected: Ob
   const [b, a, r] = [before, accepted, rejected].map((o) => thirdParties(o.requests, firstParty, rules)) as [HostInfoRt[], HostInfoRt[], HostInfoRt[]];
   const onPhone = thirdParties(before.phone?.requests ?? [], firstParty, rules).filter((h) => !b.some((x) => x.host === h.host && x.service === h.service));
   b.push(...onPhone.map((h) => ({ ...h, phone: true })));
+  // A visitor who presses "play" or "chat" asks for it. Nobody asks for statistics and advertising.
+  b.push(...thirdParties(before.clicked ?? [], firstParty, rules).filter((h) => (h.category === "analytics" || h.category === "marketing") && !b.some((x) => x.service === h.service)).map((h) => ({ ...h, click: true })));
   const early = { requests: [...before.requests, ...before.phone?.requests ?? []], cookies: unique([...before.cookies, ...before.phone?.cookies ?? []]), storage: unique([...before.storage ?? [], ...before.phone?.storage ?? []]) };
   // One name can belong to services of several categories.
   const onlyOf = (category: string, name: string) => { const rules = cookies.filter((c) => c.re.test(name)); return rules.length > 0 && rules.every((c) => c.category === category); };

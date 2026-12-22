@@ -237,3 +237,17 @@ test("rarer tags and attributes that load at once", () => {
   assert.deepEqual([hosts(pictures), pictures.images.map((i) => i.host).sort()], [[], ["b.other.example", "i.other.example", "s.other.example"]]);
   assert.deepEqual(hosts(page(`<div x-init="var s=document.createElement('script');s.src='${UNKNOWN}';document.head.append(s)"></div>`)), ["cdn.leadtracker.example"]);
 });
+
+test("early returns and guards wait, module imports and sockets load, page data does not", () => {
+  for (const js of [
+    `if(window.consentScan&&consentScan.allowed("analytics")){${load(GA)}}`,
+    `(function(){if(!consentScan.allowed("analytics"))return;${load(GA)}})()`,
+    `(function(){if(!window.consentScan||!window.consentScan.allowed("analytics")){return;}${load(GA)}})()`,
+  ]) assert.deepEqual(open(inline(js)), [], js);
+  assert.deepEqual(open(inline(`(function(){if(!consentScan.allowed("analytics"))return;go()})();${load(GA)}`)), ["ga4"]);
+  assert.deepEqual(open(inline(`(function(){if(consentScan.allowed("analytics"))return;${load(GA)}})()`)), ["ga4"]);
+  assert.deepEqual(open(page('<script type="module">import "https://connect.facebook.net/en_US/fbevents.js";</script>')), ["meta-pixel"]);
+  assert.deepEqual(hosts(inline('new WebSocket("wss://live.leadtracker.example/s")')), ["live.leadtracker.example"]);
+  const data = inline(`window.__DATA__={html:"<iframe src='https://www.youtube.com/embed/x'></iframe>"}`);
+  assert.deepEqual([open(data), hosts(data)], [[], []]);
+});

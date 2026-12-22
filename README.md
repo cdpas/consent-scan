@@ -25,6 +25,10 @@ In the browser, visitors are asked again when you add a service, and marketing s
   <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/check.png" alt="The postbuild check fails the build when a tracker loads before consent" width="80%">
 </p>
 
+**Made for** personal sites and small and medium businesses: a static site or a single-page app with the usual analytics, pixels, videos, maps and fonts.
+**Not for** sites that sell personalised ads (they need a [certified tool](docs/ads.md)), or that need audited consent records, a legal team's sign-off or many languages out of the box.
+A page that a server makes (WordPress, PHP) can use the banner, but the build check needs built files: use [`runtime --url`](docs/browser-check.md) there.
+
 > Status: early version (0.x). The generated policy text is a template built from what
 > was detected. It is not legal advice, review it before publishing.
 
@@ -103,7 +107,7 @@ Yarn 2+ does not run `post...` scripts: use `"build": "<your build> && consent-s
 
 ## What the check sees
 
-It reads the tags, inline scripts and stylesheets of your pages and the addresses in your JavaScript files, and compares them with 87 known services.
+It reads the tags, inline scripts and stylesheets of your pages and the addresses in your JavaScript files, and compares them with 89 known services.
 Then, with a browser, it opens the pages: before a choice, after "accept all", after "reject all", after withdrawing, and with each category switched off.
 
 An unknown host that is clearly loaded fails the build until you classify it. One that is only mentioned in your code can be a link or a tracker:

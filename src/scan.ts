@@ -95,7 +95,7 @@ export function scanHtml(html: string, file = ""): Resource[] {
       const parts = scriptResources(file, inline, attrs);
       found.push(...parts);
       // Tags inside running code count too (document.write("<iframe ...")), unless the code waits.
-      for (const p of parts) if (p.inline && !p.blocked) found.push(...scanHtml(p.inline, file));
+      for (const p of parts) if (p.inline && !p.blocked && !isDataOnly(p.inline)) found.push(...scanHtml(p.inline, file));
       continue;
     }
     // A page written inside the tag: <iframe srcdoc="..."> wins over src.

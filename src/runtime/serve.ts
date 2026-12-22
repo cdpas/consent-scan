@@ -1,11 +1,27 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { slashes } from "../text.js";
 
 const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon" };
 
+/**
+ * The folder the site is built for ("/repo" on GitHub Pages), or "" for the root of a domain: the page asks for
+ * /repo/assets/app.js, and the build has assets/app.js.
+ */
+export function basePathOf(dir: string): string {
+  const page = join(dir, "index.html");
+  const html = existsSync(page) ? readFileSync(page, "utf8") : "";
+  for (const m of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)\s*=\s*["']?(\/[^/"'\s>][^"'\s>?#]*)/gi)) {
+    const parts = m[1]!.split("/").slice(1);
+    if (!extname(m[1]!) || existsSync(join(dir, m[1]!))) continue;
+    for (let n = 1; n < parts.length; n++) if (existsSync(join(dir, ...parts.slice(n)))) return "/" + parts.slice(0, n).join("/");
+  }
+  return "";
+}
+
 /** Tiny static server for the build folder, so no deployed site is needed. */
-export function serve(dir: string): Promise<{ url: string; close: () => void }> {
+export function serve(dir: string, basePath = ""): Promise<{ url: string; close: () => void }> {
   const text = (name: string) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : undefined);
   const hasErrorPage = text("404.html") !== undefined && text("404.html") !== text("index.html"); // then it is not a single-page app (some have a copy of the shell as 404.html)
   return new Promise((resolve) => {
@@ -13,7 +29,8 @@ export function serve(dir: string): Promise<{ url: string; close: () => void }> 
       let p: string;
       try { p = normalize(decodeURIComponent((req.url || "/").split("?")[0]!)).replace(/^(\.\.[/\\])+/, ""); }
       catch { res.writeHead(400); res.end("bad address"); return; } // a stray "%" in a link
-      let f = join(dir, p);
+      const inside = basePath && slashes(p).startsWith(`${basePath}/`) ? p.slice(basePath.length) : p;
+      let f = join(dir, inside);
       if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
       if (!existsSync(f)) { const h = f + ".html"; if (existsSync(h)) f = h; }
       if (!existsSync(f) && !extname(p)) {

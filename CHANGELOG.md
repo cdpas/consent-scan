@@ -11,7 +11,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **The visitor's choice for Microsoft**: `init.js` tells Microsoft Advertising (UET consent mode) and Clarity (`consentv2`), when the site uses them. Run `npm run consent:build` to get it.
 - **Consent log on Cloudflare with one setting**: `"consentLog": { "cloudflare": true }` writes `functions/consent-log.js` for Cloudflare Pages, with the same checks and limits as the PHP version. The separate Worker uses the same code, and makes its own tables.
 - `consent-scan stats`: how many visitors accept, reject or choose, from the files of the consent log.
-- Amazon Ads tag, New Relic and StatCounter: 87 known services.
+- Amazon Ads tag, New Relic, StatCounter, Mapbox and Adobe Fonts: 89 known services.
+- `"bannerLanguage": "page"`: the banner follows `<html lang>` instead of the browser. The banner always has a `lang` attribute now.
 - The browser check also looks at a phone screen, at pages behind `#/` links, and at what a page sends when the visitor leaves.
 
 ### Changed (a build that passed can fail now)
@@ -19,9 +20,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **Withdrawing is tested on every page** where something loads after consent, not only on the first. Storage with an unknown name that stays is a warning.
 - **`runtime --url` for a site that does not open stops with code 2.** It said "ok" before. A page that does not open during the scan is a problem.
 - `whenAllowed("analytics", (function () { ... })())` counts as not waiting: the function runs at once.
-- The Node log template accepts only what the banner sends, like the PHP and Cloudflare versions.
+- **The browser clears a service only when the pages really ran.** Before, a tracker that did not load because a script was missing or stopped with an error became a note, and the check passed.
+- The check presses buttons and sends forms in the built pages: an analytics or marketing service that starts then needs consent too.
+- The check opens up to 10 pages instead of 6, and those with other scripts or embeds first.
+- The Node log template listens on `127.0.0.1` unless `HOST` is set, and accepts only what the banner sends, like the PHP and Cloudflare versions.
 
 ### Fixed
+- Sites built for a subfolder (`/repo/` on GitHub Pages) are served in that folder, so their scripts run in the check. Hosts under `ignore` may load, for example jQuery from a CDN.
+- **Embeds follow a changed `data-src`** (galleries in Vue or React), and the notice goes when its embed goes. Run `npm run consent:build` to get it.
+- `if (window.consentScan && consentScan.allowed("..."))` and `if (!consentScan.allowed("...")) return;` count as waiting. Markup in page data (`window.__DATA__ = {...}`) loads nothing.
+- Found now: `<script type="module">` with only imports, and `wss://` addresses.
 - False alarm for maps: the picture tiles of OpenStreetMap that your code loads after consent pass, in the browser or with `"include": true`.
 - Found now: `https://{s}.tile.openstreetmap.org`, `` `https://${region}.example.com` ``, `@import url(https://...)` in styles written in code, `<frame>`, `<track>`, icons, `background="..."`, `image-set()`, `x-init`.
 - The browser scan no longer writes its own choices to the consent log of a deployed site, and also holds back what a page sends while it closes.

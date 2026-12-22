@@ -1,10 +1,10 @@
 /** `consent-scan runtime`: loads the pages in a browser and records what happens before, after accept and after reject. */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { PIXEL_ADDRESS } from "./classify.js";
 import { analyze, categoriesSeen, serviceOf, type Observation, type RuntimeFindings } from "./runtime/analyze.js";
-import { serve } from "./runtime/serve.js";
-import { hostOf, isOwnHost, walk } from "./scan.js";
+import { basePathOf, serve } from "./runtime/serve.js";
+import { hostOf, isIgnored, isOwnHost, scanHtml, walk } from "./scan.js";
 import { slashes } from "./text.js";
 import type { Config } from "./types.js";
 
@@ -16,6 +16,20 @@ export function pagePaths(dir: string, max: number): string[] {
     .map((f) => "/" + f.replace(/index\.html?$/, ""))
     .sort((a, b) => a.length - b.length);
   return [...new Set(paths)].slice(0, max);
+}
+
+/** Pages with other scripts or embeds than the ones before come first: they tell more than ten posts with the same template. */
+export function differentFirst(dir: string, paths: string[]): string[] {
+  const seen = new Set<string>();
+  const [first, rest]: [string[], string[]] = [[], []];
+  for (const p of paths) {
+    const file = join(dir, p.endsWith("/") ? p + "index.html" : p);
+    const code = scanHtml(existsSync(file) ? readFileSync(file, "utf8") : "").filter((r) => ["script", "iframe", "js"].includes(r.tag)).map((r) => (r.tag === "iframe" ? hostOf(r.url) : r.url || r.inline));
+    const key = [...new Set(code)].sort().join("\n");
+    (seen.has(key) ? rest : first).push(p);
+    seen.add(key);
+  }
+  return [...first, ...rest];
 }
 
 const LATE = 2000;
@@ -61,14 +75,14 @@ async function normalUserAgent(browser: any): Promise<string> {
 /** What the visitor does with the banner. `allBut`: allows every category except one (only with our own banner). */
 type Action = "none" | "accept" | "reject" | { allBut: string };
 
-interface Visit { browser: any; userAgent: string; base: string; cfg: Config; opt: RuntimeOptions; /** The site's own hosts. */ firstParty: string[] }
+interface Visit { browser: any; userAgent: string; /** The address of the site, with the folder it is built for. */ base: string; /** Press buttons and send forms: only in the served build, never on a deployed site. */ clicks: boolean; cfg: Config; opt: RuntimeOptions; /** The site's own hosts. */ firstParty: string[] }
 
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const phoneAgent = (ua: string): string => ua.replace(/\([^)]*\)/, "(Linux; Android 10; K)").replace(" Safari/", " Mobile Safari/");
 
 /** Opens one page and makes one choice. External requests are recorded and blocked unless allowNetwork. */
-async function observe({ browser, userAgent, base, cfg, opt, firstParty }: Visit, path: string, action: Action, { phone = false, withdraw = false } = {}): Promise<Observation> {
+async function observe({ browser, userAgent, base, clicks, cfg, opt, firstParty }: Visit, path: string, action: Action, { phone = false, withdraw = false } = {}): Promise<Observation> {
   const ctx = await browser.newContext({ ...(phone ? PHONE : DESKTOP), userAgent: phone ? phoneAgent(userAgent) : userAgent, serviceWorkers: "block" }); // a service worker would hide requests from us
   // Banner libraries hide the banner from automated browsers by default; present as a normal one.
   await ctx.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
@@ -94,7 +108,7 @@ async function observe({ browser, userAgent, base, cfg, opt, firstParty }: Visit
   const own = (h: string) => h === siteHost || !cfg.hosts[h] && firstParty.some((f) => isOwnHost(h, f));
   const endpoint = cfg.consentLog?.endpoint ?? "";
   const consentLog = endpoint && URL.canParse(endpoint, base) ? new URL(endpoint, base).href : "";
-  await page.route("**/*", (route: any) => {
+  await ctx.route("**/*", (route: any) => {
     const url: string = route.request().url();
     if (url === consentLog && route.request().method() === "POST") return route.fulfill({ status: 204 }); // the choices of this scan are not a visitor's
     if (/^https?:/i.test(url)) {
@@ -106,7 +120,9 @@ async function observe({ browser, userAgent, base, cfg, opt, firstParty }: Visit
         if (picture) images.push(h);
         else requests.push(url);
         // Necessary services (consent managers, captchas, payments) must run, or the page cannot ask for consent at all.
-        return opt.allowNetwork || service?.category === "necessary" ? route.continue() : route.abort();
+        // So must what the owner ignores: jQuery from a CDN, for example.
+        const ownersWord = isIgnored(url, cfg.ignore) && route.request().method() === "GET";
+        return opt.allowNetwork || ownersWord || service?.category === "necessary" ? route.continue() : route.abort();
       }
     }
     return route.continue();
@@ -121,8 +137,8 @@ async function observe({ browser, userAgent, base, cfg, opt, firstParty }: Visit
     if (r.status() >= 400 && hostOf(r.url()) === siteHost && ["script", "stylesheet"].includes(r.request().resourceType())) missing.push(new URL(r.url()).pathname);
   });
   let failed = "";
-  let tooEarly = false;
-  page.on("pageerror", (e: Error) => { tooEarly ||= /consentScan is not defined|(?:undefined|null) \(reading '(?:whenAllowed|allowed)'\)/.test(e.message); });
+  let tooEarly = false, scriptError = "";
+  page.on("pageerror", (e: Error) => { scriptError ||= e.message.split("\n")[0]!; tooEarly ||= /consentScan is not defined|(?:undefined|null) \(reading '(?:whenAllowed|allowed)'\)/.test(e.message); });
   const answer = await page.goto(base + path, { waitUntil: "load" }).catch((e: Error) => { failed = e.message.split("\n")[0]!.replace(/^page\.goto: /, ""); });
   const status: number = answer?.status() ?? 0;
   // A page that opened but never finishes loading is still a page.
@@ -177,14 +193,35 @@ async function observe({ browser, userAgent, base, cfg, opt, firstParty }: Visit
   const categories = action === "accept" ? allowedCategories(await ctx.cookies()) : [];
   const something = requests.length > 0 || storage.length > 0 || cookies.some((c) => c !== BANNER_COOKIE);
   const withdrawn = withdraw || (action === "accept" && something) ? await takeBack(page, requests, use, async () => ({ cookies: await cookieNames(), storage: await storageKeys() })) : undefined;
+  // Trackers of a form or a button: what an analytics or marketing service does then needs consent too.
+  let clicked: string[] = [];
+  const stopped = scriptError; // before the clicks
+  if (action === "none" && clicks) {
+    const from = requests.length;
+    await page.evaluate(pressEverything).catch(() => undefined);
+    await page.waitForTimeout(500);
+    clicked = requests.splice(from);
+  }
   if (!withdrawn) await page.evaluate(() => { // some trackers report when the visitor leaves
     Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
     document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
     dispatchEvent(new PageTransitionEvent("pagehide"));
   }).then(() => page.waitForTimeout(200)).catch(() => undefined);
   await ctx.close();
-  const ownLinks = links.filter((l) => hostOf(l) === siteHost).map(pathOf);
-  return { requests, cookies, storage, links: [...new Set(ownLinks)], images: [...new Set(images)], waitingCategories: [...new Set([...waitingCategories, ...inCode])], missing: [...new Set(missing)], tooEarly, categories, ...(withdrawn ? { requests: withdrawn.before, withdrawn: withdrawn.after } : {}) };
+  const ownLinks = links.filter((l) => l === base || l.startsWith(base + "/")).map((l) => pathOf(l.slice(base.length)));
+  return { requests, cookies, storage, links: [...new Set(ownLinks)], images: [...new Set(images)], waitingCategories: [...new Set([...waitingCategories, ...inCode])], missing: [...new Set(missing)], tooEarly, scriptError: stopped, clicked, categories, ...(withdrawn ? { requests: withdrawn.before, withdrawn: withdrawn.after } : {}) };
+}
+
+/** Runs in the page: every button and form once, without leaving the page. */
+function pressEverything(): void {
+  globalThis.open = () => null; // no new windows
+  addEventListener("submit", (e) => e.preventDefault());
+  addEventListener("click", (e) => { if ((e.target as Element).closest?.("a[href]")) e.preventDefault(); });
+  const mine = (el: Element) => !el.closest("#cc-main, .consent-scan-embed, [data-cc]");
+  for (const f of [...document.querySelectorAll("form")].slice(0, 20)) f.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true }));
+  for (const b of [...document.querySelectorAll<HTMLElement>("button, a[onclick], a[href^='tel:'], a[href^='mailto:'], a[href='#'], [role=button], input[type=submit], input[type=button]")].filter(mine).slice(0, 60)) {
+    try { b.click(); } catch { /* the page's own error */ }
+  }
 }
 
 const BANNER_COOKIE = "cc_cookie";
@@ -209,9 +246,9 @@ async function allowAllBut(page: any, category: string): Promise<boolean> {
   } catch { return false; }
 }
 
-/** The page a link goes to, without query and anchor. Some single-page apps keep the page after "#/". */
+/** The page of a link on the site, without query and anchor. Some single-page apps keep the page after "#/". */
 const pathOf = (link: string): string => {
-  const [address = "", hash = ""] = link.replace(/^https?:\/\/[^/]+/, "").split("#");
+  const [address = "", hash = ""] = link.split("#");
   return (address.split("?")[0] || "/") + (/^!?\//.test(hash) ? "#" + hash.split("?")[0] : "");
 };
 
@@ -232,23 +269,24 @@ async function takeBack(page: any, requests: string[], use: () => Promise<void>,
 /** "/about", "/about/" and "/about.html" are one page. */
 const samePage = (p: string): string => p.replace(/\.html?$/i, "").replace(/(?<=.)\/$/, "");
 
-export interface PageResult { path: string; banner: boolean; /** Allowing every category but one was tested here. */ separate: boolean; /** Withdrawing consent was tested here. */ withdrawn: boolean; findings: RuntimeFindings; imageHosts: string[]; waitingCategories: string[]; /** Own scripts and styles that did not load. */ missing: string[]; /** Code used window.consentScan before it was there. */ tooEarly: boolean }
+export interface PageResult { path: string; banner: boolean; /** Allowing every category but one was tested here. */ separate: boolean; /** Withdrawing consent was tested here. */ withdrawn: boolean; findings: RuntimeFindings; imageHosts: string[]; waitingCategories: string[]; /** Own scripts and styles that did not load. */ missing: string[]; /** Code used window.consentScan before it was there. */ tooEarly: boolean; /** The first error of the page's own scripts. */ scriptError: string; /** Services that start when a button is pressed or a form is sent. */ onClick: string[] }
 
 /** Scan the build folder (served locally) or, with `url`, a deployed site. */
 export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOptions & { url?: string } = {}): Promise<{ pages: PageResult[]; /** How many pages are known: in the build, or linked from an opened one. */ total: number; notOpened: { path: string; why: string }[] }> {
   const browser = await launch(await loadPlaywright());
   const userAgent = await normalUserAgent(browser);
-  const srv = opt.url ? { url: new URL(opt.url).origin, close: () => undefined } : await serve(buildDir);
+  const srv = opt.url ? { url: new URL(opt.url).origin, close: () => undefined } : await serve(buildDir, basePathOf(buildDir));
   const firstParty = [hostOf(cfg.siteUrl), opt.url ? hostOf(opt.url) : ""].filter(Boolean);
-  const site: Visit = { browser, userAgent, base: srv.url, cfg, opt, firstParty };
+  const site: Visit = { browser, userAgent, base: srv.url + (opt.url ? "" : basePathOf(buildDir)), clicks: !opt.url, cfg, opt, firstParty };
   try {
     const fixed = opt.pages?.length ? opt.pages : cfg.runtime.pages;
     const max = opt.maxPages ?? cfg.runtime.maxPages;
-    const queue = fixed.length ? [...fixed] : opt.url ? [new URL(opt.url).pathname || "/"] : pagePaths(buildDir, Infinity);
+    const queue = fixed.length ? [...fixed] : opt.url ? [new URL(opt.url).pathname || "/"] : differentFirst(buildDir, pagePaths(buildDir, Infinity));
     const done = new Set<string>();
     const out: PageResult[] = [];
     const notOpened: { path: string; why: string }[] = [];
     const rules = { ...cfg, necessaryStorage: cfg.runtime.necessaryStorage };
+    const checked = new Set<string>();
     let gone = 0;
     /** The next address that was not seen yet. */
     const next = (): string | undefined => {
@@ -276,17 +314,20 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
       // A tag that waits for the wrong category starts although the visitor did not allow its own.
       const withoutOne: Record<string, Observation> = {};
       const optional = accepted.categories ?? [];
-      if (optional.length > 1) for (const c of categoriesSeen(all, firstParty, rules).filter((x) => optional.includes(x))) {
+      const same = JSON.stringify([all.requests.map((u) => u.split(/[?#]/)[0]), all.cookies, all.storage].map((l) => [...new Set(l)].sort()));
+      const isNew = !checked.has(same); // the same tags did the same on another page
+      checked.add(same);
+      if (isNew && optional.length > 1) await Promise.all(categoriesSeen(all, firstParty, rules).filter((c) => optional.includes(c)).map(async (c) => {
         const seen = await look({ allBut: c });
         if (!seen.bannerMissing && !seen.failed) withoutOne[c] = seen;
-      }
+      }));
       const seen = [desktop, phone, all];
-      out.push({ path: p, banner, separate: Object.keys(withoutOne).length > 0, withdrawn: !!accepted.withdrawn, waitingCategories: desktop.waitingCategories ?? [], missing: desktop.missing ?? [], tooEarly: !!desktop.tooEarly, imageHosts: [...new Set(seen.flatMap((o) => o.images ?? []))], findings: analyze(before, all, rejected, firstParty, rules, withoutOne) });
+      out.push({ path: p, banner, separate: Object.keys(withoutOne).length > 0, withdrawn: !!accepted.withdrawn, waitingCategories: desktop.waitingCategories ?? [], missing: desktop.missing ?? [], tooEarly: !!desktop.tooEarly, scriptError: desktop.scriptError ?? "", onClick: [...new Set((desktop.clicked ?? []).flatMap((u) => serviceOf(u, rules)?.service ?? []))], imageHosts: [...new Set(seen.flatMap((o) => o.images ?? []))], findings: analyze(before, all, rejected, firstParty, rules, withoutOne) });
       if (!fixed.length) for (const l of [...desktop.links ?? [], ...phone.links ?? []]) if (!/\.(?!html?$)[a-z0-9]{1,5}$/i.test(l)) queue.push(l);
     };
     for (let p = next(); p !== undefined; p = next()) {
-      const second = done.size > 1 ? next() : undefined; // two at a time, after the first page (it gives the links)
-      await Promise.all([visit(p), ...(second === undefined ? [] : [visit(second)])]);
+      const more = done.size > 1 ? [next(), next()].filter((x) => x !== undefined) : []; // three at a time, after the first page (it gives the links)
+      await Promise.all([p, ...more].map(visit));
     }
     return { pages: out, total: new Set([...done, ...(fixed.length && !opt.url ? pagePaths(buildDir, Infinity) : queue).map(samePage)]).size - gone, notOpened };
   } finally {

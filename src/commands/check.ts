@@ -23,7 +23,7 @@ function howToBlock(tag: string, id: string): string {
 }
 
 /** What the browser says about services that the site's own JavaScript starts. */
-async function inBrowser(cfg: Config, dir: string, cwd: string, out: Out, wanted: boolean, result: Result): Promise<{ bad: number; tested: string; all: boolean; waits: Set<string>; loaded: Set<string>; wrong: Set<string> } | undefined> {
+async function inBrowser(cfg: Config, dir: string, cwd: string, out: Out, wanted: boolean, result: Result): Promise<{ bad: number; tested: string; all: boolean; waits: Set<string>; loaded: Set<string>; wrong: Set<string>; unsure: string; onClick: Set<string> } | undefined> {
   let pages: PageResult[], total: number, notOpened: { path: string; why: string }[];
   try { ({ pages, total, notOpened } = await runtimeScan(dir, cfg)); } catch (e) {
     if (!(e instanceof NoBrowser) || wanted) throw e;
@@ -42,7 +42,10 @@ async function inBrowser(cfg: Config, dir: string, cwd: string, out: Out, wanted
   const loaded = new Set(pages.flatMap((p) => p.findings.servicesAfterAccept));
   const early = new Set(pages.flatMap((p) => [...p.findings.beforeConsent, ...p.findings.afterReject, ...p.findings.afterWithdrawal]).flatMap((h) => h.service ?? []));
   const wrong = new Set(pages.flatMap((p) => p.findings.wrongCategory.map((w) => w.name)));
-  return { bad, wrong, tested: tested(pages, total), all: !notOpened.length && pages.length >= total, loaded: new Set([...loaded, ...early, ...pages.flatMap((p) => p.findings.turnedOff)]), waits: new Set([...loaded].filter((s) => !early.has(s))) };
+  // A service that did not load is only unused code when the pages really ran.
+  const broken = pages.find((p) => p.missing.length || p.scriptError);
+  const unsure = !broken ? "" : broken.missing.length ? `${broken.missing[0]} did not load on ${broken.path}` : `a script stopped on ${broken.path}: ${broken.scriptError}`;
+  return { bad, wrong, unsure, onClick: new Set(pages.flatMap((p) => p.onClick)), tested: tested(pages, total), all: !notOpened.length && pages.length >= total, loaded: new Set([...loaded, ...early, ...pages.flatMap((p) => p.findings.turnedOff)]), waits: new Set([...loaded].filter((s) => !early.has(s))) };
 }
 
 export async function check(args: string[], cwd: string, out: Out): Promise<number> {
@@ -103,24 +106,29 @@ export async function check(args: string[], cwd: string, out: Out): Promise<numb
   const seen = !bad && useBrowser ? await inBrowser(cfg, dir, cwd, out, args.includes("--browser"), result) : undefined;
   bad += seen?.bad ?? 0;
   for (const t of result.turnedOff) if (!(seen?.all && !seen.loaded.has(t.service.id) && t.items.every((i) => i.tag === "js"))) out.log(`consent-scan: warning: the site loads ${t.service.name} without consent (${t.items[0]!.tag} in ${t.items[0]!.file}), but "enabled": false in ${CONFIG_FILE} hides it from this check, the banner and the policy. Use that only for something that is not this service.`);
-  const unused = new Set<string>();
+  const unused = new Set<string>(), onClick = new Set<string>();
   for (const { id, problem } of inCode) {
     if (seen?.wrong.has(id) || (seen?.all && seen.waits.has(id))) continue; // reported with its reason, or fine
-    if (seen?.all && !seen.loaded.has(id)) { // a library can hold addresses that it never uses
-      out.log(`consent-scan: note: ${id} is in your JavaScript, but no page loaded it. If your site never uses it, set "${id}": {"enabled": false} under "services" in ${CONFIG_FILE}, so that the policy does not list it.`);
+    if (seen?.all && !seen.loaded.has(id) && seen.onClick.has(id)) {
+      out.log(`consent-scan: note: ${id} starts only when the visitor presses a button, for example "play". It is in the policy. To ask for consent as well, put it inside whenAllowed.`);
+      onClick.add(id);
+      continue;
+    }
+    if (seen?.all && !seen.unsure && !seen.loaded.has(id)) { // a library can hold addresses that it never uses
+      out.log(`consent-scan: note: ${id} is in your JavaScript, but no page loaded it, also not after pressing its buttons. If something else starts it, put it inside whenAllowed. If your site never uses it, set "${id}": {"enabled": false} under "services" in ${CONFIG_FILE}, so that the policy does not list it.`);
       unused.add(id);
       continue;
     }
     // Seen on some pages only: another page can still start it at once.
-    out.error(problem + (seen?.waits.has(id) ? ` The browser saw it wait, but did not open every page: raise runtime.maxPages in ${CONFIG_FILE} to let it decide.` : ""));
+    out.error(problem + (seen?.waits.has(id) ? ` The browser saw it wait, but did not open every page: raise runtime.maxPages in ${CONFIG_FILE} to let it decide.` : seen?.unsure ? ` The browser cannot tell either, because the pages did not run as they do online (${seen.unsure}).` : ""));
     bad++;
   }
   if (!bad && useBrowser && !seen) out.log(`consent-scan: note: only the files were checked. With "npm i -D playwright-core" and Chrome, this check also opens the pages and tests the banner.`);
   const nec = result.services.filter((s) => s.category === "necessary").length;
   const open = result.configured.length;
-  const waiting = result.services.length - nec - open;
-  const word = result.services.filter((s) => !unused.has(s.service.id) && !(seen?.all && seen.waits.has(s.service.id)) && s.items.some((i) => i.tag === "js" && !i.blocked) && s.category !== "necessary").length;
-  const parts = [waiting ? `${waiting} wait${waiting === 1 ? "s" : ""} for consent${word ? ` (${word} by your word, "include": true)` : ""}` : "", nec ? `${nec} necessary, load${nec === 1 ? "s" : ""} without consent` : "", open ? `${open} not verified, see the warning` : ""].filter(Boolean);
+  const waiting = result.services.length - nec - open - unused.size - onClick.size;
+  const word = result.services.filter((s) => !unused.has(s.service.id) && !onClick.has(s.service.id) && !(seen?.all && seen.waits.has(s.service.id)) && s.items.some((i) => i.tag === "js" && !i.blocked) && s.category !== "necessary").length;
+  const parts = [waiting ? `${waiting} wait${waiting === 1 ? "s" : ""} for consent${word ? ` (${word} by your word, "include": true)` : ""}` : "", nec ? `${nec} necessary, load${nec === 1 ? "s" : ""} without consent` : "", open ? `${open} not verified, see the warning` : "", onClick.size ? `${onClick.size} start${onClick.size === 1 ? "s" : ""} by a click` : "", unused.size ? `${unused.size} not started by any page, see the note` : ""].filter(Boolean);
   const tested = seen ? `. Tested in a browser: ${seen.tested}` : "";
   if (!bad) out.log((result.services.length
     ? `consent-scan: ok (${result.services.length} service(s) classified: ${parts.join(", ")})`

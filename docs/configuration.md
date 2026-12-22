@@ -29,7 +29,7 @@
 
 ## Known services
 
-`data/services.json` knows 87 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
+`data/services.json` knows 89 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
 
 - **necessary**: BugSnag, Cloudflare Turnstile, Cookiebot (consent manager), CookieYes (consent manager), Fathom Analytics, Google reCAPTCHA, hCaptcha, iubenda (consent manager), LaunchDarkly, Lorem Picsum, OneTrust (consent manager), PayPal, Plausible Analytics, Sentry, Stripe, Umami, Usercentrics (consent manager)
 - **preferences**: Crisp chat, Google Fonts, tawk.to chat, Tidio chat, UserWay, Zendesk chat
@@ -68,6 +68,8 @@ and you get one policy file per language (`policy.en.html`, `policy.it.html`):
 ```json
 { "languages": ["en", "it"] }
 ```
+
+When your pages exist in several languages, `"bannerLanguage": "page"` makes the banner follow `<html lang>` instead of the browser.
 
 To change single texts, put a file with only those in your project, for example `consent-texts/en.json`, and set `"i18nDir": "consent-texts"`:
 

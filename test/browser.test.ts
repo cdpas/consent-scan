@@ -313,3 +313,51 @@ test("browser: the scan does not write to the consent log, and a closing page se
     assert.deepEqual(got, []);
   } finally { writeFileSync(config, before); log.close(); }
 });
+
+test("browser: embeds follow a changed address, and a notice goes with its embed", { skip }, async () => {
+  const { page } = await visit();
+  const src = () => page.evaluate(() => document.querySelector("iframe")!.getAttribute("src"));
+  assert.equal(await page.locator(".consent-scan-embed").count(), 1);
+  await page.evaluate(() => { const f = document.createElement("iframe"); f.id = "gone"; f.setAttribute("data-src", "/video.html?2"); document.body.append(f); });
+  await page.waitForFunction(() => document.querySelectorAll(".consent-scan-embed").length === 2);
+  await page.evaluate(() => document.querySelector("#gone")!.remove());
+  await page.waitForFunction(() => document.querySelectorAll(".consent-scan-embed").length === 1);
+  await page.click('.cm__btn[data-role="all"]');
+  await page.waitForFunction(() => document.querySelector("iframe")!.hasAttribute("src"));
+  await page.evaluate(() => document.querySelector("iframe")!.setAttribute("data-src", "/video.html?other"));
+  await page.waitForFunction(() => document.querySelector("iframe")!.getAttribute("src") === "/video.html?other");
+  assert.equal(await src(), "/video.html?other");
+  assert.equal(await page.evaluate(() => document.querySelector<HTMLElement>("#cc-main")!.lang), "en");
+});
+
+test("browser: a page that did not run clears nothing, a subfolder and an ignored script run, buttons and forms are tried", { skip }, async () => {
+  const config = join(root, "consent.config.json"), index = join(site, "index.html");
+  const [before, page] = [readFileSync(config, "utf8"), readFileSync(index, "utf8")];
+  const cfg = JSON.parse(before);
+  const pixel = 'const s=document.createElement("script");s.src="https://connect.facebook.net/en_US/fbevents.js";document.head.append(s)';
+  const lib = createServer((_, res) => { res.writeHead(200, { "content-type": "text/javascript" }).end("window.lib=(f)=>f()"); });
+  await new Promise<void>((r) => lib.listen(0, "127.0.0.1", r));
+  const cdn = `http://localhost:${(lib.address() as { port: number }).port}`;
+  const set = (more: object) => writeFileSync(config, JSON.stringify({ ...cfg, runtime: { wait: 800, pages: [], maxPages: 6 }, services: { ...cfg.services, "meta-pixel": {} }, ...more }));
+  try {
+    set({});
+    const stops = await checkPage(app(`missing();function later(){${pixel}}`));
+    assert.equal(stops.code, 1, stops.text);
+    assert.match(stops.text, /did not run as they do online \(a script stopped on \/: missing is not defined/);
+    set({ ignore: ["localhost"] });
+    const ignored = await checkPage(`<script src="${cdn}/lib.js"></script>` + app(`lib(()=>{${pixel}})`));
+    assert.match(ignored.text, /meta-pixel contacted BEFORE consent/);
+    set({});
+    const form = await checkPage("<form><button>Send</button></form>" + app(`document.querySelector("form").onsubmit=()=>{${pixel}}`));
+    assert.match(form.text, /meta-pixel contacted BEFORE consent, when the visitor presses a button or sends a form/);
+    const play = await checkPage("<button>Play</button>" + app(`document.querySelector("button").onclick=()=>{${frame}}`));
+    assert.doesNotMatch(play.text, /youtube contacted/);
+    set({ services: { ...cfg.services, youtube: { category: "embedded-media" } } });
+    const facade = await checkPage("<button>Play</button>" + app(`document.querySelector("button").onclick=()=>{${frame}}`));
+    assert.equal(facade.code, 0, facade.text);
+    assert.match(facade.text, /youtube starts only when the visitor presses a button/);
+    set({});
+    const folder = await checkPage(app(pixel).replace("/app.js", "/repo/app.js"));
+    assert.match(folder.text, /meta-pixel contacted BEFORE consent/);
+  } finally { writeFileSync(config, before); writeFileSync(index, page); lib.close(); }
+});
