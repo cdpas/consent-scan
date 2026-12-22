@@ -42,7 +42,6 @@ export interface Config {
   ignore: string[];
   hosts: Record<string, HostInfo>;
   services: Record<string, ServiceOverride>;
-  /** detect: notice a consent manager that blocks at runtime (iubenda, Cookiebot auto mode); manual: always require markup; external: blocking is handled elsewhere. */
   /** Google Consent Mode v2: "auto" turns it on when Google tags are detected. */
   googleConsentMode: "auto" | boolean;
   floatingButton: boolean;
@@ -53,6 +52,7 @@ export interface Config {
   /** Unknown hosts that only serve <img>: "warn" lists them without failing the check, "fail" treats them like any unknown host. */
   imageHosts: "warn" | "fail";
   runtime: { acceptSelector: string; rejectSelector: string; pages: string[]; maxPages: number; wait: number; necessaryStorage: string[] };
+  /** detect: notice a consent manager that blocks at runtime (iubenda, Cookiebot auto mode); manual: always require markup; external: blocking is handled elsewhere. */
   blocking: "detect" | "manual" | "external";
   cookieDatabaseUrl: string;
   maxCookiesPerService: number;

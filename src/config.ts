@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { Config } from "./types.js";
 
 export const CONFIG_FILE = "consent.config.json";
@@ -27,7 +27,8 @@ export const DEFAULT_CONFIG: Config = {
 export function loadConfig(cwd = process.cwd()): Config {
   const p = join(cwd, CONFIG_FILE);
   if (!existsSync(p)) return { ...DEFAULT_CONFIG };
-  const user = JSON.parse(readFileSync(p, "utf8"));
+  let user: Partial<Config>;
+  try { user = JSON.parse(readFileSync(p, "utf8")); } catch (e) { throw new Error(`${CONFIG_FILE} is not valid JSON: ${(e as Error).message}`); }
   return { ...DEFAULT_CONFIG, ...user, runtime: { ...DEFAULT_CONFIG.runtime, ...(user.runtime ?? {}) } };
 }
 
@@ -36,7 +37,7 @@ export function saveConfig(cfg: Config, cwd = process.cwd()): void {
 }
 
 export function findBuildDir(cfg: Config, cwd = process.cwd()): string {
-  if (cfg.buildDir) return join(cwd, cfg.buildDir);
+  if (cfg.buildDir) return resolve(cwd, cfg.buildDir);
   for (const d of ["dist", "build", "out", "public", "_site"]) if (existsSync(join(cwd, d))) return join(cwd, d);
   return "";
 }

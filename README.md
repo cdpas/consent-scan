@@ -226,7 +226,7 @@ jobs:
   consent:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: cdpas/consent-scan-action@v1   # options: build, working-directory, url, ...
 ```
 

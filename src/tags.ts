@@ -2,6 +2,8 @@
  * Reading and changing one opening tag, in HTML as people write it: template code inside the tag
  * (PHP, ERB, EJS, Liquid, JSX), ">" inside a value, missing or single quotes, repeated attributes.
  */
+import { blank } from "./text.js";
+
 export interface Attr {
   /** Lower-case name. */
   name: string;
@@ -121,5 +123,5 @@ export function isDataScript(type: string | undefined): boolean {
  * to hide code from very old browsers and the code does run, so script contents are left alone.
  */
 export function blankHtmlComments(s: string): string {
-  return s.replace(/<script\b[^>]*\/>|<script\b[\s\S]*?<\/script|<!--[\s\S]*?-->/gi, (c) => (c.startsWith("<!--") ? c.replace(/[^\n]/g, " ") : c));
+  return s.replace(/<script\b[^>]*\/>|<script\b[\s\S]*?<\/script|<!--[\s\S]*?-->/gi, (c) => (c.startsWith("<!--") ? blank(c) : c));
 }

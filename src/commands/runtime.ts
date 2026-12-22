@@ -1,0 +1,85 @@
+/** consent-scan runtime: prints what the browser scan finds. */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { classify } from "../classify.js";
+import { CONFIG_FILE, loadConfig } from "../config.js";
+import { runtimeScan, type PageResult } from "../runtime.js";
+import type { RuntimeFindings } from "../runtime/analyze.js";
+import { scanDir } from "../scan.js";
+import type { Config, Out } from "../types.js";
+import { listOption, option } from "./args.js";
+import { buildFolder } from "./folder.js";
+
+export async function runtime(args: string[], cwd: string, out: Out): Promise<number> {
+  const cfg = loadConfig(cwd);
+  const url = option(args, "--url");
+  if (url && !/^https?:\/\//i.test(url)) throw new Error("--url needs a full address, like https://example.com/");
+  const dir = buildFolder(args, cfg, cwd);
+  if (!url && !dir) throw new Error(`No build folder found. Build the site first, set buildDir in ${CONFIG_FILE}, or scan a deployed site with --url.`);
+  const max = option(args, "--max");
+  if (max && !(Number(max) > 0)) throw new Error("--max needs a number of pages, like --max 10");
+  const live = args.includes("--live");
+  out.log(`Runtime scan of ${url ?? dir} (banner accept/reject selectors from ${CONFIG_FILE}):`);
+  const pages = await runtimeScan(dir, cfg, {
+    allowNetwork: live, pages: listOption(args, "--pages"), ...(url ? { url } : {}), ...(max ? { maxPages: Number(max) } : {}),
+    log: (s) => out.log(s)
+  });
+  let bad = 0;
+  for (const p of pages) bad += reportPage(p, out);
+  bad += reportMissingCategories(pages, join(cwd, cfg.outDir, "banner.config.js"), out);
+  reportSummary(pages, dir, cfg, out);
+  if (!live) out.log("Note: third-party requests were recorded and blocked (no test hits in your analytics). Tags that third-party scripts load themselves are not seen; use --live for that on a staging copy.");
+  out.log(bad ? `consent-scan runtime: ${bad} problem(s)` : pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${pages.length} page(s): nothing before consent, nothing after reject)`);
+  return bad ? 1 : 0;
+}
+
+/** Problems (counted) and warnings of one page. */
+function reportPage({ path, findings: f }: PageResult, out: Out): number {
+  const problems = [
+    ...f.beforeConsent.map((h) => `${h.service ?? h.host} contacted BEFORE consent (${h.url})`),
+    ...f.afterReject.map((h) => `${h.service ?? h.host} still contacted AFTER reject (${h.url})`),
+    ...f.cookiesBeforeConsent.map((c) => `cookie ${c} set BEFORE consent`),
+    ...f.cookiesAfterReject.map((c) => `cookie ${c} present AFTER reject`),
+    ...f.trackerStorage.map((k) => `tracker storage ${k} set before consent or kept after reject`),
+  ];
+  const warnings = [
+    ...f.storageToReview.map((k) => `storage ${k} set before consent. Fine only if strictly necessary; list it under runtime.necessaryStorage in ${CONFIG_FILE}.`),
+    ...f.unknownBeforeConsent.map((h) => `unclassified host ${h} contacted before consent (your own service? add it under "hosts")`),
+    ...f.unknownAfterReject.map((h) => `unclassified host ${h} contacted after reject`),
+  ];
+  for (const p of problems) out.error(`runtime: ${path}: ${p}`);
+  for (const w of warnings) out.log(`runtime warning: ${path}: ${w}`);
+  return problems.length;
+}
+
+/** Every category a tag or embed waits for must exist in the banner, or visitors can never allow it. */
+function reportMissingCategories(pages: PageResult[], bannerFile: string, out: Out): number {
+  if (!existsSync(bannerFile)) return 0;
+  const inBanner = [...readFileSync(bannerFile, "utf8").matchAll(/^    "([\w-]+)": \{/gm)].map((m) => m[1]!);
+  if (!inBanner.length) return 0;
+  const missing = pages.flatMap((p) => p.waitingCategories.filter((c) => !inBanner.includes(c)).map((c) => ({ path: p.path, c })));
+  for (const { path, c } of missing) out.error(`runtime: ${path}: something waits for "${c}" consent, but the banner has no "${c}" category, so visitors can never allow it. List the service under "services" with "include": true (e.g. "youtube": {"include": true}) and run consent:build.`);
+  return missing.length;
+}
+
+function reportSummary(pages: PageResult[], dir: string, cfg: Config, out: Out): void {
+  const imgHosts = [...new Set(pages.flatMap((p) => p.imageHosts))];
+  if (imgHosts.length) out.log(`Image-only hosts (they see the visitor IP address, set no cookies): ${imgHosts.join(", ")}`);
+  const missing = [...new Set(pages.flatMap((p) => p.missing))];
+  if (missing.length) out.log(`runtime warning: ${missing.length} of the site's own script/style file(s) did not load, e.g. ${missing[0]}, so this result is not reliable. If the site is built for a subfolder, build it with the base path "/" for this scan, or scan the deployed site with --url.`);
+  const noBanner = pages.filter((p) => !p.banner).map((p) => p.path);
+  const all = (pick: (f: RuntimeFindings) => string[]) => [...new Set(pages.flatMap((p) => pick(p.findings)))];
+  const services = all((f) => f.servicesAfterAccept), unknownHosts = all((f) => f.unknownAfterAccept), unknownCookies = all((f) => f.unknownCookies);
+  const anyTracking = services.length > 0 || unknownHosts.length > 0 || pages.some((p) => p.findings.cookiesBeforeConsent.length || p.findings.unknownBeforeConsent.length);
+  if (noBanner.length === pages.length) {
+    out.log(anyTracking
+      ? `No consent banner found (looked for ${cfg.runtime.acceptSelector}). Everything below loads without any choice.`
+      : `No consent banner found, and none seems needed: no third-party services and no non-necessary cookies were seen on ${pages.length} page(s).`);
+  } else if (noBanner.length) out.log(`No consent banner on: ${noBanner.join(", ")}`);
+  out.log(`After "accept all": services seen: ${services.join(", ") || "none"}`);
+  const inBuild = new Set(dir ? classify(scanDir(dir), cfg).services.map((s) => s.service.id) : []);
+  const injected = services.filter((s) => !inBuild.has(s));
+  if (injected.length) out.log(`Found only at runtime (not in the static scan): ${injected.join(", ")}. Add each under "services" with "include": true, e.g. "${injected[0]}": {"include": true}, so the banner and the policy list it.`);
+  if (unknownHosts.length) out.log(`Unknown hosts after accept: ${unknownHosts.join(", ")}. Add them under "hosts" in ${CONFIG_FILE}.`);
+  if (unknownCookies.length) out.log(`Cookies not explained by any known service: ${unknownCookies.join(", ")}`);
+}

@@ -3,6 +3,20 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.5.2] - 2026-12-22
+
+### Fixed
+- `runtime` follows `consent.config.json`: services you set to another category (for example Google Fonts as necessary), turned off or listed under `ignore` are no longer reported, and cookies you listed under `hosts` count as known.
+- `runtime --dir` accepts an absolute path, and a broken link such as `/%E0%A4%A` on a page no longer stops the scan.
+- `runtime` warns when the site's own scripts do not load (for example a site built for a subfolder); before, such a page passed as "no tracking seen".
+- `scan` and `check` read tags like a browser: `>` inside a value and repeated attributes. Tags written by a script that waits for consent are no longer reported.
+- `check` accepts generated files that were written on Windows or got Windows line endings from Git.
+- `migrate`: a service address inside a query string is not that service, and Hugo shortcodes of services marked as necessary are not listed.
+- A `consent.config.json` that is not valid JSON, or an option without its value, gives a clear message.
+
+### Changed
+- The code is split into small modules (`src/commands`, `src/migrate`, `src/runtime`), shared rules are in one place, and the package list of `migrate` is a data file (`data/packages.json`). `migrate` finds the same places and makes the same changes as 0.5.1 on 33 public projects.
+
 ## [0.5.1] - 2026-12-22
 
 ### Fixed

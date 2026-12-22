@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PKG_ROOT } from "./paths.js";
 import { hostOf } from "./scan.js";
-import type { Category, Config, Detected, Resource, Result, Service } from "./types.js";
+import type { Category, Config, Detected, Resource, Result, Service, ServiceOverride } from "./types.js";
 
 export const SERVICES: Service[] = JSON.parse(readFileSync(join(PKG_ROOT, "data", "services.json"), "utf8"));
 export const CATEGORIES: Category[] = ["necessary", "preferences", "analytics", "marketing", "embedded-media"];
 
-/** The service a URL belongs to: the one with the most specific (longest) matching domain. */
-export function serviceForUrl(url: string): Service | undefined {
+/** The service a URL belongs to: the one with the most specific (longest) matching domain. A query string never counts. */
+export function serviceForUrl(address: string): Service | undefined {
+  const url = address.replace(/^(?:https?:)?\/\//i, "").split(/[?#]/)[0]!;
   let best: { svc: Service; len: number } | undefined;
   for (const s of SERVICES) for (const d of s.domains) if (url.includes(d) && (!best || d.length > best.len)) best = { svc: s, len: d.length };
   return best?.svc;
@@ -23,19 +24,19 @@ function fingerprint(f: string): RegExp {
  * A fingerprint-only match (e.g. `gtag("config", ...)`) just configures a tag. One inline script can hold several providers.
  */
 function matchServices(res: Resource): { svc: Service; loads: boolean }[] {
-  const url = res.url.replace(/^https?:\/\//i, "").replace(/^\/\//, "").split(/[?#]/)[0]!;
-  const found = new Map<string, { svc: Service; loads: boolean }>();
-  if (res.inline) {
-    for (const s of SERVICES) if (s.domains.some((d) => res.inline!.includes(d))) found.set(s.id, { svc: s, loads: true });
-  } else {
-    // a src URL belongs to one service: the one with the most specific (longest) matching domain
-    const svc = serviceForUrl(url);
-    if (svc) found.set(svc.id, { svc, loads: true });
+  if (!res.inline) {
+    const svc = serviceForUrl(res.url);
+    return svc ? [{ svc, loads: true }] : [];
   }
-  if (res.inline) {
-    for (const s of SERVICES) if (!found.has(s.id) && s.fingerprints.some((f) => fingerprint(f).test(res.inline))) found.set(s.id, { svc: s, loads: false });
-  }
-  return [...found.values()];
+  return SERVICES.flatMap((svc) => {
+    const loads = svc.domains.some((d) => res.inline.includes(d));
+    return loads || svc.fingerprints.some((f) => fingerprint(f).test(res.inline)) ? [{ svc, loads }] : [];
+  }).sort((a, b) => Number(b.loads) - Number(a.loads));
+}
+
+/** A service with the owner's changes from the config ("services"). */
+function detected(svc: Service, o: ServiceOverride = {}): Detected {
+  return { service: o.provider ? { ...svc, provider: o.provider } : svc, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] };
 }
 
 export function classify(resources: Resource[], config: Partial<Config> = {}): Result {
@@ -54,7 +55,7 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
       const o = config.services?.[svc.id] ?? {};
       if (o.enabled === false) continue;
       if (!loads) configOnly.set(r, (configOnly.get(r) ?? new Set()).add(svc.id));
-      const e = byService.get(svc.id) ?? { service: o.provider ? { ...svc, provider: o.provider } : svc, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] };
+      const e = byService.get(svc.id) ?? detected(svc, o);
       e.items.push(r);
       byService.set(svc.id, e);
     }
@@ -77,17 +78,18 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   // Services the owner declared (seen only at runtime, e.g. embeds rendered by Vue/React).
   for (const [id, o] of Object.entries(config.services ?? {})) {
     const svc = SERVICES.find((s) => s.id === id);
-    if (o.include && o.enabled !== false && svc && !byService.has(id))
-      byService.set(id, { service: o.provider ? { ...svc, provider: o.provider } : svc, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] });
+    if (o.include && o.enabled !== false && svc && !byService.has(id)) byService.set(id, detected(svc, o));
   }
   const services = [...byService.values()];
   const all = [...unknown.values()];
   const images = config.imageHosts === "fail" ? [] : all.filter((u) => u.items.every((i) => i.tag === "img"));
   const unclassified = all.filter((u) => !images.includes(u));
   const external = externalBlocker(resources, config.blocking ?? "detect");
-  const unblocked = external ? [] : services.filter((s) => s.category !== "necessary").flatMap((s) => s.items.filter((i) => !i.blocked && !configOnly.get(i)?.has(s.service.id)).map((i) => ({ service: s.service, item: i })));
-  const mismatched = external ? [] : services.filter((s) => s.category !== "necessary").flatMap((s) =>
-    s.items.filter((i) => i.blocked && i.categories.length && !i.categories.includes(s.category) && !configOnly.get(i)?.has(s.service.id)).map((i) => ({ service: s.service, category: s.category, item: i })));
+  // Every tag of a service that needs consent (tags that only configure it load nothing).
+  const toCheck = external ? [] : services.filter((s) => s.category !== "necessary")
+    .flatMap(({ service, category, items }) => items.filter((i) => !configOnly.get(i)?.has(service.id)).map((item) => ({ service, category, item })));
+  const unblocked = toCheck.filter(({ item }) => !item.blocked).map(({ service, item }) => ({ service, item }));
+  const mismatched = toCheck.filter(({ item, category }) => item.blocked && item.categories.length && !item.categories.includes(category));
   return { services, unclassified, images, unblocked, mismatched, ...(external ? { externalBlocking: external } : {}) };
 }
 

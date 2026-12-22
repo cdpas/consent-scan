@@ -9,7 +9,7 @@ import { CATEGORIES, SERVICES, classify, serviceForUrl } from "../src/classify.j
 import type { Result } from "../src/types.js";
 import { main } from "../src/cli.js";
 import { buildDb } from "../src/ocdb.js";
-import { analyze, hasViolations } from "../src/runtime.js";
+import { analyze, hasViolations } from "../src/runtime/analyze.js";
 
 const fx = (n: string) => join(PKG_ROOT, "test", "fixtures", n);
 const cfg = { siteUrl: "https://mysite.test", hosts: {}, ignore: [] as string[] };
@@ -212,7 +212,7 @@ test("policy shows at most maxCookiesPerService cookies, banner autoClear keeps 
 });
 
 test("durations from the database are normalised and translated", async () => {
-  const { duration } = await import("../src/generate.js");
+  const { duration } = await import("../src/policy.js");
   const en = JSON.parse(readFileSync(new URL("../../i18n/en.json", import.meta.url), "utf8"));
   const it = JSON.parse(readFileSync(new URL("../../i18n/it.json", import.meta.url), "utf8"));
   assert.equal(duration("2 year", en), "2 years");
@@ -226,7 +226,7 @@ test("durations from the database are normalised and translated", async () => {
 });
 
 test("theme: arrow gets a visible colour only when it matches its circle", async () => {
-  const { arrowFix } = await import("../src/generate.js");
+  const { arrowFix } = await import("../src/banner.js");
   assert.equal(arrowFix({}), "");
   assert.equal(arrowFix({ "--cc-primary-color": "#111" }), "");
   assert.match(arrowFix({ "--cc-btn-secondary-color": "#15161A", "--cc-toggle-readonly-bg": "#15161a" }), /pm__section-arrow svg/);
@@ -241,7 +241,7 @@ test("runtime: two services on one host are both reported", () => {
 
 test("runtime: tracker storage is a violation, other storage is to review", () => {
   const none = { requests: [], cookies: [], storage: ["local:_hjSessionUser_123", "local:theme", "session:cart"] };
-  const f = analyze(none, none, { requests: [], cookies: [], storage: [] }, ["mysite.test"], {}, ["cart"]);
+  const f = analyze(none, none, { requests: [], cookies: [], storage: [] }, ["mysite.test"], { necessaryStorage: ["cart"] });
   assert.deepEqual(f.trackerStorage, ["local:_hjSessionUser_123"]);
   assert.deepEqual(f.storageToReview, ["local:theme"]);
   assert.ok(hasViolations(f));
