@@ -7,6 +7,6 @@ compatibility_date = "2026-12-01"
 ALLOWED_ORIGINS = "https://example.com"
 
 [[d1_databases]]
-binding = "DB"
+binding = "CONSENT_LOG"
 database_name = "consent-log"
 database_id = "PUT-THE-ID-FROM-wrangler-d1-create-HERE"

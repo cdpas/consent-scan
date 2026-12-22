@@ -119,7 +119,7 @@ All [limits](docs/browser-check.md#limits).
 | [Configuration](docs/configuration.md) | unknown hosts, known services, cookie database, languages, texts |
 | [The browser check](docs/browser-check.md) | what is tested, options, limits |
 | [Weekly check of the live site](docs/scheduled-check.md) | an issue on GitHub when a tag appears that the banner does not list |
-| [Consent log](docs/consent-log.md) | proof of each choice on your own PHP hosting, with one setting; how many visitors accept |
+| [Consent log](docs/consent-log.md) | proof of each choice on your own PHP hosting or Cloudflare, with one setting; how many visitors accept |
 | [Sites with ads](docs/ads.md) | AdSense and the certified consent tools that Google asks for |
 | [Existing sites](docs/migration.md) | leave iubenda or Cookiebot, or keep them; speed compared |
 | [Another language](docs/adding-a-language.md) · [Design](docs/design.md) | |

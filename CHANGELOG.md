@@ -9,6 +9,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **Weekly check of the live site**: a GitHub job to copy ([docs/scheduled-check.md](docs/scheduled-check.md)). It opens one issue when a service or host appears that the banner and the policy do not list, for example a tag added in Tag Manager, and closes it when it is gone.
 - `runtime --strict`: with `--live` or `--url`, fails for every service and host after "accept all" that the banner and the policy do not list.
 - **The visitor's choice for Microsoft**: `init.js` tells Microsoft Advertising (UET consent mode) and Clarity (`consentv2`), when the site uses them. Run `npm run consent:build` to get it.
+- **Consent log on Cloudflare with one setting**: `"consentLog": { "cloudflare": true }` writes `functions/consent-log.js` for Cloudflare Pages, with the same checks and limits as the PHP version. The separate Worker uses the same code, and makes its own tables.
 - `consent-scan stats`: how many visitors accept, reject or choose, from the files of the consent log.
 - Amazon Ads tag: 85 known services.
 

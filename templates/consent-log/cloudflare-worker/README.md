@@ -1,34 +1,27 @@
-# Consent log on Cloudflare (Worker + D1)
+# Consent log on Cloudflare as a separate Worker
 
-Stores one row per visitor choice. Free tier is enough for small and medium sites.
+**Is your site itself on Cloudflare?** Then you do not need this folder: set `"consentLog": { "cloudflare": true }` and follow
+[the guide](../../../docs/consent-log.md#cloudflare). This folder is for a site on another host, or for one log for several sites.
 
 ```sh
-cd templates/consent-log/cloudflare-worker   # or copy this folder into your project
 npx wrangler login
 npx wrangler d1 create consent-log           # copy the database_id into wrangler.toml
-npx wrangler d1 execute consent-log --remote --file=schema.sql
 # edit ALLOWED_ORIGINS in wrangler.toml, then:
-npx wrangler secret put ADMIN_TOKEN          # a long random string, for looking records up
 npx wrangler deploy                          # prints https://consent-log.<you>.workers.dev
 ```
 
-Then in your site's `consent.config.json`:
+Open `https://consent-log.<you>.workers.dev/log`: it says whether it can save. It makes its own tables. Then in your site's `consent.config.json`:
 
 ```json
-{ "consentLog": { "endpoint": "https://consent-log.<you>.workers.dev/log" } }
+{ "consentLog": { "endpoint": "https://consent-log.<you>.workers.dev/log", "keepMonths": 36 } }
 ```
 
-Run `npx consent-scan generate` and deploy the site.
+Run `npm run consent:build` and deploy the site.
 
-**Look up a visitor's records** (they find their consent id in the cookie settings, or you read it from `cc_cookie`):
+**Look up a visitor's records** (the cookie settings show the consent id): set a long random string with `npx wrangler secret put ADMIN_TOKEN`, then
 
 ```sh
-curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://consent-log.<you>.workers.dev/log?id=<consentId>"
+curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://consent-log.<you>.workers.dev/log?id=<consent id>"
 ```
 
-**Retention:** delete old rows from time to time, for example everything older than the consent's lifetime plus the time
-you may need to prove it:
-
-```sh
-npx wrangler d1 execute consent-log --remote --command "DELETE FROM consent_log WHERE received_at < date('now', '-3 years')"
-```
+**Retention:** records older than 36 months are deleted. Change `KEEP_MONTHS` at the top of `worker.js`, and `keepMonths` in the config with it: the policy names it.

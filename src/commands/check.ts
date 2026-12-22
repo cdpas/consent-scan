@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { SERVICES } from "../classify.js";
 import { CONFIG_FILE, isExampleController } from "../config.js";
 import { outputState } from "../generate.js";
-import { addPhpLog, PHP_LOG_FILE } from "../php-log.js";
+import { addPhpLog, CLOUDFLARE_LOG_FILE, cloudflareLogState, PHP_LOG_FILE } from "../consent-log.js";
 import { NoBrowser, runtimeScan, type PageResult } from "../runtime.js";
 import { isIgnored, walk } from "../scan.js";
 import { groupBy } from "../text.js";
@@ -89,6 +89,11 @@ export async function check(args: string[], cwd: string, out: Out): Promise<numb
     out.error(`consent-scan: ${cfg.outDir}/ is missing or out of date (the site now loads different services, or a language is new). Run "npm run consent:build" and commit ${cfg.outDir}/.`);
     bad++;
   }
+  const log = cloudflareLogState(cfg, cwd);
+  if (log === "missing") {
+    out.error(`consent-scan: ${CLOUDFLARE_LOG_FILE} is missing, so no choice would be recorded. Run "npm run consent:build" and commit it.`);
+    bad++;
+  } else if (log === "differs") out.log(`consent-scan: note: ${CLOUDFLARE_LOG_FILE} comes from other settings or another version. Run "npm run consent:build" to refresh it.`);
   if (state === "differs") out.log(`consent-scan: note: ${cfg.outDir}/ was generated with other settings or another version. Run "npm run consent:build" to refresh the banner and the policy.`);
   if (result.externalBlocking) out.log(`consent-scan: note: blocking is done by ${result.externalBlocking} in the browser. It cannot be verified in the static HTML, so "loads before consent" is not reported. Set "blocking": "manual" in ${CONFIG_FILE} to check the markup instead.`);
   const useBrowser = args.includes("--browser") || (cfg.runtime.check && !args.includes("--no-browser") && !result.externalBlocking);

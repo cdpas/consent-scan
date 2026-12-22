@@ -6,7 +6,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DEFAULT_CONFIG } from "../src/config.js";
-import { addPhpLog } from "../src/php-log.js";
+import { addPhpLog } from "../src/consent-log.js";
 
 // Runs the real script in PHP's own web server. Skipped where PHP is not installed.
 const skip = spawnSync("php", ["-v"]).status !== 0 && "PHP is not installed";

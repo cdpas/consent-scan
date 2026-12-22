@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "./cli.js";
 import { CONFIG_FILE, loadConfig } from "./config.js";
-import { addPhpLog } from "./php-log.js";
+import { addPhpLog } from "./consent-log.js";
 import { walk } from "./scan.js";
 
 export interface ConsentScanAstroOptions {

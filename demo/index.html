@@ -218,7 +218,7 @@ npx consent-scan migrate --fix    # change scripts and iframes, then review with
           <li><strong>Delayed tags</strong>: <code>consentScan.whenAllowed("analytics", fn)</code> for scripts your code loads later.</li>
           <li><strong>Embeds</strong> (YouTube, Maps, Vimeo, Spotify...) load only after "embedded media" is accepted.</li>
           <li><strong>English and Italian</strong> built in; new languages need only a JSON file.</li>
-          <li><strong>Optional consent log</strong>: an anonymous record of each choice on your own PHP hosting with <code>"consentLog": { "php": true }</code>, or with a Node server or Cloudflare Worker (templates included). <code>consent-scan stats</code> counts how many visitors accept.</li>
+          <li><strong>Optional consent log</strong>: an anonymous record of each choice on your own PHP hosting with <code>"consentLog": { "php": true }</code>, on Cloudflare with <code>"cloudflare": true</code>, or with a Node server (template included). <code>consent-scan stats</code> counts how many visitors accept.</li>
           <li><strong>Migration finder</strong>: <code>consent-scan migrate</code> lists every script and embed in your source that loads before consent, and <code>--fix</code> changes the simple ones. It also lists form services, Tag Manager containers and browser storage to check for your policy.</li>
           <li><strong>Works alongside iubenda or Cookiebot</strong> while you migrate: their auto-blocking is recognised.</li>
           <li><strong>Your colours and words</strong>: theme the banner with CSS variables, link it to your privacy page and change single texts in <code>consent.config.json</code> and one small file.</li>

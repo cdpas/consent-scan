@@ -52,11 +52,13 @@ export interface HostInfo { name?: string; provider?: string; category: Category
 export interface ServiceOverride { category?: Category; enabled?: boolean; purpose?: string; /** Who runs it on this site, e.g. your own organisation for self-hosted Matomo. */ provider?: string; /** Its country, when provider is not the built-in one: two-letter code or name, or several. */ country?: string | string[]; /** List the service even if the static scan cannot see it (loaded by JavaScript, found by the runtime scan). */ include?: boolean }
 
 export interface ConsentLog {
-  /** Each choice is sent to this address (see templates/consent-log). With `php` it is "/consent-log.php" unless set. */
+  /** Each choice is sent to this address (see templates/consent-log). With `php` it is "/consent-log.php", with `cloudflare` "/consent-log", unless set. */
   endpoint: string;
   /** Traditional hosting: the check after the build adds consent-log.php to the build folder. */
   php?: boolean;
-  /** How long the records are kept, named in the policy; the PHP script deletes older ones. 0 keeps everything. With `php` it is 36 unless set. */
+  /** Cloudflare Pages: consent:build writes functions/consent-log.js, to commit. */
+  cloudflare?: boolean;
+  /** How long the records are kept, named in the policy; the scripts for PHP and Cloudflare delete older ones. 0 keeps everything. With those it is 36 unless set. */
   keepMonths?: number;
   /** PHP behind a CDN: the header with the visitor's address, e.g. "CF-Connecting-IP". The rate limit needs it. */
   ipHeader?: string;

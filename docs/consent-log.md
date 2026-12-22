@@ -16,13 +16,34 @@ It only takes records from your own site, in the exact form the banner sends, an
 Behind Cloudflare or another CDN, add `"ipHeader": "CF-Connecting-IP"` (the header your CDN uses) so that this limit is per visitor.
 Details: [`templates/consent-log/php`](../templates/consent-log/php).
 
-**Your own endpoint:** set its address.
+### Cloudflare
+
+**Site on Cloudflare Pages:** one setting, and one database to create once.
+
+```json
+{ "consentLog": { "cloudflare": true } }
+```
+
+1. Run `npm run consent:build` and commit `functions/consent-log.js`, which it writes in the root of your repository. Pages turns it into the address `/consent-log`.
+2. Create the database: `npx wrangler d1 create consent-log`, or in the dashboard under D1.
+3. Connect it: **Workers & Pages**, your project, **Settings**, **Bindings**, **Add**, **D1 database**, with the variable name `CONSENT_LOG`. Then deploy again.
+   With a `wrangler.toml` in the repository, add it there instead: `[[d1_databases]]` with `binding = "CONSENT_LOG"`, `database_name` and `database_id`.
+4. Open `https://your-site/consent-log`: it says whether it can save.
+
+It checks and limits the records like the PHP version, makes its own tables and deletes records after `keepMonths` (36). It saves up to 10,000 records a day, which stays within
+Cloudflare's free plan at the time of writing. `check` fails when the file is missing.
+
+**Static site on Workers:** the same file works as `main`, with `binding = "ASSETS"` under `[assets]`: it answers `/consent-log` and leaves the rest to your files.
+
+### Your own endpoint
+
+Set its address.
 
 ```json
 { "consentLog": { "endpoint": "https://consent-log.example.workers.dev/log" } }
 ```
 
-In both cases `init.js` sends one small record on the first choice, on every change and when a choice is renewed (`action`: `first`, `change`, `renewed` for a new service, `signal` for Global Privacy Control), never on ordinary page views:
+In all cases `init.js` sends one small record on the first choice, on every change and when a choice is renewed (`action`: `first`, `change`, `renewed` for a new service, `signal` for Global Privacy Control), never on ordinary page views:
 the anonymous consent id that the banner already creates, accepted and rejected categories, timestamps, the
 banner version (a hash of the texts the visitor saw), language and page. No name, no email, no IP address in the record.
 The preferences window shows the visitor's consent id, so they can quote it; `consentScan.consentId()` returns it.
@@ -44,14 +65,14 @@ Allowed now: analytics 280 (68%), marketing 255 (62%).
 ```
 
 Visitors who ignore the banner send no record, so they are not counted. A visitor who deletes cookies or uses a second device counts again.
-For the Cloudflare Worker, export the table first: `npx wrangler d1 execute consent-log --remote --json --command "SELECT * FROM consent_log" > log.json`.
+For Cloudflare, export the table first: `npx wrangler d1 execute consent-log --remote --json --command "SELECT * FROM consent_log" > log.json`.
 
 ## Other places for the log
 
-Without PHP, two more templates:
+Two more templates:
 
-- [`templates/consent-log/cloudflare-worker`](../templates/consent-log/cloudflare-worker): Cloudflare Worker + D1 database
-  (free tier), with lookup by consent id. Setup is five commands.
+- [`templates/consent-log/cloudflare-worker`](../templates/consent-log/cloudflare-worker): a separate Cloudflare Worker, for a site on another host
+  or one log for several sites, with lookup by consent id.
 - [`templates/consent-log/node`](../templates/consent-log/node/server.mjs): a dependency-free Node server that appends
   JSON Lines, for a site that already has a server.
 

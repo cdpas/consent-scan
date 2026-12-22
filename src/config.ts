@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { CATEGORIES, SERVICES } from "./classify.js";
-import { PHP_LOG_FILE } from "./php-log.js";
+import { CLOUDFLARE_LOG_ADDRESS, PHP_LOG_FILE } from "./consent-log.js";
 import type { Config, ConsentLog } from "./types.js";
 
 export const CONFIG_FILE = "consent.config.json";
@@ -28,9 +28,11 @@ export const DEFAULT_CONFIG: Config = {
   maxCookiesPerService: 15
 };
 
-/** Fills in what "php": true implies, and refuses values that would end up wrong in the script or the policy. */
+/** Fills in what "php": true or "cloudflare": true implies, and refuses values that would end up wrong in the script or the policy. */
 function consentLog(log: Partial<ConsentLog>): ConsentLog {
-  const full = { ...(log.php ? { endpoint: `/${PHP_LOG_FILE}`, keepMonths: 36 } : { endpoint: "" }), ...log };
+  if (log.php && log.cloudflare) throw new Error(`${CONFIG_FILE}: "consentLog" can have "php" or "cloudflare", not both.`);
+  const own = log.php ? `/${PHP_LOG_FILE}` : log.cloudflare ? CLOUDFLARE_LOG_ADDRESS : undefined;
+  const full = { ...(own ? { endpoint: own, keepMonths: 36 } : { endpoint: "" }), ...log };
   if (full.keepMonths !== undefined && !(Number.isInteger(full.keepMonths) && full.keepMonths >= 0)) throw new Error(`${CONFIG_FILE}: "keepMonths" must be a whole number of months, or 0 to keep everything.`);
   if (full.ipHeader && !/^[A-Za-z][A-Za-z-]*$/.test(full.ipHeader)) throw new Error(`${CONFIG_FILE}: "ipHeader" must be the name of a header, such as "CF-Connecting-IP".`);
   return full;
@@ -48,7 +50,7 @@ function configMistakes(user: Partial<Config>): string[] {
   return [
     ...unknown(user, [...Object.keys(DEFAULT_CONFIG), "consentLog"], ""),
     ...unknown(user.runtime, Object.keys(DEFAULT_CONFIG.runtime), ' under "runtime"'),
-    ...unknown(user.consentLog, ["endpoint", "php", "keepMonths", "ipHeader"], ' under "consentLog"'),
+    ...unknown(user.consentLog, ["endpoint", "php", "cloudflare", "keepMonths", "ipHeader"], ' under "consentLog"'),
     ...Object.keys(user.services ?? {}).filter((id) => !/^[$_]/.test(id) && !SERVICES.some((s) => s.id === id)).map((id) => `"${id}" under "services" is not a known service. Ids: https://github.com/cdpas/consent-scan/blob/main/data/services.json. Other companies go under "hosts".`),
     ...categories("hosts", user.hosts, true), ...categories("services", user.services, false),
   ];
