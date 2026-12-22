@@ -59,6 +59,8 @@
     "none": "Nessuno noto. Il fornitore riceve il tuo indirizzo IP.",
     "noServices": "Su questo sito non sono stati rilevati servizi di terze parti.",
     "privacySignal": "Se il tuo browser invia il segnale \"Global Privacy Control\", lo consideriamo una richiesta di non vendere né condividere i tuoi dati: i servizi di marketing restano disattivati, a meno che non li attivi tu.",
+    "consentLog": "Come prova della tua scelta conserviamo una registrazione con un ID anonimo, le categorie accettate o rifiutate, la data e l'ora, la lingua e l'indirizzo della pagina. Non contiene il nome né l'indirizzo IP. Trovi il tuo ID nelle impostazioni dei cookie.",
+    "consentLogKept": "Le registrazioni vengono cancellate dopo {time}.",
     "consentName": "Consenso cookie (questo sito)",
     "consentPurpose": "ricorda le tue scelte sui cookie",
     "more": "e altri {n}"

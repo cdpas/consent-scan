@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "./cli.js";
 import { CONFIG_FILE, loadConfig } from "./config.js";
+import { addPhpLog } from "./php-log.js";
 import { walk } from "./scan.js";
 
 export interface ConsentScanAstroOptions {
@@ -75,8 +76,8 @@ export default function consentScan(options: ConsentScanAstroOptions = {}): Astr
         injectScript("page", `import ${JSON.stringify(file("init.js"))};\n`);
       },
       "astro:build:done": async ({ dir, logger }) => {
-        if (check === false) return;
         if (!existsSync(join(root, CONFIG_FILE))) return; // already warned at setup
+        if (check === false) { addPhpLog(loadConfig(root), fileURLToPath(dir)); return; } // otherwise the check adds it
         if (output === "server") logger.info("output: \"server\": only prerendered pages are in the build. Check the deployed site too: npx consent-scan runtime --url https://your-site/");
         if (!walk(fileURLToPath(dir)).length) { logger.warn("No prerendered pages in the build, so nothing was checked."); return; }
         const code = await main(["check", "--dir", fileURLToPath(dir)], root, {

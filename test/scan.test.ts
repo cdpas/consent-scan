@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, cpSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, cpSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PKG_ROOT } from "../src/paths.js";
@@ -322,6 +322,47 @@ test("consent log: off by default, endpoint and banner version in init.js when s
   assert.match(init, /const BANNER_VERSION = "[0-9a-f]{12}";/);
   assert.match(init, /onFirstConsent: .*logConsent\(logAction\)/);
   rmSync(dir, { recursive: true, force: true });
+});
+
+test("consent log on PHP hosting: one setting, the check adds the file, the policy names the retention", async () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-php-"));
+  cpSync(fx("blocked"), join(d, "dist"), { recursive: true });
+  const php = join(d, "dist", "consent-log.php");
+  const config = (consentLog: unknown) => writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", languages: ["en", "it"], consentLog }));
+  const file = (name: string) => readFileSync(join(d, "consent", name), "utf8");
+
+  config({ endpoint: "https://log.example/log" });
+  await main(["generate"], d, quiet);
+  await main(["check"], d, quiet);
+  assert.equal(existsSync(php), false);
+  assert.match(file("policy.en.md"), /As proof of your choice/);
+  assert.doesNotMatch(file("policy.en.md"), /deleted after/);
+
+  config({ php: true });
+  await main(["generate"], d, quiet);
+  assert.equal(existsSync(php), false, "generate leaves the build alone");
+  assert.match(file("init.js"), /const LOG_ENDPOINT = "\/consent-log\.php";/);
+  assert.match(file("policy.en.html"), /deleted after 36 months/);
+  assert.match(file("policy.it.md"), /cancellate dopo 36 mesi/);
+  await main(["check"], d, quiet);
+  assert.match(readFileSync(php, "utf8"), /const KEEP_MONTHS = 36;/);
+
+  config({ php: true, keepMonths: 0, endpoint: "/shop/consent-log.php" });
+  await main(["generate"], d, quiet);
+  await main(["check"], d, quiet);
+  assert.match(readFileSync(php, "utf8"), /const KEEP_MONTHS = 0;/);
+  assert.match(file("init.js"), /const LOG_ENDPOINT = "\/shop\/consent-log\.php";/);
+  assert.doesNotMatch(file("policy.en.md"), /deleted after/);
+
+  config({ php: true, ipHeader: "CF-Connecting-IP" });
+  await main(["check"], d, quiet);
+  assert.match(readFileSync(php, "utf8"), /const IP_HEADER = 'CF-Connecting-IP';/);
+
+  config({ php: true, ipHeader: "x'; evil();" });
+  await assert.rejects(main(["check"], d, quiet), /ipHeader/);
+  config({ php: true, keepMonths: "1; evil()" });
+  await assert.rejects(main(["check"], d, quiet), /keepMonths/);
+  rmSync(d, { recursive: true, force: true });
 });
 
 test("check without consent.config.json says how to start", async () => {

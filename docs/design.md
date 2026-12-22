@@ -16,7 +16,7 @@ build output folder, so it is framework independent (Astro, Nuxt, Vite, Next sta
 
 ### Rules
 - Unknown hosts are never guessed: they are listed as unclassified and fail `check` until the owner decides.
-- The build is only read. `check` verifies that blocking is real; `migrate --fix` changes source files, and only where the change is safe.
+- The build is only read, except that `check` adds `consent-log.php` when the config asks for it. `check` verifies that blocking is real; `migrate --fix` changes source files, and only where the change is safe.
 - `consent.config.json` belongs to the owner and is never overwritten. Everything in `consent/` is generated.
 - Necessary services need no consent but still appear in the policy.
 - Generated text is a template, not legal advice: the site owner is responsible.
@@ -28,6 +28,7 @@ build output folder, so it is framework independent (Astro, Nuxt, Vite, Next sta
 | `src/scan.ts`, `src/tags.ts`, `src/css.ts` | Reads the built HTML and CSS; reads and edits one opening tag |
 | `src/classify.ts` | Which service a tag or address belongs to, and whether it waits for consent |
 | `src/generate.ts`, `src/banner.ts`, `src/policy.ts` | Writes `consent/`: banner files and cookie policy |
+| `src/php-log.ts`, `templates/consent-log/` | Consent log: the PHP file added to the build; templates for other servers |
 | `src/ocdb.ts` | Open Cookie Database (`update-db`) |
 | `data/forms.json` | Form services that `migrate` names for the privacy policy |
 | `src/migrate.ts`, `src/migrate/` | Finds and changes places in source files: markup, JavaScript, stylesheets, shared code, fixes, notes to check |

@@ -59,6 +59,8 @@
     "none": "None known. The provider receives your IP address.",
     "noServices": "No third-party services were detected on this website.",
     "privacySignal": "If your browser sends the \"Global Privacy Control\" signal, we treat it as a request not to sell or share your data: marketing services stay off unless you turn them on yourself.",
+    "consentLog": "As proof of your choice we keep a record with an anonymous ID, the categories you allowed or refused, the date and time, the language and the address of the page. It has no name and no IP address. You find your ID in the cookie settings.",
+    "consentLogKept": "Records are deleted after {time}.",
     "consentName": "Cookie consent (this website)",
     "consentPurpose": "remembers your cookie choices",
     "more": "and {n} more"

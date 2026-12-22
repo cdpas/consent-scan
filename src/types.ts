@@ -41,6 +41,17 @@ export interface HostInfo { name?: string; provider?: string; category: Category
 
 export interface ServiceOverride { category?: Category; enabled?: boolean; purpose?: string; /** Who runs it on this site, e.g. your own organisation for self-hosted Matomo. */ provider?: string; /** Its country, when provider is not the built-in one: two-letter code or name, or several. */ country?: string | string[]; /** List the service even if the static scan cannot see it (loaded by JavaScript, found by the runtime scan). */ include?: boolean }
 
+export interface ConsentLog {
+  /** Each choice is sent to this address (see templates/consent-log). With `php` it is "/consent-log.php" unless set. */
+  endpoint: string;
+  /** Traditional hosting: the check after the build adds consent-log.php to the build folder. */
+  php?: boolean;
+  /** How long the records are kept, named in the policy; the PHP script deletes older ones. 0 keeps everything. With `php` it is 36 unless set. */
+  keepMonths?: number;
+  /** PHP behind a CDN: the header with the visitor's address, e.g. "CF-Connecting-IP". The rate limit needs it. */
+  ipHeader?: string;
+}
+
 export interface Config {
   siteUrl: string;
   buildDir: string;
@@ -58,8 +69,8 @@ export interface Config {
   floatingButton: boolean;
   /** Address of your privacy or cookie page, linked in the banner: one for all languages, or one per language. */
   policyUrl: string | Record<string, string>;
-  /** Optional consent log: each choice is sent to this URL (see templates/consent-log). Off when not set. */
-  consentLog?: { endpoint: string };
+  /** Optional consent log. Off when not set. */
+  consentLog?: ConsentLog;
   /** CSS variables of vanilla-cookieconsent, e.g. {"--cc-bg": "#fff", "--cc-btn-primary-bg": "#252a34"}. */
   theme: Record<string, string>;
   /** Unknown hosts that only serve <img>: "warn" lists them without failing the check, "fail" treats them like any unknown host. */
@@ -95,7 +106,7 @@ export interface Strings {
   banner: Record<"title" | "description" | "onlyNecessary" | "policyLink" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder" | "consentIdLabel" | "changed" | "privacySignal", string>;
   preferences: Record<"title" | "intro" | "save" | "acceptAll" | "rejectAll" | "close", string>;
   categories: Record<Category, { title: string; description: string }>;
-  policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "country" | "countryNote" | "cookies" | "moreInfo" | "none" | "noServices" | "privacySignal" | "consentName" | "consentPurpose" | "more", string>;
+  policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "country" | "countryNote" | "cookies" | "moreInfo" | "none" | "noServices" | "privacySignal" | "consentLog" | "consentLogKept" | "consentName" | "consentPurpose" | "more", string>;
   /** Optional: cookie durations ("2 years", "session") in this language: [singular, plural] per unit. */
   units?: { session?: string } & Partial<Record<"second" | "minute" | "hour" | "day" | "week" | "month" | "year", [string, string]>>;
   /** Optional: each service's purpose in this language, by service id. English is the fallback. */

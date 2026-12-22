@@ -3,6 +3,15 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-22
+
+### Added
+- **Consent log on your own PHP hosting**: `"consentLog": { "php": true }`. The check after each build adds `consent-log.php` to the build folder, so your pipeline uploads it with the site. No database, no outside service, with a rate limit per visitor and for the whole site. Records are deleted after `keepMonths` (36).
+- With a consent log, the policy says that the choice is recorded, and for how long when `keepMonths` is set.
+
+### Upgrading
+A translation of your own needs the new keys `policy.consentLog` and `policy.consentLogKept`, if you use the consent log.
+
 ## [0.8.0] - 2026-12-22
 
 ### Added

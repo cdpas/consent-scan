@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import type { Config } from "./types.js";
+import { PHP_LOG_FILE } from "./php-log.js";
+import type { Config, ConsentLog } from "./types.js";
 
 export const CONFIG_FILE = "consent.config.json";
 
@@ -26,12 +27,24 @@ export const DEFAULT_CONFIG: Config = {
   maxCookiesPerService: 15
 };
 
+/** Fills in what "php": true implies, and refuses values that would end up wrong in the script or the policy. */
+function consentLog(log: Partial<ConsentLog>): ConsentLog {
+  const full = { ...(log.php ? { endpoint: `/${PHP_LOG_FILE}`, keepMonths: 36 } : { endpoint: "" }), ...log };
+  if (full.keepMonths !== undefined && !(Number.isInteger(full.keepMonths) && full.keepMonths >= 0)) throw new Error(`${CONFIG_FILE}: "keepMonths" must be a whole number of months, or 0 to keep everything.`);
+  if (full.ipHeader && !/^[A-Za-z][A-Za-z-]*$/.test(full.ipHeader)) throw new Error(`${CONFIG_FILE}: "ipHeader" must be the name of a header, such as "CF-Connecting-IP".`);
+  return full;
+}
+
 export function loadConfig(cwd = process.cwd()): Config {
   const p = join(cwd, CONFIG_FILE);
   if (!existsSync(p)) return { ...DEFAULT_CONFIG };
   let user: Partial<Config>;
   try { user = JSON.parse(readFileSync(p, "utf8")); } catch (e) { throw new Error(`${CONFIG_FILE} is not valid JSON: ${(e as Error).message}`); }
-  return { ...DEFAULT_CONFIG, ...user, runtime: { ...DEFAULT_CONFIG.runtime, ...(user.runtime ?? {}) } };
+  return {
+    ...DEFAULT_CONFIG, ...user,
+    runtime: { ...DEFAULT_CONFIG.runtime, ...(user.runtime ?? {}) },
+    ...(user.consentLog ? { consentLog: consentLog(user.consentLog) } : {}),
+  };
 }
 
 export function saveConfig(cfg: Config, cwd = process.cwd()): void {

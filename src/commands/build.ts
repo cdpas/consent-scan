@@ -5,6 +5,7 @@ import { classify } from "../classify.js";
 import { CONFIG_FILE, loadConfig } from "../config.js";
 import { missingTexts, outputState, writeOutputs } from "../generate.js";
 import { enrich, loadDb } from "../ocdb.js";
+import { addPhpLog, PHP_LOG_FILE } from "../php-log.js";
 import { scanDir, walk } from "../scan.js";
 import { groupBy } from "../text.js";
 import type { Config, Out, Result } from "../types.js";
@@ -65,6 +66,7 @@ export function check(args: string[], cwd: string, out: Out): number {
     out.error(`consent-scan: no HTML pages in ${dir}, so there is nothing to check. Build the site first, or set buildDir in ${CONFIG_FILE} to the folder with the built pages.`);
     return 1;
   }
+  if (addPhpLog(cfg, dir)) out.log(`consent-scan: added ${PHP_LOG_FILE} (consent log) to the build.`);
   let bad = 0;
   for (const u of result.unclassified) { out.error(`consent-scan: unclassified third-party host ${u.host} (${u.items[0]?.tag} in ${u.items[0]?.file}). Add it to "hosts" or "ignore" in ${CONFIG_FILE}.`); bad++; }
   if (result.images.length) out.log(`consent-scan: note: ${result.images.length} host(s) only serve images (${result.images.map((i) => i.host).join(", ")}). They see the visitor IP address but set no cookies. Set "imageHosts": "fail" in ${CONFIG_FILE} to treat them as unknown.`);
