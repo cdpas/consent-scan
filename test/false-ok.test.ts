@@ -206,3 +206,34 @@ test("a mistake in the config stops the command and is named", async () => {
     assert.match(lines.join("\n"), /"policyUrl".*no such page/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("addresses that code completes, styles in code and functions that run at once", () => {
+  assert.deepEqual(open(file('L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(m)')), ["openstreetmap"]);
+  assert.deepEqual(open(file("fetch(`https://${region}.i.posthog.com/e`)")), ["posthog"]);
+  assert.deepEqual(open(file("s.textContent=`@import url(https://fonts.googleapis.com/css2?family=Inter);`")), ["google-fonts"]);
+  assert.deepEqual(open(file('init({beacon:"bam.eu01.nr-data.net"})')), ["new-relic"]);
+  assert.deepEqual(open(inline(`consentScan.whenAllowed("analytics",(function(){${load(GA)}})())`)), ["ga4"]);
+  assert.deepEqual(open(inline(`consentScan.whenAllowed("analytics",(function(){return function(){${load(GA)}}})())`)), []);
+  assert.deepEqual(open(page('<textarea><iframe src="https://www.youtube.com/embed/x"></iframe></textarea>')), []);
+});
+
+test("map tiles in code that waits: the owner's word counts, and the message is about code", () => {
+  const tiles = 'class M{show(){L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png")}}';
+  assert.deepEqual(file(tiles).unblocked.map((u) => u.item.tag), ["js"]);
+  assert.deepEqual(open(file(tiles, { services: { openstreetmap: { include: true } } })), []);
+});
+
+test("a call as the second argument runs at once, unless it gives back a function", () => {
+  const load = 'function load(u){var s=document.createElement("script");s.src="https://www.googletagmanager.com/gtag/js?id="+u;document.head.append(s)}';
+  const call = (second: string) => open(inline(`${load}consentScan.whenAllowed("analytics",${second})`));
+  for (const now of ["load()", 'load(String("G-ABC1234567"))', "w.load(1)"]) assert.deepEqual(call(now), ["ga4"], now);
+  for (const later of ["load", "() => load(1)", "debounce(() => load(1), 100)", "load.bind(null, 1)"]) assert.deepEqual(call(later), [], later);
+});
+
+test("rarer tags and attributes that load at once", () => {
+  assert.deepEqual(open(page('<frameset><frame src="https://www.youtube.com/embed/x"></frameset>')), ["youtube"]);
+  assert.deepEqual(hosts(page('<video src="/a.mp4"><track src="https://cdn.other.example/a.vtt"></video><link rel="alternate stylesheet" href="https://css.other.example/a.css"><link rel="alternate" href="https://feed.other.example/rss">')), ["cdn.other.example", "css.other.example"]);
+  const pictures = page('<link rel="shortcut icon" href="https://i.other.example/x.ico"><table background="https://b.other.example/x.gif"></table><style>a{background:image-set("https://s.other.example/x.png" 1x)}</style>');
+  assert.deepEqual([hosts(pictures), pictures.images.map((i) => i.host).sort()], [[], ["b.other.example", "i.other.example", "s.other.example"]]);
+  assert.deepEqual(hosts(page(`<div x-init="var s=document.createElement('script');s.src='${UNKNOWN}';document.head.append(s)"></div>`)), ["cdn.leadtracker.example"]);
+});

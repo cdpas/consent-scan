@@ -32,7 +32,7 @@ export function serviceRows(cat: Category, result: Result, t: Strings, cfg: Part
   const p = t.policy;
   const max = cfg.maxCookiesPerService || 15;
   const rows = result.services.filter((s) => s.category === cat).map(({ service, purpose }) => {
-    const list = service.cookies.slice(0, max).map((c) => `${c.name} (${duration(c.duration, t)})`);
+    const list = service.cookies.slice(0, max).map((c) => (c.duration ? `${c.name} (${duration(c.duration, t)})` : c.name));
     if (service.cookies.length > max) list.push(fill(p.more, { n: String(service.cookies.length - max) }));
     return {
       name: service.name, provider: service.provider, country: countryNames(service.country, t.language), cookies: list.join(", ") || p.none, url: service.policyUrl,

@@ -48,10 +48,12 @@ and Chrome, the check also [tests the banner in a browser](docs/browser-check.md
 }
 ```
 
+`"policyUrl": "/privacy/"` adds a link to your policy page to the banner.
+
 **2. Build, then create the banner and the policy.**
 
 ```bash
-npm run build            # the check lists what your site loads
+npm run build            # expected to fail the first time: the check lists what your site loads
 npm run consent:build    # writes the consent/ folder: commit it
 ```
 
@@ -101,8 +103,8 @@ Yarn 2+ does not run `post...` scripts: use `"build": "<your build> && consent-s
 
 ## What the check sees
 
-It reads the tags, inline scripts and stylesheets of your pages and the addresses in your JavaScript files, and compares them with 85 known services.
-Then, with a browser, it opens the pages: before a choice, after "accept all", after "reject all" and after withdrawing.
+It reads the tags, inline scripts and stylesheets of your pages and the addresses in your JavaScript files, and compares them with 87 known services.
+Then, with a browser, it opens the pages: before a choice, after "accept all", after "reject all", after withdrawing, and with each category switched off.
 
 An unknown host that is clearly loaded fails the build until you classify it. One that is only mentioned in your code can be a link or a tracker:
 the check names it and you decide. What a tag manager or another third-party script loads by itself is only seen by `npx consent-scan runtime --live`.

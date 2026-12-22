@@ -1,9 +1,13 @@
 /** The changes `migrate --fix` makes to opening tags. */
+import { LAZY_LIBRARY } from "../scan.js";
 import { TagEdit } from "../tags.js";
 import type { Finding } from "./types.js";
 
 /** Attributes other consent managers use to hold a URL back. */
 export const HELD = ["suppressedsrc", "data-suppressedsrc", "data-cookieblock-src", "data-iub-src"];
+
+/** An address that a Vue template fills in. */
+export const BOUND_SRC = [":src", "v-bind:src"];
 
 /** iubenda/Cookiebot keep the real URL in their own attribute (and a placeholder in src): move it to data-src. */
 function moveHeldUrl(t: TagEdit): boolean {
@@ -35,7 +39,11 @@ export function blockScript(open: string, cat: string, astro: boolean): string {
 /** Change the opening tag of an iframe so it loads only after consent (src, or another manager's attribute, becomes data-src). */
 export function blockIframe(open: string): string {
   const t = new TagEdit(open);
-  if (!moveHeldUrl(t)) t.rename("src", "data-src");
+  if (!moveHeldUrl(t)) for (const src of ["src", ...BOUND_SRC]) t.rename(src, src.replace("src", "data-src"));
+  // A lazy-loading library would load the data-src without asking.
+  const names = (t.get("class")?.value ?? "").split(/\s+/).filter(Boolean);
+  const kept = names.filter((n) => !LAZY_LIBRARY.test(n));
+  if (kept.length < names.length && kept.length) t.set("class", kept.join(" ")); else if (kept.length < names.length) t.remove("class");
   return t.text;
 }
 

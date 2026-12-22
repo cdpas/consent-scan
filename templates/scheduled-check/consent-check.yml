@@ -18,6 +18,7 @@ env:
 jobs:
   check:
     runs-on: ubuntu-latest # has Chrome
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,6 +30,7 @@ jobs:
           code=0
           npx consent-scan runtime --url "$SITE" --live --strict --max 20 > result.txt 2>&1 || code=$?
           cat result.txt
+          if [ "$code" -gt 1 ]; then exit "$code"; fi # the site did not open: this run fails, the issue stays as it is
           echo "code=$code" >> "$GITHUB_OUTPUT"
       - name: Open, update or close the issue
         env:
@@ -42,5 +44,10 @@ jobs:
             if [ -n "$number" ]; then gh issue close "$number" --comment "The check passes again: $RUN"; fi
             exit 0
           fi
-          { echo "The weekly check of $SITE found this:"; echo; head -c 50000 result.txt | sed 's/^/    /'; echo; echo "Full output: $RUN"; } > issue.md
-          if [ -n "$number" ]; then gh issue edit "$number" --body-file issue.md; else gh issue create --title "$TITLE" --body-file issue.md; fi
+          # The same problems give the same number, whatever the addresses carry this time.
+          sum=$(grep "^runtime: " result.txt | sed -E 's/ \(https?:[^)]*\)//' | sort -u | sha256sum | cut -c1-16)
+          { echo "The weekly check of $SITE found this:"; echo; head -c 50000 result.txt | sed 's/^/    /'; echo; echo "Full output: $RUN"; echo "Result $sum"; } > issue.md
+          if [ -z "$number" ]; then gh issue create --title "$TITLE" --body-file issue.md; exit 0; fi
+          # A comment sends a mail: only when the problems are not the ones of last time.
+          last=$(gh issue view "$number" --json body,comments --jq '([.body] + [.comments[].body | select(test("Result [0-9a-f]{16}"))]) | last')
+          case "$last" in *"Result $sum"*) ;; *) gh issue comment "$number" --body-file issue.md ;; esac

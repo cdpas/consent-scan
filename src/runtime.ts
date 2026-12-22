@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { PIXEL_ADDRESS } from "./classify.js";
-import { analyze, serviceOf, type Observation, type RuntimeFindings } from "./runtime/analyze.js";
+import { analyze, categoriesSeen, serviceOf, type Observation, type RuntimeFindings } from "./runtime/analyze.js";
 import { serve } from "./runtime/serve.js";
 import { hostOf, isOwnHost, walk } from "./scan.js";
 import { slashes } from "./text.js";
@@ -58,9 +58,18 @@ async function normalUserAgent(browser: any): Promise<string> {
   return ua.replace("HeadlessChrome", "Chrome");
 }
 
+/** What the visitor does with the banner. `allBut`: allows every category except one (only with our own banner). */
+type Action = "none" | "accept" | "reject" | { allBut: string };
+
+interface Visit { browser: any; userAgent: string; base: string; cfg: Config; opt: RuntimeOptions; /** The site's own hosts. */ firstParty: string[] }
+
+const DESKTOP = { viewport: { width: 1280, height: 800 } };
+const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+const phoneAgent = (ua: string): string => ua.replace(/\([^)]*\)/, "(Linux; Android 10; K)").replace(" Safari/", " Mobile Safari/");
+
 /** Opens one page and makes one choice. External requests are recorded and blocked unless allowNetwork. */
-async function observe(browser: any, userAgent: string, base: string, path: string, action: "none" | "accept" | "reject", cfg: Config, opt: RuntimeOptions, firstParty: string[] = [], withdraw = false): Promise<Observation> {
-  const ctx = await browser.newContext({ userAgent, viewport: { width: 1280, height: 800 }, serviceWorkers: "block" }); // a service worker would hide requests from us
+async function observe({ browser, userAgent, base, cfg, opt, firstParty }: Visit, path: string, action: Action, { phone = false, withdraw = false } = {}): Promise<Observation> {
+  const ctx = await browser.newContext({ ...(phone ? PHONE : DESKTOP), userAgent: phone ? phoneAgent(userAgent) : userAgent, serviceWorkers: "block" }); // a service worker would hide requests from us
   // Banner libraries hide the banner from automated browsers by default; present as a normal one.
   await ctx.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
   // Trackers that start late ("after 10 seconds") start after two seconds here.
@@ -70,13 +79,24 @@ async function observe(browser: any, userAgent: string, base: string, path: stri
     const repeat = globalThis.setInterval;
     (globalThis as any).setInterval = (f: any, ms?: number, ...rest: any[]) => repeat(f, ms !== undefined && ms > max && ms <= 60000 ? max : ms, ...rest);
   }, LATE);
+  // What a page sends while it really closes cannot be recorded or blocked, so nothing goes out then. Before that, sendBeacon and keepalive are normal requests.
+  await ctx.addInitScript(() => {
+    const send = globalThis.fetch;
+    let closing = false;
+    addEventListener("pagehide", (e) => { closing ||= e.isTrusted; }, true);
+    globalThis.fetch = (input: any, init?: any) => (closing ? new Promise(() => undefined) : send(input, init?.keepalive ? { ...init, keepalive: false } : init));
+    navigator.sendBeacon = (url, body) => { if (!closing) send(url, { method: "POST", body: body ?? null, mode: "no-cors", credentials: "include" }).catch(() => undefined); return true; };
+  });
   const page = await ctx.newPage();
   const requests: string[] = [];
   const images: string[] = [];
   const siteHost = hostOf(base);
   const own = (h: string) => h === siteHost || !cfg.hosts[h] && firstParty.some((f) => isOwnHost(h, f));
+  const endpoint = cfg.consentLog?.endpoint ?? "";
+  const consentLog = endpoint && URL.canParse(endpoint, base) ? new URL(endpoint, base).href : "";
   await page.route("**/*", (route: any) => {
     const url: string = route.request().url();
+    if (url === consentLog && route.request().method() === "POST") return route.fulfill({ status: 204 }); // the choices of this scan are not a visitor's
     if (/^https?:/i.test(url)) {
       const h = hostOf(url);
       if (!own(h)) {
@@ -100,10 +120,25 @@ async function observe(browser: any, userAgent: string, base: string, path: stri
   page.on("response", (r: any) => {
     if (r.status() >= 400 && hostOf(r.url()) === siteHost && ["script", "stylesheet"].includes(r.request().resourceType())) missing.push(new URL(r.url()).pathname);
   });
-  const answer = await page.goto(base + path, { waitUntil: "load" }).catch(() => undefined);
-  const notFound = answer?.status() === 404;
+  let failed = "";
+  let tooEarly = false;
+  page.on("pageerror", (e: Error) => { tooEarly ||= /consentScan is not defined|(?:undefined|null) \(reading '(?:whenAllowed|allowed)'\)/.test(e.message); });
+  const answer = await page.goto(base + path, { waitUntil: "load" }).catch((e: Error) => { failed = e.message.split("\n")[0]!.replace(/^page\.goto: /, ""); });
+  const status: number = answer?.status() ?? 0;
+  // A page that opened but never finishes loading is still a page.
+  if (status >= 400) failed = `the server answered ${status}`;
+  else if (/^https?:/.test(page.url())) failed = "";
+  if (failed) {
+    await ctx.close();
+    return { requests: [], cookies: [], failed, notFound: status === 404 };
+  }
   await page.waitForTimeout(1500);
-  if (action !== "none") {
+  if (typeof action === "object") {
+    if (!await allowAllBut(page, action.allBut)) {
+      await ctx.close();
+      return { requests: [], cookies: [], bannerMissing: true };
+    }
+  } else if (action !== "none") {
     const sel = action === "accept" ? cfg.runtime.acceptSelector : cfg.runtime.rejectSelector;
     try { await page.click(sel, { timeout: 5000 }); } catch {
       await ctx.close();
@@ -113,6 +148,7 @@ async function observe(browser: any, userAgent: string, base: string, path: stri
   // Delayed tags usually wait for the first user action, lazy embeds for the moment they come into view.
   const use = async () => {
     await page.mouse.move(120, 120);
+    if (phone) await page.evaluate(() => { for (const t of ["touchstart", "touchend"]) document.body.dispatchEvent(new TouchEvent(t, { bubbles: true })); }).catch(() => undefined); // a real tap could follow a link
     await page.keyboard.press("Tab");
     for (let i = 0; i < 30; i++) {
       await page.mouse.wheel(0, 700);
@@ -127,6 +163,9 @@ async function observe(browser: any, userAgent: string, base: string, path: stri
     try { return [...keys(localStorage, "local:"), ...keys(sessionStorage, "session:")]; } catch { return []; }
   }).catch(() => []);
   await use();
+  // An early connection shows the visitor's address too, and is not a request.
+  const connected: string[] = await page.$$eval("link[rel~=preconnect][href], link[rel~=dns-prefetch][href]", (all: any[]) => all.map((l) => l.href)).catch(() => []);
+  requests.push(...connected.filter((u) => /^https?:/.test(u) && !own(hostOf(u))));
   const cookies = await cookieNames();
   const storage = await storageKeys();
   // Categories that tags and embeds on the page wait for (they must exist in the banner, or nobody can allow them).
@@ -135,11 +174,46 @@ async function observe(browser: any, userAgent: string, base: string, path: stri
     (els: any[]) => els.map((e) => e.getAttribute("data-category") || "embedded-media")).catch(() => []);
   // Same-site links, to find more pages (single-page apps have only one HTML file).
   const links: string[] = await page.$$eval("a[href]", (as: any[]) => as.map((a) => a.href)).catch(() => []);
-  const withdrawn = withdraw ? await takeBack(page, requests, use, async () => ({ cookies: await cookieNames(), storage: await storageKeys() })) : undefined;
+  const categories = action === "accept" ? allowedCategories(await ctx.cookies()) : [];
+  const something = requests.length > 0 || storage.length > 0 || cookies.some((c) => c !== BANNER_COOKIE);
+  const withdrawn = withdraw || (action === "accept" && something) ? await takeBack(page, requests, use, async () => ({ cookies: await cookieNames(), storage: await storageKeys() })) : undefined;
+  if (!withdrawn) await page.evaluate(() => { // some trackers report when the visitor leaves
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+    dispatchEvent(new PageTransitionEvent("pagehide"));
+  }).then(() => page.waitForTimeout(200)).catch(() => undefined);
   await ctx.close();
-  const ownLinks = links.filter((l) => hostOf(l) === siteHost).map((l) => l.replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0] || "/");
-  return { requests, cookies, storage, links: [...new Set(ownLinks)], images: [...new Set(images)], waitingCategories: [...new Set([...waitingCategories, ...inCode])], missing: [...new Set(missing)], notFound, ...(withdrawn ? { requests: withdrawn.before, withdrawn: withdrawn.after } : {}) };
+  const ownLinks = links.filter((l) => hostOf(l) === siteHost).map(pathOf);
+  return { requests, cookies, storage, links: [...new Set(ownLinks)], images: [...new Set(images)], waitingCategories: [...new Set([...waitingCategories, ...inCode])], missing: [...new Set(missing)], tooEarly, categories, ...(withdrawn ? { requests: withdrawn.before, withdrawn: withdrawn.after } : {}) };
 }
+
+const BANNER_COOKIE = "cc_cookie";
+
+/** The optional categories in the stored choice of our banner. */
+function allowedCategories(cookies: { name: string; value: string }[]): string[] {
+  try {
+    const { categories } = JSON.parse(decodeURIComponent(cookies.find((c) => c.name === BANNER_COOKIE)!.value));
+    return categories.filter((c: string) => c !== "necessary");
+  } catch { return []; }
+}
+
+/** Switches on every category except one in the settings of our own banner, and saves. False when that did not work. */
+async function allowAllBut(page: any, category: string): Promise<boolean> {
+  try {
+    if (!await page.evaluate(() => { const c = (globalThis as any).consentScan; c?.showPreferences?.(); return !!c?.showPreferences; })) return false;
+    await page.waitForSelector('.pm__btn[data-role="save"]', { timeout: 3000 });
+    await page.$$eval("#cc-main .section__toggle", (all: any[], off: string) => { for (const t of all) if (!t.disabled && t.checked !== (t.value !== off)) t.click(); }, category);
+    await page.click('.pm__btn[data-role="save"]', { timeout: 3000 });
+    const allowed = allowedCategories(await page.context().cookies());
+    return allowed.length > 0 && !allowed.includes(category);
+  } catch { return false; }
+}
+
+/** The page a link goes to, without query and anchor. Some single-page apps keep the page after "#/". */
+const pathOf = (link: string): string => {
+  const [address = "", hash = ""] = link.replace(/^https?:\/\/[^/]+/, "").split("#");
+  return (address.split("?")[0] || "/") + (/^!?\//.test(hash) ? "#" + hash.split("?")[0] : "");
+};
 
 /** Rejects everything in the settings of our own banner and looks again. Other banners: undefined. */
 async function takeBack(page: any, requests: string[], use: () => Promise<void>, left: () => Promise<{ cookies: string[]; storage: string[] }>): Promise<{ before: string[]; after: Observation } | undefined> {
@@ -158,21 +232,24 @@ async function takeBack(page: any, requests: string[], use: () => Promise<void>,
 /** "/about", "/about/" and "/about.html" are one page. */
 const samePage = (p: string): string => p.replace(/\.html?$/i, "").replace(/(?<=.)\/$/, "");
 
-export interface PageResult { path: string; banner: boolean; /** Withdrawing consent was tested here. */ withdrawn: boolean; findings: RuntimeFindings; imageHosts: string[]; waitingCategories: string[]; /** Own scripts and styles that did not load. */ missing: string[] }
+export interface PageResult { path: string; banner: boolean; /** Allowing every category but one was tested here. */ separate: boolean; /** Withdrawing consent was tested here. */ withdrawn: boolean; findings: RuntimeFindings; imageHosts: string[]; waitingCategories: string[]; /** Own scripts and styles that did not load. */ missing: string[]; /** Code used window.consentScan before it was there. */ tooEarly: boolean }
 
 /** Scan the build folder (served locally) or, with `url`, a deployed site. */
-export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOptions & { url?: string } = {}): Promise<{ pages: PageResult[]; /** How many pages are known: in the build, or linked from an opened one. */ total: number }> {
+export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOptions & { url?: string } = {}): Promise<{ pages: PageResult[]; /** How many pages are known: in the build, or linked from an opened one. */ total: number; notOpened: { path: string; why: string }[] }> {
   const browser = await launch(await loadPlaywright());
   const userAgent = await normalUserAgent(browser);
   const srv = opt.url ? { url: new URL(opt.url).origin, close: () => undefined } : await serve(buildDir);
   const firstParty = [hostOf(cfg.siteUrl), opt.url ? hostOf(opt.url) : ""].filter(Boolean);
+  const site: Visit = { browser, userAgent, base: srv.url, cfg, opt, firstParty };
   try {
     const fixed = opt.pages?.length ? opt.pages : cfg.runtime.pages;
     const max = opt.maxPages ?? cfg.runtime.maxPages;
     const queue = fixed.length ? [...fixed] : opt.url ? [new URL(opt.url).pathname || "/"] : pagePaths(buildDir, Infinity);
     const done = new Set<string>();
     const out: PageResult[] = [];
-    let withdrawalTested = false, gone = 0;
+    const notOpened: { path: string; why: string }[] = [];
+    const rules = { ...cfg, necessaryStorage: cfg.runtime.necessaryStorage };
+    let gone = 0;
     /** The next address that was not seen yet. */
     const next = (): string | undefined => {
       while (queue.length && done.size < (fixed.length || max)) {
@@ -184,21 +261,34 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
     };
     const visit = async (p: string) => {
       opt.log?.(`  ${p}`);
-      const look = (action: "none" | "accept" | "reject") => observe(browser, userAgent, srv.url, p, action, cfg, opt, firstParty, action === "accept" && !withdrawalTested);
-      const [before, accepted, afterReject] = await Promise.all([look("none"), look("accept"), look("reject")]);
-      if (before.notFound && out.length) { gone++; return; } // a broken link is not a page of the site
+      const look = async (action: Action, how = {}) => {
+        const seen = await observe(site, p, action, how);
+        return seen.failed && !seen.notFound ? observe(site, p, action, how) : seen; // once more: a deployed site can have a short problem
+      };
+      const [desktop, phone, accepted, afterReject] = await Promise.all([look("none"), look("none", { phone: true }), look("accept", { withdraw: !out.length }), look("reject")]);
+      if (desktop.notFound && out.length && !fixed.length) { gone++; return; } // a broken link is not a page of the site
+      const failed = [desktop, phone, accepted, afterReject].find((o) => o.failed)?.failed;
+      if (failed) { notOpened.push({ path: p, why: failed }); return; }
+      const before: Observation = { ...desktop, phone };
       const banner = !accepted.bannerMissing;
-      withdrawalTested ||= !!accepted.withdrawn; // it is the same banner on every page
       // No banner: what loads without any choice is all there is.
-      const rejected = banner ? afterReject : before;
-      out.push({ path: p, banner, withdrawn: !!accepted.withdrawn, waitingCategories: before.waitingCategories ?? [], missing: before.missing ?? [], imageHosts: [...new Set([...(before.images ?? []), ...(accepted.images ?? [])])], findings: analyze(before, banner ? accepted : before, rejected, firstParty, { ...cfg, necessaryStorage: cfg.runtime.necessaryStorage }) });
-      if (!fixed.length) for (const l of before.links ?? []) if (!/\.(?!html?$)[a-z0-9]{1,5}$/i.test(l)) queue.push(l);
+      const [all, rejected] = banner ? [accepted, afterReject] : [before, before];
+      // A tag that waits for the wrong category starts although the visitor did not allow its own.
+      const withoutOne: Record<string, Observation> = {};
+      const optional = accepted.categories ?? [];
+      if (optional.length > 1) for (const c of categoriesSeen(all, firstParty, rules).filter((x) => optional.includes(x))) {
+        const seen = await look({ allBut: c });
+        if (!seen.bannerMissing && !seen.failed) withoutOne[c] = seen;
+      }
+      const seen = [desktop, phone, all];
+      out.push({ path: p, banner, separate: Object.keys(withoutOne).length > 0, withdrawn: !!accepted.withdrawn, waitingCategories: desktop.waitingCategories ?? [], missing: desktop.missing ?? [], tooEarly: !!desktop.tooEarly, imageHosts: [...new Set(seen.flatMap((o) => o.images ?? []))], findings: analyze(before, all, rejected, firstParty, rules, withoutOne) });
+      if (!fixed.length) for (const l of [...desktop.links ?? [], ...phone.links ?? []]) if (!/\.(?!html?$)[a-z0-9]{1,5}$/i.test(l)) queue.push(l);
     };
     for (let p = next(); p !== undefined; p = next()) {
-      const second = done.size > 1 ? next() : undefined; // two at a time, after the first page (it gives the links and tests withdrawing)
+      const second = done.size > 1 ? next() : undefined; // two at a time, after the first page (it gives the links)
       await Promise.all([visit(p), ...(second === undefined ? [] : [visit(second)])]);
     }
-    return { pages: out, total: new Set([...done, ...(fixed.length && !opt.url ? pagePaths(buildDir, Infinity) : queue).map(samePage)]).size - gone };
+    return { pages: out, total: new Set([...done, ...(fixed.length && !opt.url ? pagePaths(buildDir, Infinity) : queue).map(samePage)]).size - gone, notOpened };
   } finally {
     await browser.close();
     srv.close();

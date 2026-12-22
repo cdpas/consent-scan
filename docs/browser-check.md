@@ -9,15 +9,16 @@ npm i -D playwright-core          # uses your installed Chrome or Chromium (or s
 ```
 
 It serves the build folder itself (no deployed site needed), opens up to 6 pages (`runtime.maxPages`), scrolls down on each, and does that in fresh browser profiles:
-**no choice yet**, **accept all**, **reject all**, and **accept, then withdraw**. The build fails when
+**no choice yet** (on a desktop and on a phone screen), **accept all**, **reject all**, **accept, then withdraw**, and **every category except one**. The build fails when
 
 - a service, an unknown host or a cookie that needs consent appears before a choice, or after "reject all",
 - something is still contacted, or a tracker's cookie or storage entry is still there, after the visitor withdraws,
+- a service starts although the visitor did not allow its category, only others: Meta Pixel in code that waits for `analytics`,
 - a service or host loads after "accept all" that the banner and the policy do not list,
 - a tag, an embed or your code waits for a category that the banner does not have, so nobody could ever allow it,
 - something waits on a page without the banner (without anything waiting, it is a warning).
 
-It takes 10 to 40 seconds. Timers of up to a minute run after two seconds, so late trackers are seen too; `runtime.wait` (3000) is how long each page is watched.
+It takes 10 to 60 seconds. Storage with an unknown name that stays after withdrawing is a warning. Timers of up to a minute run after two seconds, so late trackers are seen too; `runtime.wait` (3000) is how long each page is watched.
 A picture from an unknown host counts as a tracker when its address carries data of the visit; with `"imageHosts": "fail"` every unknown one does.
 
 A service that your own JavaScript starts passes without `"include": true` when the browser opened **every** page, saw it load after "accept all" and never before.
@@ -42,17 +43,20 @@ is not seen. Use `--live` on a staging copy for a full picture, with `--strict` 
 To do that with your live site every week, see [Check the live site every week](scheduled-check.md).
 
 The banner buttons are found with `runtime.acceptSelector` and `runtime.rejectSelector` in `consent.config.json` (the defaults match vanilla-cookieconsent v3).
-Withdrawing is tested with the consent-scan banner only. The browser is presented as a normal one, because the banner library hides itself from automated browsers.
+Withdrawing and the single categories are tested with the consent-scan banner only.
+When a deployed site does not open, `runtime --url` stops with code 2 instead of saying "ok". The browser is presented as a normal one, because the banner library hides itself from automated browsers.
 
 ## Limits
 
-- An address that code puts together from pieces is only seen in the browser, on the pages that were opened. What third-party scripts load themselves is only seen by `runtime --live`.
+- An address that code puts together from pieces (`https://${host}/t.js`) is only seen in the browser, on the pages that were opened. What third-party scripts load themselves is only seen by `runtime --live`.
 - A tracker on your own subdomain (`metrics.your-site.com`) counts as first party. If it is one, add that host under `hosts`.
+- The phone screen is tested before a choice only. What loads only on phones after "accept all" is not compared with the banner.
+- What a page keeps in IndexedDB is not seen. `.php` pages are not read: scan the deployed site with `runtime --url`.
 - What needs a click or a login is not seen: the browser scrolls, but it does not use your menus and forms.
 - An unknown host in your JavaScript fails the check when the code around it clearly loads it. Otherwise (`const API = "https://..."`, `fetch(API)`) it can be a link, your own server or a tracker:
   the check names it in a note, and you decide. `runtime` shows what the pages contact.
 - A lazy loader of your own that copies `data-src` to `src` can load embeds without consent, and only the browser can show that. Remove it for iframes: the browser has `loading="lazy"`.
-- Which scripts belong to which service comes from `data/services.json` (85 services, maintained by hand; see [Known services](configuration.md#known-services)).
+- Which scripts belong to which service comes from `data/services.json` (87 services, maintained by hand; see [Known services](configuration.md#known-services)).
   Cookie names and durations come from the Open Cookie Database after `update-db`; without it, only the short built-in lists are used.
   Review the generated policy before publishing.
 - `"include": true` for a service in your JavaScript files is your word that it waits. The browser check confirms it when the service loads on one of the pages it opens.

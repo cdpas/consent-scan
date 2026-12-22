@@ -88,6 +88,7 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
     const host = hostOf(r.url);
     const external = !!host && (!isOwnHost(host, siteHost) || !!config.hosts?.[host]); // your own subdomain can hold a tracker: say so in "hosts"
     const matches = matchServices(r);
+    const item = r.inFile && r.tag === "img" ? { ...r, tag: "js" } : r; // a known service that code asks for a picture, like the tiles of a map: the code can wait
     if (!matches.length && external && r.mentioned && !r.blocked && !serviceForUrl(r.url) && !config.hosts?.[host] && !DOCS.test(host) && !isIgnored(r.url, ignore)) mentioned.add(host);
     if (!matches.length && (!external || r.mentioned || (r.fromCode && serviceForUrl(r.url)))) continue;
     if (isIgnored(r.url, ignore)) continue;
@@ -97,9 +98,9 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
         if (loads && !r.blocked && (r.inline || external)) turnedOff.set(svc.id, { service: svc, items: [...(turnedOff.get(svc.id)?.items ?? []), r] });
         continue;
       }
-      if (!loads) configOnly.set(r, (configOnly.get(r) ?? new Set()).add(svc.id));
+      if (!loads) configOnly.set(item, (configOnly.get(item) ?? new Set()).add(svc.id));
       const e = byService.get(svc.id) ?? detected(svc, o);
-      e.items.push(r);
+      e.items.push(item);
       byService.set(svc.id, e);
     }
     if (!matches.length) {
@@ -107,7 +108,7 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
       if (known) {
         const key = "host:" + host;
         const e = byService.get(key) ?? ownService(host, known);
-        e.items.push(r);
+        e.items.push(item);
         byService.set(key, e);
       } else {
         const e = unknown.get(host) ?? { host, items: [] };

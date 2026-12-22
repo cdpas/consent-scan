@@ -4,13 +4,14 @@ import { extname, join, relative } from "node:path";
 import { cssUrls } from "./css.js";
 import { codeUrls, isDataOnly, splitWaiting } from "./js.js";
 import { attrMap, blankHtmlComments, decodeEntities, isDataScript, readTag } from "./tags.js";
-import { slashes } from "./text.js";
+import { blank, slashes } from "./text.js";
 import type { Resource } from "./types.js";
 
 const PAGES = [".html", ".htm"];
-export const TAG_RE = /<(script|iframe|img|link|source|embed|object|video|audio|input|image)(?=[\s/>])/gi;
+export const TAG_RE = /<(script|iframe|img|link|source|embed|object|video|audio|track|input|image|use|frame)(?=[\s/>])/gi;
 const PICTURE = /\.(?:png|jpe?g|gif|webp|avif|svg|ico)(?:[?#]|$)/i;
-const LINK_RELS = new Set(["stylesheet", "preload", "prefetch", "preconnect", "dns-prefetch", "modulepreload"]);
+const LINK_RELS = new Set(["stylesheet", "preload", "prefetch", "preconnect", "dns-prefetch", "modulepreload", "manifest", "icon", "apple-touch-icon", "mask-icon"]);
+const relsOf = (a: Record<string, string>): string[] => (a["rel"] || "").toLowerCase().trim().split(/\s+/);
 /** Class names of lazy-loading libraries: they load a data-src by themselves, without asking for consent. */
 export const LAZY_LIBRARY = /(?:^|\s)(?:lazyload|lozad|b-lazy|lazyloaded)(?:\s|$)/i;
 
@@ -30,8 +31,8 @@ export function walk(dir: string, extensions = PAGES): string[] {
 /** The addresses a tag loads: the main one first, then the images of srcset and poster. */
 export function tagUrls(tag: string, a: Record<string, string>): string[] {
   if (tag === "input" && (a["type"] || "").trim().toLowerCase() !== "image") return [];
-  if (tag === "image") return [a["href"] || a["xlink:href"]].filter((u): u is string => !!u); // in an SVG
-  if (tag === "link") return LINK_RELS.has((a["rel"] || "").toLowerCase().trim().split(/\s+/)[0] ?? "") && a["href"] ? [a["href"]] : [];
+  if (tag === "image" || tag === "use") return [a["href"] || a["xlink:href"]].filter((u): u is string => !!u); // in an SVG
+  if (tag === "link") return relsOf(a).some((r) => LINK_RELS.has(r)) && a["href"] ? [a["href"]] : [];
   const srcset = [a["srcset"], a["data-srcset"]].filter(Boolean).flatMap((s) => s!.split(/,\s+|\s+[\d.]+[wx]\s*,?\s*/)).map((u) => u.trim());
   const src = /^\s*(?:about:blank|data:)/i.test(a["src"] || "") ? "" : a["src"]; // a placeholder of a lazy-loading library
   return [...new Set([src || a["data-src"] || a["data-lazy-src"] || a["src"], tag === "object" ? a["data"] : "", ...srcset, a["poster"]].filter((u): u is string => !!u))];
@@ -44,6 +45,7 @@ export function toResource(file: string, tag: string, url: string, inline: strin
   const lazy = tag === "iframe" && !attrs["src"] && !!attrs["data-src"] && !LAZY_LIBRARY.test(attrs["class"] || "");
   const categories = new Set(attrs["data-category"] ? [attrs["data-category"]] : []);
   if (lazy && !categories.size) categories.add("embedded-media");
+  if (tag === "link" && relsOf(attrs).some((r) => r.endsWith("icon"))) tag = "img";
   return { file, tag, url, inline, attrs, blocked: marked || lazy, categories: [...categories] };
 }
 
@@ -62,14 +64,14 @@ export function scriptResources(file: string, inline: string, attrs: Record<stri
 export function scanJs(js: string, file = ""): Resource[] {
   const { rest, waiting } = splitWaiting(js);
   const read = (text: string, blocked: boolean, categories: string[]) => codeUrls(text, false).map((u): Resource =>
-    ({ file, tag: PICTURE.test(u.url) ? "img" : u.css ? "css" : "js", url: u.url, inline: "", attrs: {}, blocked: blocked || !!u.waits, categories, ...(u.loads ? {} : { mentioned: true }) }));
+    ({ file, tag: PICTURE.test(u.url) ? "img" : u.css ? "css" : "js", url: u.url, inline: "", attrs: {}, blocked: blocked || !!u.waits, categories, inFile: true, ...(u.loads ? {} : { mentioned: true }) }));
   return [...read(rest, false, []), ...waiting.flatMap((w) => read(w.text, true, w.category ? [w.category] : []))];
 }
 
 /** One entry per address a tag loads, and those of inline scripts. */
 export function scanHtml(html: string, file = ""): Resource[] {
   const found: Resource[] = [];
-  html = blankHtmlComments(html); // commented-out markup loads nothing
+  html = blankHtmlComments(html).replace(/(<textarea\b[^>]*>)([\s\S]*?)(?=<\/textarea)/gi, (_, open: string, text: string) => open + blank(text)); // comments and text fields load nothing
   const lower = html.toLowerCase();
   const base = decodeEntities(/<base\s[^>]*?href\s*=\s*["']?((?:https?:)?\/\/[^"'\s>]+)/i.exec(html)?.[1] ?? "").replace(/^\/\//, "https://");
   const fromBase = (url: string) => (base && URL.canParse(url, base) ? new URL(url, base).href : url);
@@ -98,11 +100,12 @@ export function scanHtml(html: string, file = ""): Resource[] {
     }
     // A page written inside the tag: <iframe srcdoc="..."> wins over src.
     if (tag === "iframe" && attrs["srcdoc"]) { found.push(...scanHtml(decodeEntities(attrs["srcdoc"]), file)); continue; }
-    tagUrls(tag, attrs).forEach((url, i) => found.push(toResource(file, i || tag === "input" || tag === "image" ? "img" : tag, fromBase(decodeEntities(url)), "", attrs)));
+    tagUrls(tag, attrs).forEach((url, i) => found.push(toResource(file, i || tag === "input" || tag === "image" || tag === "use" ? "img" : tag, fromBase(decodeEntities(url)), "", attrs)));
   }
   for (const m of html.matchAll(/<[a-z][^<>]*?\sstyle\s*=\s*(?:"([^"]*url\([^"]*)"|'([^']*url\([^']*)')/gi)) found.push(...scanCss(decodeEntities(m[1] ?? m[2]!), file));
+  for (const m of html.matchAll(/<(?:body|table|t[dhr])\s[^<>]*?\bbackground\s*=\s*["']?((?:https?:)?\/\/[^"'\s>]+)/gi)) found.push(toResource(file, "img", decodeEntities(m[1]!), "", {}));
   // Runs without a click. Other event attributes run when the visitor does something.
-  for (const m of html.matchAll(/<[a-z][^<>]*?\s(?:onload|onerror)\s*=\s*(?:"([^"]+)"|'([^']+)')/gi)) found.push(...scriptResources(file, decodeEntities(m[1] ?? m[2]!), {}));
+  for (const m of html.matchAll(/<[a-z][^<>]*?\s(?:onload|onerror|x-init)\s*=\s*(?:"([^"]+)"|'([^']+)')/gi)) found.push(...scriptResources(file, decodeEntities(m[1] ?? m[2]!), {}));
   for (const m of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style/gi)) found.push(...scanCss(m[1]!, file));
   return found;
 }

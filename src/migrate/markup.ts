@@ -6,7 +6,7 @@ import { blank, lineCol } from "../text.js";
 import type { Category, Config, Result } from "../types.js";
 import { findInCss } from "./css.js";
 import { COMPONENTS } from "./files.js";
-import { HELD, blockIframe, blockScript } from "./fix.js";
+import { BOUND_SRC, HELD, blockIframe, blockScript } from "./fix.js";
 import { codeOnly } from "../js.js";
 import { globalsOf } from "./js.js";
 import { categoryFor, serviceById } from "./services.js";
@@ -46,7 +46,8 @@ interface Tag {
 /** The URL a tag loads, including the attributes other consent managers use to hold it back. */
 function tagUrl(tag: string, a: Record<string, string>): string {
   const held = HELD.map((k) => a[k]).find(Boolean);
-  return held || tagUrls(tag, a)[0] || "";
+  const bound = BOUND_SRC.map((k) => a[k]).find(Boolean); // :src="`https://www.youtube.com/embed/${id}`"
+  return held || tagUrls(tag, a)[0] || /["'`]((?:https?:)?\/\/[^"'`]+)/.exec(bound ?? "")?.[1] || "";
 }
 
 /** Code blocks of single-file components: Vue/Svelte <script> without src, Astro <script> without is:inline. */
@@ -75,11 +76,25 @@ function trackerCalls(ids: string[]): string[] {
   return ids.flatMap((id) => [...(serviceById(id)?.calls ?? []), ...(serviceById(id)?.fingerprints ?? []).map((f) => /^([A-Za-z_$][\w$]*)\($/.exec(f)?.[1] ?? "")]).filter(Boolean);
 }
 
+/** Markdown: lines with four spaces after an empty line are a code sample, except in a list. */
+function blankIndentedCode(s: string): string {
+  let empty = true, code = false, list = false;
+  return s.split("\n").map((line) => {
+    if (!line.trim()) { empty = true; return line; }
+    const indented = /^(?: {4}|\t)/.test(line);
+    if (!indented) list = /^ {0,3}(?:[-*+]|\d+[.)])\s/.test(line) || (list && /^ /.test(line));
+    code = indented && !list && (code || empty);
+    empty = false;
+    return code ? blank(line) : line;
+  }).join("\n");
+}
+
 /** Blanks out what is not markup (comments, Markdown code samples, frontmatter), keeping every offset. */
 function markupOnly(ext: string, text: string): { s: string; frontmatter: string } {
   let s = blankHtmlComments(text);
   if (ext === ".jsx" || ext === ".tsx" || ext === ".mdx" || ext === ".astro") s = s.replace(/\{\/\*[\s\S]*?\*\/\}/g, blank);
   if (ext === ".md" || ext === ".mdx") s = s.replace(/^( {0,3})(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:\n {0,3}\2[^\n]*|$)/gm, blank).replace(/`[^`\n]+`/g, blank);
+  if (ext === ".md") s = blankIndentedCode(s);
   const frontmatter = ext === ".astro" || ext === ".md" || ext === ".mdx" ? /^---\r?\n[\s\S]*?\r?\n---/.exec(s)?.[0] ?? "" : "";
   return { s: blank(frontmatter) + s.slice(frontmatter.length), frontmatter };
 }

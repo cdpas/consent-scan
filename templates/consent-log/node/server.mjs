@@ -11,6 +11,17 @@ const MAX_BODY = 4096;
 const PER_ADDRESS = 30; // records in ten minutes from one address
 if (!ALLOWED.length) { console.error("Set ALLOWED_ORIGINS to the address of your site, for example https://example.com"); process.exit(1); }
 
+const DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?Z$/;
+/** What the banner sends, and nothing else. */
+const FORMS = {
+  consentId: /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, action: /^(first|change|renewed|signal)$/, acceptType: /^(all|necessary|custom)$/,
+  consentTimestamp: DATE, lastConsentTimestamp: DATE, revision: /^\d{1,15}$/, bannerVersion: /^[0-9a-f]{12}$/,
+  language: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, page: /^https?:\/\/[^\s\x00-\x1f<>"?#{}`\\]{1,1000}$/,
+};
+const isText = (v) => typeof v === "string" || typeof v === "number";
+const isList = (v) => Array.isArray(v) && v.length <= 10 && v.every((n) => typeof n === "string" && /^[a-z][a-z0-9-]{0,39}$/.test(n));
+const isRecord = (r) => !!r && typeof r === "object" && isList(r.accepted) && isList(r.rejected) && Object.entries(FORMS).every(([k, form]) => isText(r[k]) && form.test(String(r[k])));
+
 const seen = new Map();
 setInterval(() => seen.clear(), 600_000).unref();
 /** Behind a proxy: the address your own proxy adds last. */
@@ -33,9 +44,8 @@ createServer((req, res) => {
   req.on("end", async () => {
     try {
       const r = JSON.parse(body);
-      if (!/^[\w-]{8,64}$/.test(String(r.consentId || ""))) throw new Error("bad id");
-      const keep = ["consentId", "action", "acceptType", "accepted", "rejected", "consentTimestamp", "lastConsentTimestamp", "revision", "bannerVersion", "language", "page"];
-      const rec = Object.fromEntries(keep.map((k) => [k, r[k]]));
+      if (!isRecord(r)) throw new Error("not a record of the banner");
+      const rec = Object.fromEntries([...Object.keys(FORMS), "accepted", "rejected"].map((k) => [k, r[k]]));
       rec.receivedAt = new Date().toISOString();
       await appendFile(FILE, JSON.stringify(rec) + "\n");
       res.writeHead(204); res.end();

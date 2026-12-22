@@ -10,7 +10,7 @@ import { isIgnored, walk } from "../scan.js";
 import { groupBy } from "../text.js";
 import type { Config, Out, Result } from "../types.js";
 import { read } from "./build.js";
-import { reportPagesWithoutBanner, reportProblems, reportUnlisted, reportUnreliable, tested } from "./runtime.js";
+import { reportNotOpened, reportPagesWithoutBanner, reportProblems, reportUnlisted, reportUnreliable, tested } from "./runtime.js";
 
 function howToBlock(tag: string, id: string): string {
   const key = id.startsWith("host:") ? `"${id.slice(5)}" under "hosts"` : `"${id}" under "services"`;
@@ -23,14 +23,14 @@ function howToBlock(tag: string, id: string): string {
 }
 
 /** What the browser says about services that the site's own JavaScript starts. */
-async function inBrowser(cfg: Config, dir: string, cwd: string, out: Out, wanted: boolean, result: Result): Promise<{ bad: number; tested: string; all: boolean; waits: Set<string>; loaded: Set<string> } | undefined> {
-  let pages: PageResult[], total: number;
-  try { ({ pages, total } = await runtimeScan(dir, cfg)); } catch (e) {
+async function inBrowser(cfg: Config, dir: string, cwd: string, out: Out, wanted: boolean, result: Result): Promise<{ bad: number; tested: string; all: boolean; waits: Set<string>; loaded: Set<string>; wrong: Set<string> } | undefined> {
+  let pages: PageResult[], total: number, notOpened: { path: string; why: string }[];
+  try { ({ pages, total, notOpened } = await runtimeScan(dir, cfg)); } catch (e) {
     if (!(e instanceof NoBrowser) || wanted) throw e;
     return undefined;
   }
   reportUnreliable(pages, out);
-  let bad = reportProblems(pages, join(cwd, cfg.outDir, "banner.config.js"), out) + reportPagesWithoutBanner(pages, out);
+  let bad = reportNotOpened(notOpened, out) + reportProblems(pages, join(cwd, cfg.outDir, "banner.config.js"), out) + reportPagesWithoutBanner(pages, out);
   if (pages.some((p) => p.banner)) bad += reportUnlisted(pages, new Set(result.services.map((s) => s.service.id)), out);
   const images = [...new Set(pages.flatMap((p) => p.imageHosts))].filter((h) => !result.images.some((i) => i.host === h) && !isIgnored(`//${h}`, cfg.ignore));
   if (images.length) out.log(`consent-scan: note: the browser also loaded images from ${images.join(", ")}. They see the visitor IP address and can be tracking pixels. If one is, add it to "hosts" in ${CONFIG_FILE}; if it is your own, to "ignore".`);
@@ -41,7 +41,8 @@ async function inBrowser(cfg: Config, dir: string, cwd: string, out: Out, wanted
   }
   const loaded = new Set(pages.flatMap((p) => p.findings.servicesAfterAccept));
   const early = new Set(pages.flatMap((p) => [...p.findings.beforeConsent, ...p.findings.afterReject, ...p.findings.afterWithdrawal]).flatMap((h) => h.service ?? []));
-  return { bad, tested: tested(pages, total), all: pages.length >= total, loaded: new Set([...loaded, ...early, ...pages.flatMap((p) => p.findings.turnedOff)]), waits: new Set([...loaded].filter((s) => !early.has(s))) };
+  const wrong = new Set(pages.flatMap((p) => p.findings.wrongCategory.map((w) => w.name)));
+  return { bad, wrong, tested: tested(pages, total), all: !notOpened.length && pages.length >= total, loaded: new Set([...loaded, ...early, ...pages.flatMap((p) => p.findings.turnedOff)]), waits: new Set([...loaded].filter((s) => !early.has(s))) };
 }
 
 export async function check(args: string[], cwd: string, out: Out): Promise<number> {
@@ -55,6 +56,8 @@ export async function check(args: string[], cwd: string, out: Out): Promise<numb
     return 1;
   }
   if (addPhpLog(cfg, dir)) out.log(`consent-scan: added ${PHP_LOG_FILE} (consent log) to the build.`);
+  const php = walk(dir, [".php"]).filter((f) => !f.endsWith(PHP_LOG_FILE)).length;
+  if (php) out.log(`consent-scan: note: ${php} .php page(s) in the build are not read, because the server makes them. Check them on the deployed site: consent-scan runtime --url https://...`);
   let bad = 0;
   for (const u of result.unclassified) { out.error(`consent-scan: unclassified third-party host ${u.host} (${u.items[0]?.tag} in ${u.items[0]?.file}). Add it to "hosts" with a category in ${CONFIG_FILE}, or to "ignore" if it is your own server.`); bad++; }
   if (result.images.length) out.log(`consent-scan: note: ${result.images.length} host(s) only serve images (${result.images.map((i) => i.host).join(", ")}). They see the visitor IP address and could set cookies. If you do not know one of them, add it to "hosts". "imageHosts": "fail" in ${CONFIG_FILE} makes that required.`);
@@ -102,7 +105,7 @@ export async function check(args: string[], cwd: string, out: Out): Promise<numb
   for (const t of result.turnedOff) if (!(seen?.all && !seen.loaded.has(t.service.id) && t.items.every((i) => i.tag === "js"))) out.log(`consent-scan: warning: the site loads ${t.service.name} without consent (${t.items[0]!.tag} in ${t.items[0]!.file}), but "enabled": false in ${CONFIG_FILE} hides it from this check, the banner and the policy. Use that only for something that is not this service.`);
   const unused = new Set<string>();
   for (const { id, problem } of inCode) {
-    if (seen?.all && seen.waits.has(id)) continue;
+    if (seen?.wrong.has(id) || (seen?.all && seen.waits.has(id))) continue; // reported with its reason, or fine
     if (seen?.all && !seen.loaded.has(id)) { // a library can hold addresses that it never uses
       out.log(`consent-scan: note: ${id} is in your JavaScript, but no page loaded it. If your site never uses it, set "${id}": {"enabled": false} under "services" in ${CONFIG_FILE}, so that the policy does not list it.`);
       unused.add(id);

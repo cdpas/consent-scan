@@ -1379,6 +1379,9 @@
   ],
   "cookies": [
    {
+    "name": "__mpq_*"
+   },
+   {
     "name": "mp_*_mixpanel",
     "duration": "1 year"
    }
@@ -1771,6 +1774,57 @@
   ],
   "country": [
    "CA"
+  ]
+ },
+ {
+  "id": "new-relic",
+  "name": "New Relic",
+  "provider": "New Relic, Inc.",
+  "category": "analytics",
+  "domains": [
+   "js-agent.newrelic.com",
+   "nr-data.net"
+  ],
+  "fingerprints": [
+   "NREUM.init"
+  ],
+  "cookies": [
+   {
+    "name": "NRBA_*"
+   }
+  ],
+  "purpose": "measures how fast pages load and which errors visitors see",
+  "policyUrl": "https://newrelic.com/termsandconditions/privacy",
+  "country": [
+   "US"
+  ]
+ },
+ {
+  "id": "statcounter",
+  "name": "StatCounter",
+  "provider": "StatCounter",
+  "category": "analytics",
+  "domains": [
+   "statcounter.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "sc_is_visitor_unique",
+    "duration": "2 years"
+   },
+   {
+    "name": "is_unique",
+    "duration": "5 years"
+   }
+  ],
+  "purpose": "counts visits and shows which pages are read",
+  "policyUrl": "https://statcounter.com/about/legal/",
+  "country": [
+   "IE"
+  ],
+  "links": [
+   "gs.statcounter.com"
   ]
  },
  {

@@ -11,7 +11,25 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **The visitor's choice for Microsoft**: `init.js` tells Microsoft Advertising (UET consent mode) and Clarity (`consentv2`), when the site uses them. Run `npm run consent:build` to get it.
 - **Consent log on Cloudflare with one setting**: `"consentLog": { "cloudflare": true }` writes `functions/consent-log.js` for Cloudflare Pages, with the same checks and limits as the PHP version. The separate Worker uses the same code, and makes its own tables.
 - `consent-scan stats`: how many visitors accept, reject or choose, from the files of the consent log.
-- Amazon Ads tag: 85 known services.
+- Amazon Ads tag, New Relic and StatCounter: 87 known services.
+- The browser check also looks at a phone screen, at pages behind `#/` links, and at what a page sends when the visitor leaves.
+
+### Changed (a build that passed can fail now)
+- **A tracker that waits for the wrong category fails**, also when your own JavaScript starts it: the browser allows every category except one and looks what still loads. Meta Pixel after a yes to analytics only is a problem now.
+- **Withdrawing is tested on every page** where something loads after consent, not only on the first. Storage with an unknown name that stays is a warning.
+- **`runtime --url` for a site that does not open stops with code 2.** It said "ok" before. A page that does not open during the scan is a problem.
+- `whenAllowed("analytics", (function () { ... })())` counts as not waiting: the function runs at once.
+- The Node log template accepts only what the banner sends, like the PHP and Cloudflare versions.
+
+### Fixed
+- False alarm for maps: the picture tiles of OpenStreetMap that your code loads after consent pass, in the browser or with `"include": true`.
+- Found now: `https://{s}.tile.openstreetmap.org`, `` `https://${region}.example.com` ``, `@import url(https://...)` in styles written in code, `<frame>`, `<track>`, icons, `background="..."`, `image-set()`, `x-init`.
+- The browser scan no longer writes its own choices to the consent log of a deployed site, and also holds back what a page sends while it closes.
+- A warning when a script uses `consentScan` before it exists, so that it can never start.
+- `runtime` no longer proposes settings that `consent.config.json` does not accept.
+- A cookie without a `duration` in `consent.config.json` no longer stops the command.
+- An iframe shown as text in a `<textarea>` does not fail, and `check` says when it skips `.php` pages.
+- `migrate` finds `:src` in Vue templates, removes the class of a lazy-loading library from the iframes it changes, and leaves indented code samples in Markdown alone.
 
 ## [0.11.0] - 2026-12-22
 

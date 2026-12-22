@@ -259,3 +259,14 @@ test("migrate: other encodings, links between folders, unreadable places and wro
   assert.throws(() => migrate(d, cfg, { paths: ["nope"] }), /"nope" does not exist/);
   await assert.rejects(main(["migrate", "--src", "--fix"], d, { log() {}, error() {} }), /--src needs/);
 });
+
+test("migrate: bound addresses in Vue, lazy-loading classes and indented Markdown samples", () => {
+  const vue = findInFile("a.vue", '<template><iframe :src="`https://www.youtube.com/embed/${id}`" /></template>', cfg);
+  assert.deepEqual(vue.map((f) => [f.kind, f.after]), [["iframe", '<iframe :data-src="`https://www.youtube.com/embed/${id}`" />']]);
+  assert.equal(blockIframe('<iframe class="lazyload big" src="https://www.youtube.com/embed/x">'), '<iframe class="big" data-src="https://www.youtube.com/embed/x">');
+  assert.doesNotMatch(blockIframe('<iframe class="lazyload" src="https://www.youtube.com/embed/x">'), /class|lazyload/);
+  const frame = '<iframe src="https://www.youtube.com/embed/x"></iframe>';
+  assert.deepEqual(findInFile("a.md", `Like this:\n\n    ${frame}\n\nEnd`, cfg), []);
+  assert.equal(findInFile("a.md", `- item\n\n    ${frame}\n`, cfg).length, 1);
+  assert.equal(findInFile("a.md", `<div>\n    ${frame}\n</div>\n`, cfg).length, 1);
+});

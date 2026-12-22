@@ -2,6 +2,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main } from "../src/cli.js";
@@ -259,4 +260,56 @@ test("browser: runtime --strict on a deployed site finds what the banner does no
     assert.equal(found.code, 1, found.text);
     assert.match(found.text, /hotjar loads after "accept all", but the banner and the policy do not list it/);
   } finally { writeFileSync(index, page); }
+});
+
+test("browser: a tracker behind the wrong category fails, one behind its own passes", { skip }, async () => {
+  const pixel = '"https://connect.facebook.net/en_US/fbevents.js"';
+  const code = (category: string) => app(`const c=${JSON.stringify(category)};window.consentScan.whenAllowed(c,()=>{const s=document.createElement("script");s.src=${pixel};document.head.append(s)})`);
+  const wrong = await checkPage(code("analytics"));
+  assert.equal(wrong.code, 1, wrong.text);
+  assert.match(wrong.text, /meta-pixel starts although the visitor did not allow "marketing"/);
+  const right = await checkPage(code("marketing"));
+  assert.equal(right.code, 0, right.text);
+  assert.match(right.text, /each category on its own/);
+});
+
+test("browser: a tracker for phones, storage that stays, and a page behind #/", { skip }, async () => {
+  const phone = await checkPage('<meta name="viewport" content="width=device-width">' + app(`if(matchMedia("(max-width:767px)").matches){${add}}`));
+  assert.match(phone.text, /px\.quietmetrics\.example contacted BEFORE consent/);
+  const touch = await checkPage(app(`addEventListener("touchstart",()=>{${add}})`));
+  assert.match(touch.text, /px\.quietmetrics\.example contacted BEFORE consent/);
+  const leaving = await checkPage(app(`addEventListener("visibilitychange",()=>navigator.sendBeacon(${PIECES},"x"))`));
+  assert.match(leaving.text, /px\.quietmetrics\.example contacted BEFORE consent/);
+  const early = await checkPage(app('const l=document.createElement("link");l.rel="preconnect";l.href=["https:/","px.quiet"+"metrics.example"].join("/");document.head.append(l)'));
+  assert.match(early.text, /px\.quietmetrics\.example contacted BEFORE consent/);
+  const kept = await checkPage(app('window.consentScan.whenAllowed("analytics",()=>localStorage.setItem("visitor_no","7"))'));
+  assert.equal(kept.code, 0, kept.text);
+  assert.match(kept.text, /storage local:visitor_no came with the consent and stays after withdrawing/);
+  const config = join(root, "consent.config.json"), before = readFileSync(config, "utf8");
+  writeFileSync(config, JSON.stringify({ ...JSON.parse(before), runtime: { wait: 800 } }));
+  try {
+    const route = await checkPage('<a href="#/offer">Offer</a>' + app(`if(location.hash==="#/offer"){${add}}`));
+    assert.match(route.text, /\/#\/offer: unknown host px\.quietmetrics\.example contacted BEFORE consent/);
+  } finally { writeFileSync(config, before); }
+});
+
+test("browser: a site that is down is not ok", { skip }, async () => {
+  const quiet = { log() {}, error() {} };
+  await assert.rejects(main(["runtime", "--url", "http://127.0.0.1:9/"], root, quiet), /did not open/);
+  await assert.rejects(main(["runtime", "--url", server.url, "--pages", "/nothing.html"], root, quiet), /answered 404/);
+});
+
+test("browser: the scan does not write to the consent log, and a closing page sends nothing out", { skip }, async () => {
+  const got: string[] = [];
+  const log = createServer((req, res) => { got.push(`${req.method} ${req.url}`); res.writeHead(204).end(); });
+  await new Promise<void>((r) => log.listen(0, "127.0.0.1", r));
+  const address = `http://localhost:${(log.address() as { port: number }).port}`; // another host than the page
+  const config = join(root, "consent.config.json"), before = readFileSync(config, "utf8");
+  writeFileSync(config, JSON.stringify({ ...JSON.parse(before), consentLog: { endpoint: `${address}/log` } }));
+  try {
+    const own = await checkPage(app(`fetch("${address}/log",{method:"POST",mode:"no-cors",body:"x"})`));
+    assert.doesNotMatch(own.text, /localhost/);
+    await checkPage(app(`addEventListener("pagehide",()=>{navigator.sendBeacon("${address}/bye","x");fetch("${address}/bye2",{method:"POST",mode:"no-cors",keepalive:true})})`));
+    assert.deepEqual(got, []);
+  } finally { writeFileSync(config, before); log.close(); }
 });

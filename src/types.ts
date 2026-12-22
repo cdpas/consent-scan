@@ -1,6 +1,6 @@
 export type Category = "necessary" | "preferences" | "analytics" | "marketing" | "embedded-media";
 
-export interface CookieInfo { name: string; duration: string }
+export interface CookieInfo { name: string; duration?: string }
 
 export interface Service {
   id: string;
@@ -23,9 +23,9 @@ export interface Service {
   /** Where the provider is based, then its parent company when that is elsewhere (two-letter codes). */
   country?: string[];
   note?: string;
-  /** Why the owner has to choose the category: often called necessary, but regulators or lawyers may disagree. */
   /** Google asks for a certified consent tool before it shows personalised ads with it. */
   personalisedAds?: boolean;
+  /** Why the owner has to choose the category: often called necessary, but regulators or lawyers may disagree. */
   decide?: string;
   /** Addresses of this service that are often plain links. In JavaScript they only count when the code around them loads them. */
   links?: string[];
@@ -45,6 +45,8 @@ export interface Resource {
   fromCode?: boolean;
   /** An address in JavaScript that nothing around it seems to load: it counts only for services that are never just a link. */
   mentioned?: boolean;
+  /** Written in one of the site's JavaScript files, whatever `tag` it makes. */
+  inFile?: boolean;
 }
 
 export interface HostInfo { name?: string; provider?: string; category: Category; purpose?: string; policyUrl?: string; /** Two-letter code or name, or several. */ country?: string | string[]; cookies?: CookieInfo[]; /** List it even if the static scan cannot see it (loaded by JavaScript). */ include?: boolean }

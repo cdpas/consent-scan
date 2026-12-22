@@ -2,6 +2,7 @@
  * Reading JavaScript without a parser: comments and strings blanked out, the parts that wait for consent,
  * and the addresses that code loads.
  */
+import { FONT } from "./css.js";
 import { blank, escapeRegExp } from "./text.js";
 
 export function blankJsComments(s: string): string {
@@ -119,6 +120,19 @@ function calledAtOnce(code: string): { params: string[]; body: Range; args: Rang
   });
 }
 
+/** "analytics", (function () { ... })() : the function runs before whenAllowed gets anything, unless it returns the function that waits. */
+function runsAtOnce(args: string): boolean {
+  // "analytics", load(url) : a call, unless it gets a function: debounce(() => { ... }) gives one back.
+  const call = /^\s*["'`][^"'`]*["'`]\s*,\s*[\w$.]+\s*(?=\()/.exec(args);
+  if (call) {
+    const end = closingBracket(args, call[0].length);
+    return end > 0 && !args.slice(end).trim() && !/=>|\bfunction\b/.test(args) && !/\.\s*bind\s*$/.test(call[0]);
+  }
+  const m = /^\s*["'`][^"'`]*["'`]\s*,\s*[(!]?\s*(?:async\s*)?(?:function\s*[\w$]*\s*\([^()]*\)|\([^()]*\)\s*=>)\s*\{/.exec(args);
+  const end = m ? closingBracket(args, m[0].length - 1) : -1;
+  return end > 0 && /^\s*\)?\s*\(/.test(args.slice(end)) && !/\breturn\b/.test(args.slice(m![0].length, end));
+}
+
 /**
  * Splits code into what runs at once (`rest`, with the other parts blanked out) and what waits: each
  * consentScan.whenAllowed("category", ...) call and if (consentScan.allowed("category")) block, with the functions that are used only there.
@@ -129,7 +143,7 @@ export function splitWaiting(js: string): { rest: string; waiting: { text: strin
   const calls: { range: Range; category: string }[] = [...code.matchAll(WAITS)].flatMap((m) => {
     const end = closingBracket(code, m.index + m[0].length - 1);
     // whenAllowed("analytics", load()): load runs at once, and nothing waits.
-    if (end < 0 || /^\s*["'`][^"'`]*["'`]\s*,\s*[\w$.]+\s*\([^()]*\)\s*\)$/.test(code.slice(m.index + m[0].length, end))) return [];
+    if (end < 0 || runsAtOnce(code.slice(m.index + m[0].length, end - 1))) return [];
     return [{ range: [m.index, end] as Range, category: /^\s*["'`]([\w-]+)["'`]/.exec(code.slice(m.index + m[0].length, end))?.[1] ?? "" }];
   });
   for (const m of code.matchAll(IF_ALLOWED)) {
@@ -184,7 +198,11 @@ export interface CodeUrl {
   waits?: boolean;
 }
 
-const URL_TEXT = /(["'`])((?:https?:)?\/\/(?:[^"'`\s/@]{1,80}@)?[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[/?#][^"'`\s\\<>]*)?|\.?(?:[\w-]+\.)+[a-z]{2,}(?:\/[^"'`\s\\<>]*)?)/gi;
+/** A host can start with a part that code fills in: "https://{s}.tile.example.org", `https://${region}.example.com`. */
+const FILLED_IN = /\/\/(?:\$?\{[^{}"'`\s]{1,60}\}[.-]?)+/;
+const URL_TEXT = /(["'`])((?:https?:)?\/\/(?:[^"'`\s/@]{1,80}@)?(?:\$?\{[^{}"'`\s]{1,60}\}[.-]?)*[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[/?#][^"'`\s\\<>]*)?|\.?(?:[\w-]+\.)+[a-z]{2,}(?:\/[^"'`\s\\<>]*)?)/gi;
+/** Unquoted, in styles written in code: @import url(https://...). */
+const STYLE_URL = /(?:(@import)\s+)?\burl\(\s*((?:https?:)?\/\/[^"'`()\s\\$]+)\s*\)/gi;
 const LOADS_BEFORE = /(?:\.src\s*=[^;]{0,120}|["']?\bsrc["']?\s*[:,]\s*|\b(?:import|importScripts|getScript|loadScript|sendBeacon|WebSocket|EventSource)\s*\(\s*|\b(?:from|import)\s*)$/;
 /** Names, not addresses: createElementNS("http://www.w3.org/2000/svg", ...). */
 const NAMESPACE = /https?:\/\/www\.w3\.org\/(?:1998|1999|2000)\/[\w/-]*/g;
@@ -201,7 +219,8 @@ export function codeUrls(js: string, whole: boolean): CodeUrl[] {
   const code = withoutNavigation(readCode(js).code).replace(/(["'`])\s*\+\s*\1/g, "").replace(NAMESPACE, "");
   const loader = (s: string) => CREATES.test(s) && FRAME_OR_SCRIPT.test(s) && /\bsrc\b/.test(s);
   const all = whole && loader(code);
-  return [...code.matchAll(URL_TEXT)].flatMap((m) => {
+  const styles = [...code.matchAll(STYLE_URL)].filter((m) => m[1] || FONT.test(m[2]!)).map((m): CodeUrl => ({ url: m[2]!, loads: true, css: true }));
+  return [...styles, ...[...code.matchAll(URL_TEXT)].flatMap((m) => {
     const before = code.slice(Math.max(0, m.index - 160), m.index);
     const stylesheet = () => /["'`]stylesheet["'`]/.test(code.slice(Math.max(0, m.index - 200), m.index + m[0].length + 200));
     if (LINK_BEFORE.test(before)) return stylesheet() ? [{ url: m[2]!, loads: true, css: true }] : [];
@@ -209,7 +228,7 @@ export function codeUrls(js: string, whole: boolean): CodeUrl[] {
     if (SAMPLE_BEFORE.test(before) || PLACEHOLDER.test(m[2]!)) return []; // shown to the reader, not run
     const near = () => /\.m?js(?:[?#]|$)/i.test(m[2]!) && loader(code.slice(Math.max(0, m.index - 800), m.index + 800));
     // An address without "//" ("cdn.x.com/t.js" after a protocol): only when it cannot be a file name.
-    const url = whole && /^\.?[\w-]+(?:\.[\w-]+)+\/\S*\.js(?:[?#]|$)/i.test(m[2]!) && !/^[^/]+\.(?:m?js|css|html?|json|php)\//i.test(m[2]!) ? `//${m[2]!.replace(/^\./, "")}` : m[2]!.replace(/\/\/[^/@]*@/, "//"); // Sentry's address starts with a key
+    const url = whole && /^\.?[\w-]+(?:\.[\w-]+)+\/\S*\.js(?:[?#]|$)/i.test(m[2]!) && !/^[^/]+\.(?:m?js|css|html?|json|php)\//i.test(m[2]!) ? `//${m[2]!.replace(/^\./, "")}` : m[2]!.replace(/\/\/[^/@]*@/, "//").replace(FILLED_IN, "//"); // Sentry's address starts with a key
     return [{ url, loads: LOADS_BEFORE.test(before) || all || near() }];
-  });
+  })];
 }
