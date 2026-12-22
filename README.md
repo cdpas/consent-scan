@@ -499,7 +499,7 @@ Categories are defaults. Override any of them in `consent.config.json` (`service
 - **Not that service**: `"enabled": false` when a match is wrong. It hides the service from the check, the banner and the policy, so never use it
   for something your site really loads. The check prints a warning when it does.
 - **Needs your decision**: Google reCAPTCHA and Sentry are often called necessary, but not everybody agrees (in 2023 France's CNIL
-  [fined Cityscoot](https://www.hunton.com/privacy-and-cybersecurity-law-blog/cnil-issues-e125000-fine-against-e-scooter-rental-company), also for reCAPTCHA without consent).
+  [fined Cityscoot](https://www.hunton.com/privacy-and-cybersecurity-law-blog/cnil-issues-e125000-fine-against-e-scooter-rental-company), among other things for reCAPTCHA without consent).
   `check` fails until you set their category yourself: `"recaptcha": { "category": "necessary" }`, or `"preferences"` and load it after consent.
 - **Change category or wording**: `category` / `purpose` / `provider` under `services` (for example your own company for self-hosted Matomo).
 - **Country**: where the provider and its parent company are based, as a two-letter code or a list (`["IE", "US"]`); the policy shows the name in its language. It is not a promise about where the data is stored: the provider's own policy says that.

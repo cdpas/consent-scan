@@ -43,13 +43,13 @@ function readCode(js: string): { code: string; names: string } {
   let from = 0;
   for (let i = 0; i < js.length; i++) {
     const c = js[i];
-    if (c !== "/" && c !== '"' && c !== "'") continue;
+    if (c !== "/" && c !== '"' && c !== "'" && c !== "`") continue;
     const end = skipText(js, i);
     if (end === i) continue;
     const plain = js.slice(from, i), text = js.slice(i, end + 1);
     const comment = c === "/" && (js[i + 1] === "/" || js[i + 1] === "*");
     code.push(plain, comment ? blank(text) : text);
-    names.push(plain, blank(text));
+    names.push(plain, c === "`" ? text : blank(text)); // a template can hold code
     from = end + 1;
     i = end;
   }
@@ -132,7 +132,7 @@ export function isDataOnly(js: string): boolean {
 
 export interface CodeUrl { url: string; /** The code loads this address, as far as the text around it shows. */ loads: boolean }
 
-const URL_TEXT = /(["'`])((?:https?:)?\/\/[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[/?#][^"'`\s\\<>]*)?|(?:[\w-]+\.)+[a-z]{2,}(?:\/[^"'`\s\\<>]*)?)/gi;
+const URL_TEXT = /(["'`])((?:https?:)?\/\/(?:[^"'`\s/@]{1,80}@)?[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[/?#][^"'`\s\\<>]*)?|(?:[\w-]+\.)+[a-z]{2,}(?:\/[^"'`\s\\<>]*)?)/gi;
 const LOADS_BEFORE = /(?:\.src\s*=[^;]{0,120}|["']?\bsrc["']?\s*[:,]\s*|\b(?:import|importScripts|getScript|loadScript|sendBeacon|WebSocket|EventSource)\s*\(\s*)$/;
 const LINK_BEFORE = /href["']?\s*(?:[:,]|=(?!=))\s*\\?$/i;
 const CREATES = /createElement(?:NS)?\s*\(/;
@@ -148,7 +148,7 @@ export function codeUrls(js: string, whole: boolean): CodeUrl[] {
     if (LINK_BEFORE.test(before)) return [];
     const near = () => /\.m?js(?:[?#]|$)/i.test(m[2]!) && loader(code.slice(Math.max(0, m.index - 800), m.index + 800));
     // An address without "//" ("cdn.x.com/t.js" after a protocol): only when it cannot be a file name.
-    const url = whole && /^[\w-]+(?:\.[\w-]+)+\/\S*\.js(?:[?#]|$)/i.test(m[2]!) && !/^[^/]+\.(?:m?js|css|html?|json|php)\//i.test(m[2]!) ? `//${m[2]}` : m[2]!;
+    const url = whole && /^[\w-]+(?:\.[\w-]+)+\/\S*\.js(?:[?#]|$)/i.test(m[2]!) && !/^[^/]+\.(?:m?js|css|html?|json|php)\//i.test(m[2]!) ? `//${m[2]}` : m[2]!.replace(/\/\/[^/@]*@/, "//"); // Sentry's address starts with a key
     return [{ url, loads: LOADS_BEFORE.test(before) || all || near() }];
   });
 }

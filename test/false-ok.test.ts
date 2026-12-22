@@ -44,11 +44,20 @@ test("data and links in scripts load nothing", () => {
 test("the site's own JavaScript files: trackers count, and only a visible whenAllowed or the owner's word lets them pass", () => {
   assert.deepEqual(open(file(load(GA))), ["ga4"]);
   assert.deepEqual(open(file(`const o={api_host:"https://us.i.posthog.com"}`)), ["posthog"]);
+  assert.deepEqual(file(`init({dsn:"https://key@o1.ingest.sentry.io/1"})`).undecided.map((u) => u.id), ["sentry"]);
   assert.deepEqual(hosts(file(load(UNKNOWN))), ["cdn.leadtracker.example"]);
   assert.deepEqual(open(file(load(GA), { services: { ga4: { include: true } } })), []);
   const waits = file(`window.consentScan.whenAllowed("analytics",()=>{${load(GA)}});`);
   assert.deepEqual([waits.services.map((s) => s.service.id), open(waits)], [["ga4"], []]);
   assert.deepEqual(open(file(`const f=(e)=>jsx("iframe",{src:"https://www.google.com/maps/embed?pb=1"})`)), ["google-maps"]);
+});
+
+test("minified files: template strings, a protocol in them, everything on one line", () => {
+  const min = "let q=`a[rel=\"x\"]`;var e=document.createElement(`script`);e.src=`https://www.googletagmanager.com/gtag/js?id=G-ABC1234567`,document.head.append(e)";
+  assert.deepEqual(open(file(min)), ["ga4"]);
+  const r = file(`let u=\`https://x.example/\${1}\`;window.consentScan.whenAllowed(\`analytics\`,()=>{${min}});`);
+  assert.deepEqual([r.services.map((s) => s.service.id), open(r)], [["ga4"], []]);
+  assert.deepEqual(open(file("var a=1/2,b=x.replace(/[\"'`]/g,``),c={api_host:`https://us.i.posthog.com`}")), ["posthog"]);
 });
 
 test("mentioning whenAllowed is not enough: each part of a script counts for itself", () => {
