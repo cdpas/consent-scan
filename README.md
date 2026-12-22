@@ -366,6 +366,25 @@ to always check the markup, or `"blocking": "external"` if some other tool does 
 To switch from one of them to consent-scan, see [docs/migration.md](docs/migration.md): `npx consent-scan migrate --fix`
 converts their script and iframe tagging.
 
+### Speed: what changes when the banner is your own
+
+Measured on one real Astro site that moved from iubenda to consent-scan (December 2026):
+
+| Before any choice in the banner | iubenda | consent-scan |
+|---|---|---|
+| Requests to the consent service, per page | 5 to 8 | 0 |
+| Data from the consent service, per page | 141 to 155 KB | 0 (banner code: about 18 KB from your own server) |
+| Banner visible, slow phone | 3.7 to 5.0 s | 1.1 s |
+| Banner visible, fast connection | 0.6 to 0.7 s | 0.4 s |
+| First paint, slow phone | 0.82 to 0.84 s | 0.85 to 0.86 s |
+| Server response (TTFB) | same | same |
+
+So the page gets lighter and the banner shows sooner, but the first paint does not get faster and TTFB does not change:
+no consent banner is involved in how fast your server answers. One site is not a benchmark, measure your own.
+
+<sub>Lab test: both versions of the same two pages on the same machine, 15 loads each with an empty cache in headless Chrome 159, phone-size
+screen, median values. Slow phone = 1.6 Mbps, 150 ms latency, 4x slower CPU. iubenda with auto-blocking, loaded from its real servers.</sub>
+
 ### Nuxt (SPA or static generate)
 
 Working example: [`examples/nuxt`](examples/nuxt). Three pieces:

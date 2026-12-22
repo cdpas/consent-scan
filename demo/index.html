@@ -230,11 +230,14 @@ npx consent-scan migrate --fix    # change scripts and iframes, then review with
               <tr><td>Stops a tracker before it goes live</td><td>Yes, the build fails</td><td>No, it is found after publishing</td></tr>
               <tr><td>Price</td><td>Free, MIT</td><td>Usually a subscription per site or traffic</td></tr>
               <tr><td>Banner</td><td>Self-hosted, your colours, no external script</td><td>Loaded from their CDN</td></tr>
+              <tr><td>Weight, measured on one site moved from iubenda</td><td>About 18 KB, no outside requests</td><td>141 to 155 KB, 5 to 8 outside requests per page</td></tr>
+              <tr><td>Banner visible on a slow phone, same site</td><td>1.1 s</td><td>3.7 to 5.0 s</td></tr>
               <tr><td>Cookie policy table</td><td>Generated, committed with your code</td><td>Generated, hosted by them</td></tr>
               <tr><td>Full privacy policy text, TCF for ad networks</td><td>No</td><td>Often yes</td></tr>
             </tbody>
           </table>
         </div>
+        <p class="note">The two measured rows come from a lab test of one site. First paint and server response time (TTFB) stayed about the same. <a href="https://github.com/cdpas/consent-scan#speed-what-changes-when-the-banner-is-your-own">How it was measured</a>.</p>
         <p class="note">consent-scan is a good fit for static sites, Astro, Nuxt and SPAs that use a handful of services. If you run programmatic advertising that needs IAB TCF, use a certified consent manager.</p>
       </section>
 
