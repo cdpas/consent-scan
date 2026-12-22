@@ -14,6 +14,7 @@ pipeline uploads it with the site. Open `https://your-site/consent-log.php` once
 that browsers cannot read, one for each site, without a database, and are deleted after 36 months (`"keepMonths": 24` changes that, `0` keeps everything).
 It only takes records from your own site, in the exact form the banner sends, and limits how many one visitor and the whole site can save.
 Behind Cloudflare or another CDN, add `"ipHeader": "CF-Connecting-IP"` (the header your CDN uses) so that this limit is per visitor.
+A site in a folder (`https://your-site.com/shop`) needs that folder in `siteUrl`: the choices then go to `/shop/consent-log.php`.
 Details: [`templates/consent-log/php`](../templates/consent-log/php).
 
 ### Cloudflare

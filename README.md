@@ -96,6 +96,9 @@ The categories are `analytics`, `marketing`, `preferences` and `embedded-media`.
 
 **5. Put `consent/policy.en.html` on your cookie policy page** ([how](docs/policy.md)). You write the rest of that page.
 
+**6. After the first deploy, look at the live site once:** `npx consent-scan runtime --url https://www.your-site.com --live --strict`. It also sees what
+third-party scripts and Tag Manager load themselves. It opens your pages like a real visitor, so it counts as a few visits. A [weekly job](docs/scheduled-check.md) can repeat it for you.
+
 ## Every day
 
 A developer adds a Meta Pixel, and `npm run build` fails: `Meta Pixel loads before consent (script in index.html). Block it until consent: ...`.
@@ -107,7 +110,7 @@ Yarn 2+ does not run `post...` scripts: use `"build": "<your build> && consent-s
 
 ## What the check sees
 
-It reads the tags, inline scripts and stylesheets of your pages and the addresses in your JavaScript files, and compares them with 89 known services.
+It reads the tags, inline scripts and stylesheets of your pages and the addresses in your JavaScript files, and compares them with 90 known services.
 Then, with a browser, it opens the pages: before a choice, after "accept all", after "reject all", after withdrawing, and with each category switched off.
 
 An unknown host that is clearly loaded fails the build until you classify it. One that is only mentioned in your code can be a link or a tracker:

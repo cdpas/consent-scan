@@ -69,6 +69,17 @@ export function scanJs(js: string, file = ""): Resource[] {
   return [...read(rest, false, []), ...waiting.flatMap((w) => read(w.text, true, w.category ? [w.category] : []))];
 }
 
+/** Where <template> contents are: they load nothing until code copies them into the page. Only a declarative shadow root is shown at once. */
+function templates(html: string): [number, number][] {
+  const out: [number, number][] = [], open: { at: number; inert: boolean }[] = [];
+  for (const m of html.matchAll(/<(\/?)template\b([^>]*)>/gi)) {
+    if (!m[1]) { open.push({ at: m.index, inert: !/\bshadowrootmode\b/i.test(m[2]!) }); continue; }
+    const t = open.pop();
+    if (t?.inert) out.push([t.at, m.index]);
+  }
+  return out;
+}
+
 /** One entry per address a tag loads, and those of inline scripts. */
 export function scanHtml(html: string, file = ""): Resource[] {
   const found: Resource[] = [];
@@ -76,6 +87,8 @@ export function scanHtml(html: string, file = ""): Resource[] {
   const lower = html.toLowerCase();
   const base = decodeEntities(/<base\s[^>]*?href\s*=\s*["']?((?:https?:)?\/\/[^"'\s>]+)/i.exec(html)?.[1] ?? "").replace(/^\/\//, "https://");
   const fromBase = (url: string) => (base && URL.canParse(url, base) ? new URL(url, base).href : url);
+  const inert = templates(html);
+  const add = (at: number, items: Resource[]) => found.push(...(inert.some(([from, to]) => at >= from && at < to) ? items.map((r) => ({ ...r, inFile: true })) : items));
   const re = new RegExp(TAG_RE.source, "gi");
   for (let m = re.exec(html); m; m = re.exec(html)) {
     const tag = m[1]!.toLowerCase();
@@ -94,14 +107,15 @@ export function scanHtml(html: string, file = ""): Resource[] {
     }
     if (inline) {
       const parts = scriptResources(file, inline, attrs);
-      found.push(...parts);
+      add(m.index, parts);
       // Tags inside running code count too (document.write("<iframe ...")), unless the code waits.
       for (const p of parts) if (p.inline && !p.blocked && !isDataOnly(p.inline)) found.push(...scanHtml(p.inline, file).map((r) => ({ ...r, inFile: true })));
       continue;
     }
     // A page written inside the tag: <iframe srcdoc="..."> wins over src.
-    if (tag === "iframe" && attrs["srcdoc"]) { found.push(...scanHtml(decodeEntities(attrs["srcdoc"]), file)); continue; }
-    tagUrls(tag, attrs).forEach((url, i) => found.push(toResource(file, i || tag === "input" || tag === "image" || tag === "use" ? "img" : tag, fromBase(decodeEntities(url)), "", attrs)));
+    if (tag === "iframe" && attrs["srcdoc"]) { add(m.index, scanHtml(decodeEntities(attrs["srcdoc"]), file)); continue; }
+    const at = m.index;
+    add(at, tagUrls(tag, attrs).map((url, i) => toResource(file, i || tag === "input" || tag === "image" || tag === "use" ? "img" : tag, fromBase(decodeEntities(url)), "", attrs)));
   }
   for (const m of html.matchAll(/<[a-z][^<>]*?\sstyle\s*=\s*(?:"([^"]*url\([^"]*)"|'([^']*url\([^']*)')/gi)) found.push(...scanCss(decodeEntities(m[1] ?? m[2]!), file));
   for (const m of html.matchAll(/<(?:body|table|t[dhr])\s[^<>]*?\bbackground\s*=\s*["']?((?:https?:)?\/\/[^"'\s>]+)/gi)) found.push(toResource(file, "img", decodeEntities(m[1]!), "", {}));

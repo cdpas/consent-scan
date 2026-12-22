@@ -1,12 +1,12 @@
 /** Markup (HTML, components, templates): tags that load a service before consent. */
 import { classify } from "../classify.js";
-import { LAZY_LIBRARY, scriptResources, TAG_RE, tagUrls, toResource } from "../scan.js";
+import { hostOf, LAZY_LIBRARY, scriptResources, TAG_RE, tagUrls, toResource } from "../scan.js";
 import { attrMap, blankHtmlComments, isDataScript, readTag } from "../tags.js";
 import { blank, lineCol } from "../text.js";
 import type { Category, Config, Result } from "../types.js";
 import { findInCss } from "./css.js";
 import { COMPONENTS } from "./files.js";
-import { BOUND_SRC, HELD, blockIframe, blockScript } from "./fix.js";
+import { BOUND_SRC, HELD, blockIframe, blockScript, withCategory } from "./fix.js";
 import { codeOnly } from "../js.js";
 import { globalsOf } from "./js.js";
 import { categoryFor, serviceById } from "./services.js";
@@ -158,16 +158,52 @@ type Draft = Pick<Finding, "kind" | "service" | "message"> & Partial<Finding>;
 
 function checkTag(t: Tag, text: string, cfg: Config): Finding[] {
   const r = classify(t.inline ? scriptResources(t.file, t.inline, t.attrs) : [toResource(t.file, t.name, t.url, "", t.attrs)], { ...cfg, blocking: "manual" });
-  const from = /\b_iub_cs_activate\b/.test(t.attrs["class"] ?? "") || "data-iub-purposes" in t.attrs ? " (tagged for iubenda)"
-    : "data-cookieconsent" in t.attrs || "data-cookieblock-src" in t.attrs ? " (tagged for Cookiebot)" : "";
+  const old = oldTagging(t.attrs);
+  const from = old ? ` (tagged for ${old.manager})` : "";
   const drafts = [
     ...oldManagers(t, r),
     ...(t.name === "script" && !t.component ? scriptFindings(t, r, from) : r.unblocked.map((u) => otherTag(t, u.service.name, categoryOf(r, u.service.id), from))),
     ...unknownHosts(t, r),
   ];
+  if (old && !drafts.some((d) => d.fixable) && !t.component && !("data-category" in t.attrs)) drafts.push(...leftBehind(t, r, old));
   if (!drafts.length) return [];
   const at = { file: t.file, ...lineCol(text, t.start), start: t.start, end: t.end };
   return drafts.map((d) => ({ ...at, fixable: false, ...d }));
+}
+
+/** The categories of other consent managers. */
+const COOKIEBOT: Record<string, Category> = { necessary: "necessary", preferences: "preferences", statistics: "analytics", marketing: "marketing" };
+const IUBENDA_PURPOSES: Record<string, Category> = { "1": "necessary", "2": "preferences", "3": "embedded-media", "4": "analytics", "5": "marketing" };
+/** A tag with several purposes waits for the one that most visitors refuse. */
+const STRICTEST: Category[] = ["marketing", "analytics", "embedded-media", "preferences", "necessary"];
+
+interface OldTagging { manager: string; category?: Category }
+
+function oldTagging(attrs: Record<string, string>): OldTagging | undefined {
+  const pick = (value: string | undefined, map: Record<string, Category>) => {
+    const named = (value ?? "").toLowerCase().split(/[\s,]+/).map((v) => map[v]);
+    return STRICTEST.find((c) => named.includes(c));
+  };
+  const of = (manager: string, category: Category | undefined): OldTagging => ({ manager, ...(category ? { category } : {}) });
+  if (/(?:^|\s)_iub_cs_activate(?:-inline)?(?:\s|$)/.test(attrs["class"] ?? "") || "data-iub-purposes" in attrs) return of("iubenda", pick(attrs["data-iub-purposes"], IUBENDA_PURPOSES));
+  if ("data-cookieconsent" in attrs || "data-cookieblock-src" in attrs) return of("Cookiebot", pick(attrs["data-cookieconsent"], COOKIEBOT));
+  return undefined;
+}
+
+/** A tag that only the old manager would start: without it, it never runs. For example `gtag("config", ...)`, or a script of your own. */
+function leftBehind(t: Tag, r: Result, old: OldTagging): Draft[] {
+  const script = t.name === "script" && (t.attrs["type"] ?? "").trim().toLowerCase() === "text/plain";
+  const iframe = t.name === "iframe" && HELD.some((k) => t.attrs[k]);
+  if (!script && !iframe) return [];
+  const categories = new Set(r.services.map((s) => s.category));
+  const category = categories.size === 1 ? [...categories][0] : old.category;
+  const service = r.services.map((s) => s.service.name).join(", ") || (hostOf(t.url) || "Your own code");
+  const starts = `${script ? "script" : "iframe"} is started by ${old.manager}, so it never runs without it.`;
+  const base = { kind: t.name as "script" | "iframe", service };
+  if (!category) return [{ ...base, message: `${service}: this ${starts} Add data-category="..." with the category it belongs to.` }];
+  if (t.quoted) return [{ ...base, category, message: `${service}: this ${starts} Not changed by --fix: the tag is written inside program code. Add data-category="${category}" there by hand.` }];
+  const open = script ? blockScript(t.open, category, t.ext === ".astro") : withCategory(blockIframe(t.open), category);
+  return [{ ...base, category, before: t.open, after: open, fixable: true, message: `${service}: this ${starts} It should wait for "${category}".` }];
 }
 
 const categoryOf = (r: Result, id: string): Category => r.services.find((d) => d.service.id === id)!.category;

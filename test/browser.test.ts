@@ -415,3 +415,73 @@ test("browser: tags start once, in order, also when the page changed without a r
   assert.deepEqual(await page.evaluate(() => (window as any).order), ["a", "one", "module"]);
   rmSync(join(site, "one.js"));
 });
+
+test("browser: trackers that start only at the real address, or when the mouse leaves", { skip }, async () => {
+  const pixel = 'const s=document.createElement("script");s.src="https://connect.facebook.net/en_US/fbevents.js";document.head.append(s)';
+  const config = join(root, "consent.config.json"), before = readFileSync(config, "utf8");
+  const cfg = JSON.parse(before);
+  writeFileSync(config, JSON.stringify({ ...cfg, services: { ...cfg.services, "meta-pixel": {} } }));
+  try {
+    for (const when of ['location.hostname==="shop.test"', 'location.protocol==="https:"', '!["localhost","127.0.0.1"].includes(location.hostname)']) {
+      const live = await checkPage(app(`if(${when}){${pixel}}`));
+      assert.equal(live.code, 1, when);
+      assert.match(live.text, /meta-pixel contacted BEFORE consent/, when);
+    }
+    const leaves = await checkPage(app(`document.addEventListener("mouseout",(e)=>{if(!e.relatedTarget&&e.clientY<=0){${pixel}}})`));
+    assert.match(leaves.text, /meta-pixel contacted BEFORE consent/);
+    // Its own files are the ones of the build, also with a full address.
+    const own = await checkPage(app(pixel).replace("/app.js", "https://www.shop.test/app.js"));
+    assert.match(own.text, /meta-pixel contacted BEFORE consent/);
+  } finally { writeFileSync(config, before); }
+});
+
+test("browser: the notice of an embed names the provider and allows one category", { skip }, async () => {
+  const { page, errors } = await visit();
+  const other = await page.context().newPage();
+  await other.goto(server.url);
+  await page.evaluate(() => { const f = document.createElement("iframe"); f.id = "yt"; f.setAttribute("data-src", "https://www.youtube.com/embed/abc"); document.body.append(f); });
+  const notice = page.locator(".consent-scan-embed:has(+ #yt)");
+  await notice.waitFor();
+  assert.match(await notice.innerText(), /comes from Google LLC, which can set cookies/);
+  await notice.getByRole("button", { name: 'Allow "Embedded media" and show' }).click();
+  await page.waitForFunction(() => document.querySelector("#yt")!.hasAttribute("src"));
+  assert.deepEqual(await page.evaluate(() => JSON.parse(decodeURIComponent(/cc_cookie=([^;]+)/.exec(document.cookie)![1]!)).categories.sort()), ["embedded-media", "necessary"]);
+  assert.deepEqual(await state(page), { ...NOTHING, video: true }, "nothing else is allowed, and the banner is gone");
+  assert.equal(await page.locator(".consent-scan-embed").count(), 0);
+  assert.deepEqual(errors, []);
+  await other.close();
+});
+
+test("browser: consent withdrawn in one tab also stops what runs in another", { skip }, async () => {
+  const { page } = await visit();
+  await page.click('.cm__btn[data-role="all"]');
+  await page.waitForFunction(() => (window as any).ran?.length === 2);
+  const other = await page.context().newPage();
+  await other.goto(server.url);
+  await other.click(".consent-scan-fab");
+  await Promise.all([other.waitForEvent("load"), other.click('.pm__btn[data-role="necessary"]')]);
+  assert.equal((await state(page)).ran.length, 2);
+  await Promise.all([page.waitForEvent("load"), page.evaluate(() => { document.dispatchEvent(new Event("visibilitychange")); })]);
+  await page.waitForTimeout(300);
+  assert.deepEqual((await state(page)).ran, []);
+});
+
+test("browser: hosts that a library only names pass, those that it contacts do not", { skip }, async () => {
+  const load = 'const s=document.createElement("script");s.src="https://cdn.unknown-lib.test/x.js";document.head.append(s)';
+  const config = join(root, "consent.config.json"), before = readFileSync(config, "utf8");
+  writeFileSync(config, JSON.stringify({ ...JSON.parse(before), runtime: { wait: 800, pages: [], maxPages: 6 } })); // every page
+  try {
+    const named = await checkPage(app(`window.later=()=>{${load}}`));
+    assert.equal(named.code, 0, named.text);
+    assert.match(named.text, /cdn\.unknown-lib\.test is in your JavaScript, but no page loaded it/);
+    for (const code of [load, `window.consentScan.whenAllowed("analytics",()=>{${load}})`]) {
+      const used = await checkPage(app(code));
+      assert.equal(used.code, 1, used.text);
+      assert.match(used.text, /unknown host cdn\.unknown-lib\.test/);
+    }
+    const click = await checkPage("<button>Go</button>" + app(`document.querySelector("button").onclick=()=>{${load}}`));
+    assert.match(click.text, /unclassified third-party host cdn\.unknown-lib\.test/);
+    const template = await checkPage('<template><script src="https://cdn.unknown-lib.test/x.js"></script></template>' + app(""));
+    assert.equal(template.code, 0, template.text);
+  } finally { writeFileSync(config, before); }
+});

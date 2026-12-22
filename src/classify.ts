@@ -135,12 +135,15 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   const declared = (id: string) => (id.startsWith("host:") ? config.hosts?.[id.slice(5)] : config.services?.[id])?.include === true;
   const unblocked = toCheck.filter(({ item, service }) => !item.blocked && !(item.tag === "js" && declared(service.id))).map(({ service, item }) => ({ service, item }));
   const mismatched = toCheck.filter(({ item, category }) => item.blocked && item.categories.length && !item.categories.includes(category));
+  // Tags of another consent manager (or a forgotten data-category): nothing starts them.
+  const neverRuns = external || byService.has("cookiebot") || byService.has("iubenda") ? [] : resources.filter((r) => r.tag === "script" && r.inline && !r.fromCode && (r.attrs["type"] ?? "").trim().toLowerCase() === "text/plain" && !("data-category" in r.attrs)
+    && ("data-cookieconsent" in r.attrs || /_iub_cs_activate/.test(r.attrs["class"] ?? "") || matchServices(r).length > 0));
   const undecided = services.flatMap(({ service: { id, name } }) => {
     const reason = SERVICES.find((s) => s.id === id)?.decide;
     return reason && !config.services?.[id]?.category ? [{ id, name, reason }] : [];
   });
   const configured = services.filter((s) => s.category !== "necessary" && s.items.length && s.items.every((i) => !i.blocked && configOnly.get(i)?.has(s.service.id))).map((s) => s.service.name);
-  return { services, unclassified, images, mentioned: [...mentioned].filter((h) => !unknown.has(h)).sort(), configured, undecided, turnedOff: [...turnedOff.values()], unblocked, mismatched, ...(external ? { externalBlocking: external } : {}) };
+  return { services, unclassified, images, mentioned: [...mentioned].filter((h) => !unknown.has(h)).sort(), configured, undecided, turnedOff: [...turnedOff.values()], unblocked, mismatched, neverRuns, ...(external ? { externalBlocking: external } : {}) };
 }
 
 /** Addresses that count visits, whatever the picture looks like. */

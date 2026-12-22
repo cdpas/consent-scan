@@ -9,7 +9,8 @@
     "rejectAll": "Reject all",
     "showPreferences": "Choose",
     "settingsLabel": "Cookie settings",
-    "embedPlaceholder": "This content is provided by a third party. To view it, allow \"Embedded media\" in the cookie settings.",
+    "embedPlaceholder": "This content comes from {provider}, which can set cookies and receives your IP address when you view it.",
+    "embedAllow": "Allow \"{category}\" and show",
     "consentIdLabel": "Consent ID",
     "changed": "New since your last choice: {services}. Please choose again.",
     "privacySignal": "Your browser asks websites not to sell or share your data. Marketing therefore stays off, even if you choose \"Accept all\". You can turn it on yourself in the settings."

@@ -67,6 +67,7 @@ git diff
 | a script that waits for the wrong category | the `data-category` value is corrected |
 | iubenda: `class="_iub_cs_activate"`, `suppressedsrc="…"` | `data-category` added, the URL moves to `data-src` (iubenda's placeholder `src` is removed) |
 | Cookiebot: `data-cookieconsent="statistics"`, `data-cookieblock-src="…"` | `data-category` added, the URL moves to `data-src` |
+| a script that only the old manager starts, such as `gtag('config', …)` or your own code | `data-category` from its service, or else from the old category (`statistics` becomes `analytics`; with several, the strictest one) |
 
 `--fix` leaves a script alone, and says why, when changing it could break the page:
 

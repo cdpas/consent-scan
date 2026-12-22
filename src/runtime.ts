@@ -2,8 +2,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { PIXEL_ADDRESS } from "./classify.js";
+import { DEFAULT_CONFIG } from "./config.js";
 import { analyze, categoriesSeen, serviceOf, type Observation, type RuntimeFindings } from "./runtime/analyze.js";
-import { basePathOf, serve } from "./runtime/serve.js";
+import { basePathOf, staticHost, type Answer } from "./runtime/serve.js";
 import { hostOf, isIgnored, isOwnHost, scanHtml, walk } from "./scan.js";
 import { slashes } from "./text.js";
 import type { Config } from "./types.js";
@@ -76,15 +77,31 @@ async function normalUserAgent(browser: any): Promise<string> {
 /** What the visitor does with the banner. `allBut`: allows every category except one (only with our own banner). */
 type Action = "none" | "accept" | "reject" | { allBut: string };
 
-interface Visit { browser: any; userAgent: string; /** The address of the site, with the folder it is built for. */ base: string; /** Press buttons and send forms: only in the served build, never on a deployed site. */ clicks: boolean; cfg: Config; opt: RuntimeOptions; /** The site's own hosts. */ firstParty: string[] }
+interface Visit { browser: any; userAgent: string; /** The address of the site, with the folder it is built for. */ base: string; /** Answers for the site from the build folder. Without it the deployed site is opened. */ local?: (address: string) => Answer; cfg: Config; opt: RuntimeOptions; /** The site's own hosts. */ firstParty: string[] }
+
+const withoutWww = (h: string): string => h.replace(/^www\./, "");
+
+/**
+ * The address the build gets in the test browser: the real one, because some code starts trackers only there
+ * (`if (location.hostname === "mysite.com")`). The browser never asks the live site for it, see `local`.
+ */
+function addressOf(dir: string, siteUrl: string): string {
+  const real = URL.canParse(siteUrl) && hostOf(siteUrl) !== hostOf(DEFAULT_CONFIG.siteUrl) ? new URL(siteUrl) : undefined;
+  if (!real || !/^https?:$/.test(real.protocol)) return "http://localhost" + basePathOf(dir);
+  const folder = real.pathname.replace(/\/$/, "");
+  const secure = real.hostname.includes(".") && !/^[\d.]+$/.test(real.hostname); // online that is https, whatever the config says
+  return (secure ? `https://${real.host}` : real.origin) + (basePathOf(dir) || (/\./.test(folder) || existsSync(join(dir, folder)) ? "" : folder));
+}
 
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const phoneAgent = (ua: string): string => ua.replace(/\([^)]*\)/, "(Linux; Android 10; K)").replace(" Safari/", " Mobile Safari/");
 
 /** Opens one page and makes one choice. External requests are recorded and blocked unless allowNetwork. */
-async function observe({ browser, userAgent, base, clicks, cfg, opt, firstParty }: Visit, path: string, action: Action, { phone = false, withdraw = false } = {}): Promise<Observation> {
+async function observe({ browser, userAgent, base, local, cfg, opt, firstParty }: Visit, path: string, action: Action, { phone = false, withdraw = false } = {}): Promise<Observation> {
   const ctx = await browser.newContext({ ...(phone ? PHONE : DESKTOP), userAgent: phone ? phoneAgent(userAgent) : userAgent, serviceWorkers: "block" }); // a service worker would hide requests from us
+  // For Chrome our pages come from an unknown network, which may not load a script from this computer without asking. Older browsers do not know this permission.
+  if (local) await ctx.grantPermissions(["local-network-access"]).catch(() => undefined);
   // Banner libraries hide the banner from automated browsers by default; present as a normal one.
   await ctx.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
   // Trackers that start late ("after 10 seconds") start after two seconds here.
@@ -114,6 +131,11 @@ async function observe({ browser, userAgent, base, clicks, cfg, opt, firstParty 
     if (url === consentLog && route.request().method() === "POST") return route.fulfill({ status: 204 }); // the choices of this scan are not a visitor's
     if (/^https?:/i.test(url)) {
       const h = hostOf(url);
+      if (local && withoutWww(h) === withoutWww(siteHost)) { // the build under its real address: nothing of it comes from the live site
+        const { status, type, body } = local(url.replace(/^https?:\/\/[^/?#]+/i, "") || "/");
+        return route.fulfill({ status, contentType: type, body });
+      }
+      if (local && own(h) && route.request().method() !== "GET") return route.fulfill({ status: 204 }); // a form of the test must not reach the real server
       if (!own(h)) {
         const service = serviceOf(url, cfg);
         // Plain images (no tracker domain, no address that counts visits) only reveal the IP address: listed apart, like the static scan does.
@@ -167,6 +189,9 @@ async function observe({ browser, userAgent, base, clicks, cfg, opt, firstParty 
     await page.mouse.move(120, 120);
     if (phone) await page.evaluate(() => { for (const t of ["touchstart", "touchend"]) document.body.dispatchEvent(new TouchEvent(t, { bubbles: true })); }).catch(() => undefined); // a real tap could follow a link
     await page.keyboard.press("Tab");
+    await page.evaluate(() => { // the mouse leaves the window: "before you go" popups
+      for (const t of ["mouseout", "mouseleave"]) for (const el of [document.documentElement, document]) el.dispatchEvent(new MouseEvent(t, { bubbles: t === "mouseout" && el !== document, clientX: 300, clientY: -5, relatedTarget: null }));
+    }).catch(() => undefined);
     for (let i = 0; i < 30; i++) {
       await page.mouse.wheel(0, 700);
       await page.waitForTimeout(60);
@@ -209,7 +234,7 @@ async function observe({ browser, userAgent, base, clicks, cfg, opt, firstParty 
   // Trackers of a form or a button: what an analytics or marketing service does then needs consent too.
   let clicked: string[] = [];
   const stopped = scriptError; // before the clicks
-  if (action === "none" && clicks) {
+  if (action === "none" && local) {
     const from = requests.length;
     page.on("framenavigated", (f: any) => { if (f === page.mainFrame()) links.push(f.url()); }); // a page that a button opens
     await page.evaluate(pressEverything).catch(() => undefined);
@@ -286,15 +311,17 @@ async function takeBack(page: any, requests: string[], use: () => Promise<void>,
 /** "/about", "/about/" and "/about.html" are one page. */
 const samePage = (p: string): string => p.replace(/\.html?$/i, "").replace(/(?<=.)\/$/, "");
 
-export interface PageResult { path: string; banner: boolean; /** Allowing every category but one was tested here. */ separate: boolean; /** Withdrawing consent was tested here. */ withdrawn: boolean; findings: RuntimeFindings; imageHosts: string[]; waitingCategories: string[]; /** Own scripts and styles that did not load. */ missing: string[]; /** Code used window.consentScan before it was there. */ tooEarly: boolean; /** The first error of the page's own scripts. */ scriptError: string; /** Services that start when a button is pressed or a form is sent. */ onClick: string[] }
+export interface PageResult { path: string; banner: boolean; /** Allowing every category but one was tested here. */ separate: boolean; /** Withdrawing consent was tested here. */ withdrawn: boolean; findings: RuntimeFindings; imageHosts: string[]; waitingCategories: string[]; /** Own scripts and styles that did not load. */ missing: string[]; /** Code used window.consentScan before it was there. */ tooEarly: boolean; /** The first error of the page's own scripts. */ scriptError: string; /** Services that start when a button is pressed or a form is sent; "host:..." for a host that is not described. */ onClick: string[] }
 
 /** Scan the build folder (served locally) or, with `url`, a deployed site. */
 export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOptions & { url?: string } = {}): Promise<{ pages: PageResult[]; /** How many pages are known: in the build, or linked from an opened one. */ total: number; /** Pages of the build that were opened, or have the same scripts as one that was. */ covered: Set<string>; notOpened: { path: string; why: string }[] }> {
-  const browser = await launch(await loadPlaywright());
+  const base = opt.url ? new URL(opt.url).origin : addressOf(buildDir, cfg.siteUrl);
+  const name = withoutWww(hostOf(base));
+  // Not even a connection to the live site while its build is tested.
+  const browser = await launch(await loadPlaywright(), opt.url || name === "localhost" ? [] : [`--host-resolver-rules=MAP ${name} ~NOTFOUND, MAP www.${name} ~NOTFOUND`]);
   const userAgent = await normalUserAgent(browser);
-  const srv = opt.url ? { url: new URL(opt.url).origin, close: () => undefined } : await serve(buildDir, basePathOf(buildDir));
   const firstParty = [hostOf(cfg.siteUrl), opt.url ? hostOf(opt.url) : ""].filter(Boolean);
-  const site: Visit = { browser, userAgent, base: srv.url + (opt.url ? "" : basePathOf(buildDir)), clicks: !opt.url, cfg, opt, firstParty };
+  const site: Visit = { browser, userAgent, base, ...(opt.url ? {} : { local: staticHost(buildDir, new URL(base).pathname.replace(/\/$/, "")) }), cfg, opt, firstParty };
   try {
     const fixed = opt.pages?.length ? opt.pages : cfg.runtime.pages;
     const max = opt.maxPages ?? cfg.runtime.maxPages;
@@ -341,7 +368,7 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
         if (!seen.bannerMissing && !seen.failed) withoutOne[c] = seen;
       }));
       const seen = [desktop, phone, all];
-      out.push({ path: p, banner, separate: Object.keys(withoutOne).length > 0, withdrawn: !!accepted.withdrawn, waitingCategories: desktop.waitingCategories ?? [], missing: desktop.missing ?? [], tooEarly: !!desktop.tooEarly, scriptError: desktop.scriptError ?? "", onClick: [...new Set((desktop.clicked ?? []).flatMap((u) => serviceOf(u, rules)?.service ?? []))], imageHosts: [...new Set(seen.flatMap((o) => o.images ?? []))], findings: analyze(before, all, rejected, firstParty, rules, withoutOne) });
+      out.push({ path: p, banner, separate: Object.keys(withoutOne).length > 0, withdrawn: !!accepted.withdrawn, waitingCategories: desktop.waitingCategories ?? [], missing: desktop.missing ?? [], tooEarly: !!desktop.tooEarly, scriptError: desktop.scriptError ?? "", onClick: [...new Set((desktop.clicked ?? []).map((u) => serviceOf(u, rules)?.service ?? `host:${hostOf(u)}`))], imageHosts: [...new Set(seen.flatMap((o) => o.images ?? []))], findings: analyze(before, all, rejected, firstParty, rules, withoutOne) });
       if (!fixed.length) for (const l of [...desktop.links ?? [], ...phone.links ?? []]) if (!/\.(?!(?:html?|php|aspx?|jsp|cfm)$)[a-z0-9]{1,5}$/i.test(l.split(/[?#]/)[0]!)) (l.includes("?") ? later : queue).push(l);
     };
     for (let p = next(); p !== undefined; p = next()) {
@@ -352,6 +379,5 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
     return { pages: out, covered: new Set(groups.filter((g) => g.some((p) => opened.has(samePage(p)))).flat()), total: new Set([...done, ...(fixed.length && !opt.url ? pagePaths(buildDir, Infinity) : queue).map(samePage)]).size - gone, notOpened };
   } finally {
     await browser.close();
-    srv.close();
   }
 }

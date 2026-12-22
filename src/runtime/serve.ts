@@ -20,26 +20,37 @@ export function basePathOf(dir: string): string {
   return "";
 }
 
-/** Tiny static server for the build folder, so no deployed site is needed. */
-export function serve(dir: string, basePath = ""): Promise<{ url: string; close: () => void }> {
+export interface Answer { status: number; type: string; body: Buffer | string }
+
+/** What a static host answers for an address of the build. */
+export function staticHost(dir: string, basePath = ""): (address: string) => Answer {
   const text = (name: string) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : undefined);
   const hasErrorPage = text("404.html") !== undefined && text("404.html") !== text("index.html"); // then it is not a single-page app (some have a copy of the shell as 404.html)
+  return (address) => {
+    let p: string;
+    try { p = normalize(decodeURIComponent(address.split(/[?#]/)[0]!)).replace(/^(\.\.[/\\])+/, ""); }
+    catch { return { status: 400, type: "text/plain", body: "bad address" }; } // a stray "%" in a link
+    const inside = basePath && slashes(p).startsWith(`${basePath}/`) ? p.slice(basePath.length) : p;
+    let f = join(dir, inside);
+    if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
+    if (!existsSync(f)) { const h = f + ".html"; if (existsSync(h)) f = h; }
+    if (!existsSync(f) && !extname(p)) {
+      // Single-page apps: unknown routes get the app shell, like a static host with a fallback.
+      for (const shell of hasErrorPage ? ["200.html"] : ["200.html", "index.html"]) if (existsSync(join(dir, shell))) { f = join(dir, shell); break; }
+    }
+    if (!existsSync(f)) return { status: 404, type: "text/plain", body: "not found" };
+    return { status: 200, type: MIME[extname(f).toLowerCase()] || "application/octet-stream", body: readFileSync(f) };
+  };
+}
+
+/** Tiny static server for the build folder, so no deployed site is needed. */
+export function serve(dir: string, basePath = ""): Promise<{ url: string; close: () => void }> {
+  const answer = staticHost(dir, basePath);
   return new Promise((resolve) => {
     const server = createServer((req, res) => {
-      let p: string;
-      try { p = normalize(decodeURIComponent((req.url || "/").split("?")[0]!)).replace(/^(\.\.[/\\])+/, ""); }
-      catch { res.writeHead(400); res.end("bad address"); return; } // a stray "%" in a link
-      const inside = basePath && slashes(p).startsWith(`${basePath}/`) ? p.slice(basePath.length) : p;
-      let f = join(dir, inside);
-      if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
-      if (!existsSync(f)) { const h = f + ".html"; if (existsSync(h)) f = h; }
-      if (!existsSync(f) && !extname(p)) {
-        // Single-page apps: unknown routes get the app shell, like a static host with a fallback.
-        for (const shell of hasErrorPage ? ["200.html"] : ["200.html", "index.html"]) if (existsSync(join(dir, shell))) { f = join(dir, shell); break; }
-      }
-      if (!existsSync(f)) { res.writeHead(404); res.end("not found"); return; }
-      res.writeHead(200, { "content-type": MIME[extname(f).toLowerCase()] || "application/octet-stream" });
-      res.end(readFileSync(f));
+      const { status, type, body } = answer(req.url || "/");
+      res.writeHead(status, { "content-type": type });
+      res.end(body);
     });
     server.listen(0, "127.0.0.1", () => {
       const addr = server.address();

@@ -257,3 +257,22 @@ test("markup in the text of a JavaScript file loads", () => {
   for (const js of [`el.innerHTML='<iframe class="map" src="${map}"></iframe>'`, `el.innerHTML="<iframe src=\\"${map}\\"></iframe>"`, `var root=from_html(\`<div><iframe title="Map" loading="lazy" src="${map}"></iframe></div>\`)`])
     assert.deepEqual(open(file(js)), ["google-maps"], js);
 });
+
+test("what is inside <template> loads nothing by itself: only a browser can say when it does", () => {
+  const embed = '<iframe src="https://www.youtube.com/embed/abc"></iframe>';
+  const inFile = (html: string) => page(html).unblocked.map((u) => !!u.item.inFile);
+  assert.deepEqual(inFile(`<template><div>${embed}</div></template>`), [true]);
+  assert.deepEqual(inFile(`<template><template></template>${embed}</template>`), [true]);
+  assert.deepEqual(inFile(`<template></template>${embed}`), [false]);
+  assert.deepEqual(inFile(`<div><template shadowrootmode="open">${embed}</template></div>`), [false]);
+});
+
+test("a script that waits without a category never runs", () => {
+  const config = "gtag('config','G-ABC1234567')";
+  const never = (html: string, c = {}) => page(html, c).neverRuns.length;
+  assert.equal(never(`<script type="text/plain">${config}</script>`), 1);
+  assert.equal(never(`<script type="text/plain" data-cookieconsent="statistics">mine()</script>`), 1);
+  assert.equal(never(`<script type="text/plain" data-category="analytics">${config}</script>`), 0);
+  assert.equal(never(`<script type="text/plain">some text for a widget</script>`), 0);
+  assert.equal(never(`<script src="https://consent.cookiebot.com/uc.js"></script><script type="text/plain" data-cookieconsent="statistics">${config}</script>`), 0, "Cookiebot is still there");
+});

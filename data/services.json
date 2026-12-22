@@ -405,7 +405,8 @@
   "domains": [
    "youtube.com/embed",
    "youtube-nocookie.com",
-   "youtube.com/iframe_api"
+   "youtube.com/iframe_api",
+   "youtube.com/player_api"
   ],
   "fingerprints": [],
   "cookies": [
@@ -645,6 +646,7 @@
   "country": [
    "US"
   ],
+  "decide": "it reads data on the visitor's device to recognise bots and sends it to a company in the US",
   "links": [
    "hcaptcha.com"
   ]
@@ -1396,6 +1398,32 @@
   ]
  },
  {
+  "id": "firebase-analytics",
+  "name": "Firebase Analytics",
+  "provider": "Google LLC",
+  "category": "analytics",
+  "domains": [
+   "firebaseinstallations.googleapis.com",
+   "firebase.googleapis.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "_ga",
+    "duration": "2 years"
+   },
+   {
+    "name": "_ga_*",
+    "duration": "2 years"
+   }
+  ],
+  "purpose": "visit statistics of an app or site that uses Firebase",
+  "policyUrl": "https://policies.google.com/privacy",
+  "country": [
+   "US"
+  ]
+ },
+ {
   "id": "amplitude",
   "name": "Amplitude",
   "provider": "Amplitude Inc.",
@@ -1403,7 +1431,9 @@
   "domains": [
    "cdn.amplitude.com",
    "api2.amplitude.com",
-   "api.eu.amplitude.com"
+   "api.eu.amplitude.com",
+   "sr-client-cfg.amplitude.com",
+   "api-sr.amplitude.com"
   ],
   "fingerprints": [
    "amplitude.init"

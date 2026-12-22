@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, mkdirSync, copyFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, mkdirSync, copyFileSync, symlinkSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PKG_ROOT } from "../src/paths.js";
@@ -269,4 +269,26 @@ test("migrate: bound addresses in Vue, lazy-loading classes and indented Markdow
   assert.deepEqual(findInFile("a.md", `Like this:\n\n    ${frame}\n\nEnd`, cfg), []);
   assert.equal(findInFile("a.md", `- item\n\n    ${frame}\n`, cfg).length, 1);
   assert.equal(findInFile("a.md", `<div>\n    ${frame}\n</div>\n`, cfg).length, 1);
+});
+
+test("migrate: scripts that only Cookiebot or iubenda starts get a category", () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-old-"));
+  const config = "gtag('config','G-ABC123DEF4')";
+  const cases: [string, string | undefined][] = [
+    [`<script type="text/plain" data-cookieconsent="statistics">${config}</script>`, "analytics"],
+    [`<script type="text/plain" data-cookieconsent="marketing">${config}</script>`, "analytics"], // the service says it better than the old tag
+    [`<script type="text/plain" class="_iub_cs_activate-inline" data-iub-purposes="4">mine()</script>`, "analytics"],
+    [`<script type="text/plain" data-cookieconsent="statistics, marketing" src="/js/own.js"></script>`, "marketing"],
+    [`<script type="text/plain" data-cookieconsent="necessary">mine()</script>`, "necessary"],
+    [`<iframe data-cookieblock-src="https://forms.unknown.test/x" data-cookieconsent="preferences"></iframe>`, "preferences"],
+    [`<script type="text/plain" class="_iub_cs_activate-inline">mine()</script>`, undefined],
+  ];
+  writeFileSync(join(d, "index.html"), cases.map(([tag]) => tag).join("\n"));
+  const first = migrate(d, cfg, { fix: true });
+  const lines = readFileSync(join(d, "index.html"), "utf8").split("\n");
+  cases.forEach(([tag, category], i) => assert.equal(/data-category="([^"]+)"/.exec(lines[i]!)?.[1], category, tag));
+  assert.match(lines[5]!, /data-src="https:\/\/forms\.unknown\.test\/x"/);
+  assert.match(first.findings.find((f) => f.line === 7)!.message, /never runs without it/);
+  assert.deepEqual(migrate(d, cfg, { fix: true }).fixedFiles, [], "a second run changes nothing");
+  rmSync(d, { recursive: true, force: true });
 });

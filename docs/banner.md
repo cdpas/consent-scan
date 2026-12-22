@@ -85,8 +85,8 @@ binding. With it, marketing stays off even after "Accept all", and the banner sa
 its own switch. If someone allowed marketing before turning the signal on, it is switched off without a new banner. The policy
 explains this too. To ignore the signal: `"globalPrivacyControl": false`.
 
-**Embeds** (YouTube, Maps, podcasts): use `data-src` instead of `src`. `init.js` shows a short notice with a settings
-button and sets `src` once "embedded-media" is accepted (also for iframes added later by Vue/React):
+**Embeds** (YouTube, Maps, podcasts): use `data-src` instead of `src`. `init.js` shows a short notice that names the provider,
+with a button that allows "embedded-media" and shows the content, and one for the settings. It works for iframes added later by Vue/React too:
 
 ```html
 <iframe data-src="https://www.google.com/maps/embed?..." width="600" height="450"></iframe>

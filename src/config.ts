@@ -30,9 +30,10 @@ export const DEFAULT_CONFIG: Config = {
 };
 
 /** Fills in what "php": true or "cloudflare": true implies, and refuses values that would end up wrong in the script or the policy. */
-function consentLog(log: Partial<ConsentLog>): ConsentLog {
+function consentLog(log: Partial<ConsentLog>, siteUrl = ""): ConsentLog {
   if (log.php && log.cloudflare) throw new Error(`${CONFIG_FILE}: "consentLog" can have "php" or "cloudflare", not both.`);
-  const own = log.php ? `/${PHP_LOG_FILE}` : log.cloudflare ? CLOUDFLARE_LOG_ADDRESS : undefined;
+  const folder = URL.canParse(siteUrl) ? new URL(siteUrl).pathname.replace(/\/$/, "") : ""; // a site in https://my-site.com/shop
+  const own = log.php ? `${folder}/${PHP_LOG_FILE}` : log.cloudflare ? CLOUDFLARE_LOG_ADDRESS : undefined;
   const full = { ...(own ? { endpoint: own, keepMonths: 36 } : { endpoint: "" }), ...log };
   if (full.keepMonths !== undefined && !(Number.isInteger(full.keepMonths) && full.keepMonths >= 0)) throw new Error(`${CONFIG_FILE}: "keepMonths" must be a whole number of months, or 0 to keep everything.`);
   if (full.ipHeader && !/^[A-Za-z][A-Za-z-]*$/.test(full.ipHeader)) throw new Error(`${CONFIG_FILE}: "ipHeader" must be the name of a header, such as "CF-Connecting-IP".`);
@@ -68,7 +69,7 @@ export function loadConfig(cwd = process.cwd()): Config {
   return {
     ...DEFAULT_CONFIG, ...user,
     runtime: { ...DEFAULT_CONFIG.runtime, ...(user.runtime ?? {}) },
-    ...(user.consentLog ? { consentLog: consentLog(user.consentLog) } : {}),
+    ...(user.consentLog ? { consentLog: consentLog(user.consentLog, user.siteUrl) } : {}),
   };
 }
 

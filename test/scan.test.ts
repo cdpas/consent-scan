@@ -420,3 +420,23 @@ test("astro integration: injects the banner and stops the build on problems", as
   warn.hooks["astro:config:setup"]!({ config: { root: pathToFileURL(d + "/") }, command: "build", injectScript() {}, addMiddleware() {}, updateConfig() {}, logger });
   await warn.hooks["astro:build:done"]!({ dir: pathToFileURL(join(d, "dist") + "/"), logger });
 });
+
+test("consent log on PHP hosting: a site in a folder sends the choices to that folder", async () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-php-folder-"));
+  mkdirSync(join(d, "dist", "assets"), { recursive: true });
+  writeFileSync(join(d, "dist", "assets", "app.js"), "");
+  writeFileSync(join(d, "dist", "index.html"), '<script src="/shop/assets/app.js"></script>');
+  const check = async (siteUrl: string) => {
+    writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl, consentLog: { php: true } }));
+    await main(["generate"], d, quiet);
+    const lines: string[] = [];
+    const code = await main(["check", "--no-browser"], d, { log: (l) => lines.push(l), error: (l) => lines.push(l) });
+    return { code, text: lines.join("\n") };
+  };
+  const wrong = await check("https://mysite.test");
+  assert.equal(wrong.code, 1);
+  assert.match(wrong.text, /built for the folder \/shop, but the banner sends the choices to \/consent-log\.php/);
+  assert.equal((await check("https://mysite.test/shop/")).code, 0);
+  assert.match(readFileSync(join(d, "consent", "init.js"), "utf8"), /LOG_ENDPOINT = "\/shop\/consent-log\.php"/);
+  rmSync(d, { recursive: true, force: true });
+});

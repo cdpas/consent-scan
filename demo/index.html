@@ -114,7 +114,7 @@ npx consent-scan init</code></pre>
           <h2>How it works</h2>
           <ol class="steps">
             <li><strong>You build your site</strong> as usual (<code>npm run build</code>).</li>
-            <li><strong><code>consent-scan check</code> runs after the build.</strong> It reads every HTML file in the output and matches scripts, iframes, images and fonts against 89 known services (Google Analytics, Meta Pixel, YouTube, Hotjar, Stripe and more). Unknown hosts are reported so you can classify them.</li>
+            <li><strong><code>consent-scan check</code> runs after the build.</strong> It reads every HTML file in the output and matches scripts, iframes, images and fonts against 90 known services (Google Analytics, Meta Pixel, YouTube, Hotjar, Stripe and more). Unknown hosts are reported so you can classify them.</li>
             <li><strong>If something is wrong, the build stops</strong> with a plain message, for example <em>"Meta Pixel loads before consent (script in index.html)"</em>, and the exact markup to fix it.</li>
             <li><strong><code>consent-scan generate</code> writes the <code>consent/</code> folder</strong>: banner config, cookie policy, Consent Mode snippet and a cookies list. Cookie names and durations come from the public Open Cookie Database, kept as a local copy.</li>
             <li><strong>You commit <code>consent/</code></strong> with your code. The next build is green, and the policy can never silently go stale.</li>
@@ -208,7 +208,7 @@ npx consent-scan migrate --fix    # change scripts and iframes, then review with
       <section class="band" id="features">
         <h2>Features</h2>
         <ul class="features">
-          <li><strong>89 known services</strong> in five categories: necessary, preferences, analytics, marketing, embedded media.</li>
+          <li><strong>90 known services</strong> in five categories: necessary, preferences, analytics, marketing, embedded media.</li>
           <li><strong>Google Consent Mode v2</strong> defaults (all denied) and updates, added only when Google tags are found.</li>
           <li><strong>Microsoft Advertising and Clarity</strong> get the visitor's choice too, when the site uses them.</li>
           <li><strong>Weekly check of the live site</strong>: a ready-made GitHub job opens an issue when a tag appears that the banner does not list, for example from Tag Manager.</li>
@@ -216,7 +216,7 @@ npx consent-scan migrate --fix    # change scripts and iframes, then review with
           <li><strong>Global Privacy Control</strong>: marketing stays off for browsers that send the "do not sell or share" signal, unless the visitor turns it on.</li>
           <li><strong>Open Cookie Database</strong> for real cookie names and durations, stored locally so builds never need the network.</li>
           <li><strong>Delayed tags</strong>: <code>consentScan.whenAllowed("analytics", fn)</code> for scripts your code loads later.</li>
-          <li><strong>Embeds</strong> (YouTube, Maps, Vimeo, Spotify...) load only after "embedded media" is accepted.</li>
+          <li><strong>Embeds</strong> (YouTube, Maps, Vimeo, Spotify...) load only after "embedded media" is accepted. Until then a notice names the provider, with one button to allow and show it.</li>
           <li><strong>English and Italian</strong> built in; new languages need only a JSON file.</li>
           <li><strong>Optional consent log</strong>: an anonymous record of each choice on your own PHP hosting with <code>"consentLog": { "php": true }</code>, on Cloudflare with <code>"cloudflare": true</code>, or with a Node server (template included). <code>consent-scan stats</code> counts how many visitors accept.</li>
           <li><strong>Migration finder</strong>: <code>consent-scan migrate</code> lists every script and embed in your source that loads before consent, and <code>--fix</code> changes the simple ones. It also lists form services, Tag Manager containers and browser storage to check for your policy.</li>

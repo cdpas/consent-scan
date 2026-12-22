@@ -9,7 +9,8 @@
     "rejectAll": "Rifiuta tutti",
     "showPreferences": "Scegli",
     "settingsLabel": "Impostazioni cookie",
-    "embedPlaceholder": "Questo contenuto è fornito da terze parti. Per visualizzarlo, consenti \"Contenuti incorporati\" nelle impostazioni dei cookie.",
+    "embedPlaceholder": "Questo contenuto è fornito da {provider}, che può installare cookie e riceve il tuo indirizzo IP quando lo visualizzi.",
+    "embedAllow": "Consenti \"{category}\" e mostra",
     "consentIdLabel": "ID del consenso",
     "changed": "Novità dalla tua ultima scelta: {services}. Scegli di nuovo.",
     "privacySignal": "Il tuo browser chiede ai siti di non vendere né condividere i tuoi dati. Per questo il marketing resta disattivato, anche se scegli \"Accetta tutti\". Puoi attivarlo tu nelle impostazioni."
@@ -144,6 +145,7 @@
     "drift": "chat dal vivo e raccolta contatti",
     "sharethis": "pulsanti di condivisione sui social",
     "mixpanel": "analisi dell'uso del prodotto",
+    "firebase-analytics": "statistiche di visita di un'app o di un sito che usa Firebase",
     "amplitude": "analisi dell'uso del prodotto",
     "posthog": "analisi dell'uso del prodotto e registrazione delle sessioni",
     "segment": "raccoglie eventi statistici e li inoltra ad altri strumenti",

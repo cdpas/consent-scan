@@ -112,6 +112,8 @@ export interface Result {
   turnedOff: { service: Detected["service"]; items: Resource[] }[];
   /** Listed as necessary, but only the owner can decide that ("decide" in data/services.json). */
   undecided: { id: string; name: string; reason: string }[];
+  /** Inline scripts with type="text/plain" and no category: nothing starts them. */
+  neverRuns: Resource[];
   unclassified: { host: string; items: Resource[] }[];
   /** Unknown hosts written in JavaScript that nothing around them seems to load: often links, sometimes trackers. */
   mentioned: string[];
@@ -128,7 +130,7 @@ export interface Result {
 
 export interface Strings {
   language: string;
-  banner: Record<"title" | "description" | "onlyNecessary" | "policyLink" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder" | "consentIdLabel" | "changed" | "privacySignal", string>;
+  banner: Record<"title" | "description" | "onlyNecessary" | "policyLink" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder" | "embedAllow" | "consentIdLabel" | "changed" | "privacySignal", string>;
   preferences: Record<"title" | "intro" | "save" | "acceptAll" | "rejectAll" | "close", string>;
   categories: Record<Category, { title: string; description: string }>;
   policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "country" | "countryNote" | "cookies" | "moreInfo" | "none" | "noServices" | "privacySignal" | "consentLog" | "consentLogKept" | "consentName" | "consentPurpose" | "more", string>;

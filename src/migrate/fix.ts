@@ -47,6 +47,13 @@ export function blockIframe(open: string): string {
   return t.text;
 }
 
+/** The category an iframe waits for. "embedded-media" is what init.js assumes. */
+export function withCategory(open: string, cat: string): string {
+  const t = new TagEdit(open);
+  if (t.has("data-category")) t.set("data-category", cat); else if (cat !== "embedded-media") t.add(`data-category="${cat}"`);
+  return t.text;
+}
+
 /** Apply the fixable findings to the text (from the end, so earlier offsets stay valid). */
 export function applyFixes(text: string, findings: Finding[]): string {
   const byStart = new Map<number, Finding>();
