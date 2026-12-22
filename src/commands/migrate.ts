@@ -49,7 +49,7 @@ export function migrateCommand(args: string[], cwd: string, out: Out): number {
   }
   if (skipped.length) out.log(`\nNot checked or not changed:\n${skipped.map((x) => `  ${x.file}: ${x.reason}`).join("\n")}`);
   const auto = findings.filter((f) => f.fixable).length;
-  if (!findings.length) out.log(fixedFiles.length ? "Nothing left to change by hand." : "Nothing found: no script, embed or tracker code in the source files loads a service before consent.");
+  if (!findings.length) out.log(fixedFiles.length ? "Nothing left to change by hand in the tracker code. If the banner is not on the pages yet, add it (docs/frameworks.md)." : "Nothing found: no script, embed or tracker code in the source files loads a service before consent.");
   else out.log(`\n${findings.length} place(s) to change${auto ? `, ${auto} of them with "npx consent-scan migrate --fix"` : ""}${fixedFiles.length && !auto ? " (by hand)" : ""}.`);
   printNotes(notes, out);
   if (findings.length || fixedFiles.length) out.log(`${notes.length ? "\n" : ""}Then build, run "npm run consent:build" and "consent-scan check". Guide: https://github.com/cdpas/consent-scan/blob/main/docs/migration.md`);

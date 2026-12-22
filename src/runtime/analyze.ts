@@ -64,7 +64,7 @@ export function thirdParties(requests: string[], firstParty: string[], rules: Ru
   const seen = new Map<string, HostInfoRt>();
   for (const url of requests) {
     const host = hostOf(url);
-    if (!host || host === "127.0.0.1" || host === "localhost" || firstParty.some((f) => isOwnHost(host, f))) continue;
+    if (!host || host === "127.0.0.1" || host === "localhost" || (!rules.hosts?.[host] && firstParty.some((f) => isOwnHost(host, f)))) continue;
     if (rules.ignore?.some((i) => url.includes(i))) continue;
     const s = serviceOf(url, rules);
     if (s && rules.services?.[s.service]?.enabled === false) continue;

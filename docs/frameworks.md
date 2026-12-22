@@ -72,6 +72,8 @@ app, reports every service found only at runtime, and fails when an embed or tag
 
 ## Plain HTML, without a bundler
 
+Without a build step, set `"buildDir": "."` in `consent.config.json` (or the folder with your pages) and run `npx consent-scan check` yourself, also in CI.
+
 Copy `cookieconsent.css` and `cookieconsent.esm.js` from `node_modules/vanilla-cookieconsent/dist/` to a
 `vendor/` folder of your site, publish the `consent/` folder with it, and put this in `<head>` (after the content of `consent/head.html`):
 

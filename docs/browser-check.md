@@ -8,14 +8,18 @@ Reading files cannot answer that, so `consent-scan check` also opens your built 
 npm i -D playwright-core          # uses your installed Chrome or Chromium (or set CHROME_PATH)
 ```
 
-It serves the build folder itself (no deployed site needed), opens up to 6 pages, scrolls down on each, and does that in fresh browser profiles:
+It serves the build folder itself (no deployed site needed), opens up to 6 pages (`runtime.maxPages`), scrolls down on each, and does that in fresh browser profiles:
 **no choice yet**, **accept all**, **reject all**, and **accept, then withdraw**. The build fails when
 
 - a service, an unknown host or a cookie that needs consent appears before a choice, or after "reject all",
 - something is still contacted, or a tracker's cookie or storage entry is still there, after the visitor withdraws,
 - a tag or embed waits for a category that the banner does not have, so nobody could ever allow it.
 
-A service that your own JavaScript starts passes without `"include": true` when the browser saw it load after "accept all" and never before.
+It takes 10 to 40 seconds. Timers of up to a minute run after two seconds, so late trackers are seen too; `runtime.wait` (3000) is how long each page is watched.
+A picture from an unknown host counts as a tracker when its address carries data of the visit; with `"imageHosts": "fail"` every unknown one does.
+
+A service that your own JavaScript starts passes without `"include": true` when the browser opened **every** page, saw it load after "accept all" and never before.
+On a larger site, raise `runtime.maxPages` or use `"include": true`.
 
 Without `playwright-core` or Chrome, `check` reads the files only and says so. `check --no-browser` or `"runtime": { "check": false }` skips the browser,
 `check --browser` fails when there is none. With another consent manager (iubenda, Cookiebot, ...) it is skipped: use `runtime` below.
@@ -39,6 +43,7 @@ Withdrawing is tested with the consent-scan banner only. The browser is presente
 ## Limits
 
 - An address that code puts together from pieces is only seen in the browser, on the pages that were opened. What third-party scripts load themselves is only seen by `runtime --live`.
+- A tracker on your own subdomain (`metrics.your-site.com`) counts as first party. If it is one, add that host under `hosts`.
 - What needs a click or a login is not seen: the browser scrolls, but it does not use your menus and forms.
 - An unknown host in your JavaScript fails the check when the code around it clearly loads it. Otherwise (`const API = "https://..."`, `fetch(API)`) it can be a link, your own server or a tracker:
   the check names it in a note, and you decide. `runtime` shows what the pages contact.

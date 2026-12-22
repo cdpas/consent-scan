@@ -82,7 +82,7 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   const turnedOff = new Map<string, Result["turnedOff"][number]>();
   for (const r of resources) {
     const host = hostOf(r.url);
-    const external = !!host && !isOwnHost(host, siteHost);
+    const external = !!host && (!isOwnHost(host, siteHost) || !!config.hosts?.[host]); // your own subdomain can hold a tracker: say so in "hosts"
     const matches = matchServices(r);
     if (!matches.length && external && r.mentioned && !r.blocked && !serviceForUrl(r.url) && !config.hosts?.[host] && !DOCS.test(host) && !ignore.some((i) => r.url.includes(i) || host === i)) mentioned.add(host);
     if (!matches.length && (!external || r.mentioned || (r.fromCode && serviceForUrl(r.url)))) continue;
@@ -143,7 +143,7 @@ export const PIXEL_ADDRESS = /[/.](?:pixel|track(?:ing|er)?|collect|beacon|impre
 
 /** An invisible picture, or one with an address that counts visits. */
 function isTrackingPixel(r: Resource): boolean {
-  const tiny = (v?: string) => /^\s*[01](?:px)?\s*$/.test(v ?? "");
+  const tiny = (v?: string) => /^\s*[0-3](?:px)?\s*$/.test(v ?? "");
   return (tiny(r.attrs["width"]) && tiny(r.attrs["height"])) || "hidden" in r.attrs || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(r.attrs["style"] ?? "") || PIXEL_ADDRESS.test(r.url.split(/[?#]/)[0]!);
 }
 

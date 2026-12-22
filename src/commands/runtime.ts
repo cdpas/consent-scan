@@ -20,7 +20,7 @@ export async function runtime(args: string[], cwd: string, out: Out): Promise<nu
   if (max && !(Number(max) > 0)) throw new Error("--max needs a number of pages, like --max 10");
   const live = args.includes("--live");
   out.log(`Runtime scan of ${url ?? dir} (banner accept/reject selectors from ${CONFIG_FILE}):`);
-  const pages = await runtimeScan(dir, cfg, {
+  const { pages, total } = await runtimeScan(dir, cfg, {
     allowNetwork: live, pages: listOption(args, "--pages"), ...(url ? { url } : {}), ...(max ? { maxPages: Number(max) } : {}),
     log: (s) => out.log(s)
   });
@@ -28,12 +28,12 @@ export async function runtime(args: string[], cwd: string, out: Out): Promise<nu
   reportSummary(pages, dir, cfg, out);
   if (!live) out.log("Note: third-party requests were recorded and blocked (no test hits in your analytics). Tags that third-party scripts load themselves are not seen; use --live for that on a staging copy.");
   const except = pages.some((p) => p.findings.turnedOff.length) ? ", apart from the services turned off in the config" : "";
-  out.log(bad ? `consent-scan runtime: ${bad} problem(s)` : except ? `consent-scan runtime: ok (${pages.length} page(s))${except}` : pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${tested(pages)})`);
+  out.log(bad ? `consent-scan runtime: ${bad} problem(s)` : except ? `consent-scan runtime: ok (${pages.length} page(s))${except}` : pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${tested(pages, total)})`);
   return bad ? 1 : 0;
 }
 
 /** What an "ok" covers. */
-export const tested = (pages: PageResult[]): string => `${pages.length} page(s): nothing before consent${pages.some((p) => p.banner) ? pages.some((p) => p.withdrawn) ? ", after reject or after withdrawing" : " or after reject" : ", no banner seen"}`;
+export const tested = (pages: PageResult[], total: number): string => `${pages.length < total ? `${pages.length} of ${total}` : pages.length} page(s): nothing before consent${pages.some((p) => p.banner) ? pages.some((p) => p.withdrawn) ? ", after reject or after withdrawing" : " or after reject" : ", no banner seen"}`;
 
 /** Prints every problem and returns how many there are. */
 export function reportProblems(pages: PageResult[], bannerFile: string, out: Out): number {

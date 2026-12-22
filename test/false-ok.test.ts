@@ -136,3 +136,10 @@ test("tags that are shown to the reader, or have a placeholder id, do not run", 
   assert.deepEqual(open(file(`export const post={body:'<pre>&lt;script src="https://www.googletagmanager.com/gtag/js?id=G-ABC1234567"&gt;</pre>'}`)), []);
   assert.deepEqual(open(file(`const s="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"`)), []);
 });
+
+test("an address in two texts, a namespace, and a tracker on the site's own subdomain", () => {
+  assert.deepEqual(hosts(inline(`(function(){var s=document.createElement('script');s.src=('https:'==document.location.protocol?'https://pi':'http://cdn')+'.vendor.example/pd.js';document.body.append(s)})()`)), ["vendor.example"]);
+  assert.deepEqual(hosts(inline(`${load("/own.js")}document.createElementNS("http://www.w3.org/2000/svg","svg")`)), []);
+  const own = page('<script src="https://metrics.mysite.test/a.js"></script>', { hosts: { "metrics.mysite.test": { category: "analytics" } } });
+  assert.deepEqual(open(own), ["host:metrics.mysite.test"]);
+});

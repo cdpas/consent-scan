@@ -23,17 +23,21 @@ function howToBlock(tag: string, id: string): string {
 }
 
 /** What the browser says about services that the site's own JavaScript starts. */
-async function inBrowser(cfg: Config, dir: string, cwd: string, out: Out, wanted: boolean): Promise<{ bad: number; tested: string; waits: Set<string> } | undefined> {
-  let pages: PageResult[];
-  try { pages = await runtimeScan(dir, cfg); } catch (e) {
+async function inBrowser(cfg: Config, dir: string, cwd: string, out: Out, wanted: boolean, needsBanner: boolean): Promise<{ bad: number; tested: string; all: boolean; waits: Set<string> } | undefined> {
+  let pages: PageResult[], total: number;
+  try { ({ pages, total } = await runtimeScan(dir, cfg)); } catch (e) {
     if (!(e instanceof NoBrowser) || wanted) throw e;
     return undefined;
   }
   reportUnreliable(pages, out);
-  const bad = reportProblems(pages, join(cwd, cfg.outDir, "banner.config.js"), out);
+  let bad = reportProblems(pages, join(cwd, cfg.outDir, "banner.config.js"), out);
+  if (needsBanner && pages.every((p) => !p.banner && !p.missing.length)) {
+    out.error(`consent-scan: no page shows the banner, so visitors can never allow anything. Load ${cfg.outDir}/init.js on every page (see docs/frameworks.md), or set runtime.acceptSelector and runtime.rejectSelector if you use another banner.`);
+    bad++;
+  }
   const loaded = new Set(pages.flatMap((p) => p.findings.servicesAfterAccept));
   const early = new Set(pages.flatMap((p) => [...p.findings.beforeConsent, ...p.findings.afterReject, ...p.findings.afterWithdrawal]).map((h) => h.service));
-  return { bad, tested: tested(pages), waits: new Set([...loaded].filter((s) => !early.has(s))) };
+  return { bad, tested: tested(pages, total), all: pages.length >= total, waits: new Set([...loaded].filter((s) => !early.has(s))) };
 }
 
 export async function check(args: string[], cwd: string, out: Out): Promise<number> {
@@ -81,14 +85,19 @@ export async function check(args: string[], cwd: string, out: Out): Promise<numb
   if (state === "differs") out.log(`consent-scan: note: ${cfg.outDir}/ was generated with other settings or another version. Run "npm run consent:build" to refresh the banner and the policy.`);
   if (result.externalBlocking) out.log(`consent-scan: note: blocking is done by ${result.externalBlocking} in the browser. It cannot be verified in the static HTML, so "loads before consent" is not reported. Set "blocking": "manual" in ${CONFIG_FILE} to check the markup instead.`);
   const useBrowser = args.includes("--browser") || (cfg.runtime.check && !args.includes("--no-browser") && !result.externalBlocking);
-  const seen = !bad && useBrowser ? await inBrowser(cfg, dir, cwd, out, args.includes("--browser")) : undefined;
+  const seen = !bad && useBrowser ? await inBrowser(cfg, dir, cwd, out, args.includes("--browser"), result.services.some((s) => s.category !== "necessary" && !result.configured.includes(s.service.name))) : undefined;
   bad += seen?.bad ?? 0;
-  for (const { id, problem } of inCode) if (!seen?.waits.has(id)) { out.error(problem); bad++; }
+  for (const { id, problem } of inCode) {
+    if (seen?.all && seen.waits.has(id)) continue;
+    // Seen on some pages only: another page can still start it at once.
+    out.error(problem + (seen?.waits.has(id) ? ` The browser saw it wait, but did not open every page: raise runtime.maxPages in ${CONFIG_FILE} to let it decide.` : ""));
+    bad++;
+  }
   if (!bad && useBrowser && !seen) out.log(`consent-scan: note: only the files were checked. With "npm i -D playwright-core" and Chrome, this check also opens the pages and tests the banner.`);
   const nec = result.services.filter((s) => s.category === "necessary").length;
   const open = result.configured.length;
   const waiting = result.services.length - nec - open;
-  const word = result.services.filter((s) => !seen?.waits.has(s.service.id) && s.items.some((i) => i.tag === "js" && !i.blocked) && s.category !== "necessary").length;
+  const word = result.services.filter((s) => !(seen?.all && seen.waits.has(s.service.id)) && s.items.some((i) => i.tag === "js" && !i.blocked) && s.category !== "necessary").length;
   const parts = [waiting ? `${waiting} wait${waiting === 1 ? "s" : ""} for consent${word ? ` (${word} by your word, "include": true)` : ""}` : "", nec ? `${nec} necessary, load${nec === 1 ? "s" : ""} without consent` : "", open ? `${open} not verified, see the warning` : ""].filter(Boolean);
   const tested = seen ? `. Tested in a browser: ${seen.tested}` : "";
   if (!bad) out.log((result.services.length

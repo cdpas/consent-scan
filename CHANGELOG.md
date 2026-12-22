@@ -8,14 +8,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Changed (a build that passed can fail now)
 - **`check` also opens the pages in a browser** when `playwright-core` and Chrome are there: before a choice, after accept, after reject and after withdrawing. `--no-browser` or `"runtime": { "check": false }` turns it off, `--browser` requires it.
 - The browser scan scrolls down each page, so it sees lazy embeds, and tests **withdrawing consent**: nothing may be contacted and no tracker cookie or storage may stay. It is faster: the scenarios run side by side.
+- It looks like a normal Chrome, runs late timers early and counts pictures that report the visit, so trackers that hide from tests are seen.
+- `check` fails when trackers wait for consent and no page shows the banner.
 
 ### Added
-- A service that your own JavaScript starts passes without `"include": true` when the browser shows that it waits.
+- A service that your own JavaScript starts passes without `"include": true` when the browser opened every page and saw it wait.
 - Sites with AdSense or Google Ad Manager get a note about the certified consent tool that Google asks for, and a guide: [docs/ads.md](docs/ads.md).
 - Google Ad Manager: 84 known services.
 - `runtime.necessaryStorage` also covers cookies of your own.
 
 ### Fixed
+- **Withdrawing on a subdomain** (`shop.example.com`) left Google Analytics cookies of the main domain. They are cleared now, also when a tracker writes them again while the page closes. Run `npm run consent:build` to get it.
+- An address split over two texts (Pardot's snippet) is found. An SVG namespace no longer counts as a host.
+- A tracker on your own subdomain can be listed under `hosts`.
+- The Node log template needs `ALLOWED_ORIGINS` and limits how much one address can send.
 - No false alarm for tags shown as a code sample, or with a placeholder id (`G-XXXXXXX`).
 
 ### Docs

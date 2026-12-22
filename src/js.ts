@@ -145,8 +145,10 @@ export interface CodeUrl {
   waits?: boolean;
 }
 
-const URL_TEXT = /(["'`])((?:https?:)?\/\/(?:[^"'`\s/@]{1,80}@)?[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[/?#][^"'`\s\\<>]*)?|(?:[\w-]+\.)+[a-z]{2,}(?:\/[^"'`\s\\<>]*)?)/gi;
+const URL_TEXT = /(["'`])((?:https?:)?\/\/(?:[^"'`\s/@]{1,80}@)?[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[/?#][^"'`\s\\<>]*)?|\.?(?:[\w-]+\.)+[a-z]{2,}(?:\/[^"'`\s\\<>]*)?)/gi;
 const LOADS_BEFORE = /(?:\.src\s*=[^;]{0,120}|["']?\bsrc["']?\s*[:,]\s*|\b(?:import|importScripts|getScript|loadScript|sendBeacon|WebSocket|EventSource)\s*\(\s*|\b(?:from|import)\s*)$/;
+/** Names, not addresses: createElementNS("http://www.w3.org/2000/svg", ...). */
+const NAMESPACE = /https?:\/\/www\.w3\.org\/(?:1998|1999|2000)\/[\w/-]*/g;
 const LINK_BEFORE = /href["']?\s*(?:[:,]|=(?!=))\s*\\?$/i;
 /** Inside escaped markup, as in a code sample: &lt;script src="..."&gt; */
 const SAMPLE_BEFORE = /&lt;[a-z](?:(?!&gt;)[^<>]){0,150}$/i;
@@ -156,7 +158,8 @@ const FRAME_OR_SCRIPT = /["'`](?:script|iframe)["'`]/i;
 
 /** The addresses written in code. `whole`: a short script, where a loader and its address can be far apart. */
 export function codeUrls(js: string, whole: boolean): CodeUrl[] {
-  const code = withoutNavigation(readCode(js).code);
+  // "https://pi" + ".vendor.com": one address in two texts.
+  const code = withoutNavigation(readCode(js).code).replace(/(["'`])\s*\+\s*\1/g, "").replace(NAMESPACE, "");
   const loader = (s: string) => CREATES.test(s) && FRAME_OR_SCRIPT.test(s) && /\bsrc\b/.test(s);
   const all = whole && loader(code);
   return [...code.matchAll(URL_TEXT)].flatMap((m) => {
@@ -167,7 +170,7 @@ export function codeUrls(js: string, whole: boolean): CodeUrl[] {
     if (SAMPLE_BEFORE.test(before) || PLACEHOLDER.test(m[2]!)) return []; // shown to the reader, not run
     const near = () => /\.m?js(?:[?#]|$)/i.test(m[2]!) && loader(code.slice(Math.max(0, m.index - 800), m.index + 800));
     // An address without "//" ("cdn.x.com/t.js" after a protocol): only when it cannot be a file name.
-    const url = whole && /^[\w-]+(?:\.[\w-]+)+\/\S*\.js(?:[?#]|$)/i.test(m[2]!) && !/^[^/]+\.(?:m?js|css|html?|json|php)\//i.test(m[2]!) ? `//${m[2]}` : m[2]!.replace(/\/\/[^/@]*@/, "//"); // Sentry's address starts with a key
+    const url = whole && /^\.?[\w-]+(?:\.[\w-]+)+\/\S*\.js(?:[?#]|$)/i.test(m[2]!) && !/^[^/]+\.(?:m?js|css|html?|json|php)\//i.test(m[2]!) ? `//${m[2]!.replace(/^\./, "")}` : m[2]!.replace(/\/\/[^/@]*@/, "//"); // Sentry's address starts with a key
     return [{ url, loads: LOADS_BEFORE.test(before) || all || near() }];
   });
 }

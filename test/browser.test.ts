@@ -11,7 +11,7 @@ import { serve } from "../src/runtime/serve.js";
 
 const root = mkdtempSync(join(tmpdir(), "cs-browser-"));
 const site = join(root, "site");
-const browser = await loadPlaywright().then(launch).catch(() => undefined);
+const browser = await loadPlaywright().then((pw) => launch(pw, ["--host-resolver-rules=MAP *.acme.test 127.0.0.1"])).catch(() => undefined);
 const skip = !browser && !process.env["CI"] ? "no browser" : false; // on CI a missing browser is an error
 let server: Awaited<ReturnType<typeof serve>>;
 
@@ -56,13 +56,13 @@ const state = (page: any) => page.evaluate(() => ({
   stored: Object.keys(localStorage).sort(),
 }));
 
-async function visit(): Promise<{ page: any; errors: string[] }> {
+async function visit(url = server.url): Promise<{ page: any; errors: string[] }> {
   const ctx = await browser.newContext();
   await ctx.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false })); // the banner hides from robots
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on("pageerror", (e: Error) => errors.push(e.message));
-  await page.goto(server.url);
+  await page.goto(url);
   await page.waitForSelector(".cm__btn");
   await page.waitForFunction(() => document.documentElement.classList.contains("show--consent"));
   return { page, errors };
@@ -109,16 +109,16 @@ const frame = 'const f=document.createElement("iframe");f.src="https://www.youtu
 test("browser: check opens the pages and says so", { skip }, async () => {
   const r = await checkPage(BODY);
   assert.equal(r.code, 0, r.text);
-  assert.match(r.text, /Tested in a browser: 1 page\(s\): nothing before consent, after reject or after withdrawing/);
+  assert.match(r.text, /Tested in a browser: 1 of 2 page\(s\): nothing before consent, after reject or after withdrawing/);
 });
 
 test("browser: code that waits in a way the files do not show passes, code that does not wait fails", { skip }, async () => {
   const config = join(root, "consent.config.json");
   const before = readFileSync(config, "utf8");
   const cfg = JSON.parse(before);
-  writeFileSync(config, JSON.stringify({ ...cfg, services: { ...cfg.services, youtube: { category: "embedded-media" } } })); // not the owner's word: the browser has to show it
+  writeFileSync(config, JSON.stringify({ ...cfg, runtime: { wait: 800 }, services: { ...cfg.services, youtube: { category: "embedded-media" } } })); // not the owner's word: the browser has to show it
   try {
-    const waits = await checkPage(app(`let ok=false;function draw(){if(ok){${frame}}}window.consentScan.whenAllowed("embedded-media",()=>{ok=true;draw()})`));
+    const waits = await checkPage(app(`let ok=false;function draw(){if(ok){${frame}}}window.consentScan.whenAllowed("embedded-media",()=>{ok=true});setInterval(()=>{draw();ok=false},300)`));
     assert.equal(waits.code, 0, waits.text);
     const early = await checkPage(app(frame));
     assert.equal(early.code, 1);
@@ -133,4 +133,52 @@ test("browser: a lazy loader that ignores consent, and data that stays after wit
   const left = await checkPage(app(`window.consentScan.whenAllowed("analytics",()=>{document.cookie="visitor=1;path=/"})`));
   assert.equal(left.code, 1);
   assert.match(left.text, /visitor is still in the browser after the visitor WITHDREW consent/);
+});
+
+test("browser: on a subdomain, withdrawing also clears the cookies of the main domain, and one that is written while the page closes", { skip }, async () => {
+  const { page } = await visit(server.url.replace("127.0.0.1", "shop.acme.test"));
+  await page.click('.cm__btn[data-role="all"]');
+  await page.evaluate(() => {
+    document.cookie = "_ga=1;path=/;domain=.acme.test";
+    document.cookie = "_ga_AB12=1;path=/;domain=.acme.test";
+    document.cookie = "basket=1;path=/;domain=.acme.test";
+    addEventListener("pagehide", () => { document.cookie = "_ga=2;path=/;domain=.acme.test"; });
+  });
+  await page.click(".consent-scan-fab");
+  await Promise.all([page.waitForEvent("load"), page.click('.pm__btn[data-role="necessary"]')]);
+  await page.waitForTimeout(300);
+  const names = await page.evaluate(() => document.cookie.split("; ").map((c) => c.split("=")[0]).sort());
+  assert.deepEqual(names, ["basket", "cc_cookie"]);
+});
+
+const PIECES = '["https:/","px.quiet"+"metrics.example","t.js"].join("/")';
+const add = `const s=document.createElement("script");s.src=${PIECES};document.head.append(s)`;
+for (const [name, js] of [
+  ["a tracker that avoids test browsers", `if(!/bot|headless/i.test(navigator.userAgent)){${add}}`],
+  ["a tracker that starts late", `setTimeout(()=>{${add}},8000)`],
+  ["a picture that reports the visit", `new Image().src=["https:/","px.quiet"+"metrics.example","b"].join("/")+"?u="+encodeURIComponent(location.href)`],
+] as const) test(`browser: ${name} fails`, { skip }, async () => {
+  const r = await checkPage(app(js));
+  assert.equal(r.code, 1, r.text);
+  assert.match(r.text, /unknown host px\.quietmetrics\.example contacted BEFORE consent/);
+});
+
+test("browser: no banner on any page fails, and one good page does not clear the others", { skip }, async () => {
+  const index = join(site, "index.html"), config = join(root, "consent.config.json");
+  const [page, before] = [readFileSync(index, "utf8"), readFileSync(config, "utf8")];
+  const cfg = JSON.parse(before);
+  const lines: string[] = [];
+  const out = { log: (s: string) => lines.push(s), error: (s: string) => lines.push(s) };
+  try {
+    writeFileSync(index, page.replace('<script type="module" src="/consent/init.js"></script>', ""));
+    assert.equal(await main(["check", "--browser"], root, out), 1);
+    assert.match(lines.join("\n"), /no page shows the banner/);
+    app(`if(location.pathname==="/other"){${frame}}`);
+    writeFileSync(index, page.replace("</body>", '<script type="module" src="/app.js"></script><iframe data-src="https://www.youtube.com/embed/y"></iframe></body>'));
+    writeFileSync(join(site, "other.html"), page);
+    writeFileSync(config, JSON.stringify({ ...cfg, runtime: { maxPages: 1, wait: 800 }, services: { ...cfg.services, youtube: {} } }));
+    lines.length = 0;
+    assert.equal(await main(["check", "--browser"], root, out), 1);
+    assert.match(lines.join("\n"), /did not open every page/);
+  } finally { writeFileSync(index, page); writeFileSync(config, before); rmSync(join(site, "other.html"), { force: true }); }
 });

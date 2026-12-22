@@ -240,17 +240,27 @@ if (SIGNAL) document.addEventListener("click", (e) => {
   CookieConsent.hide();
 }, true);
 
-/** Trackers keep ids in the browser's storage too, under the names of their cookies. The banner library clears only cookies. */
-function clearStorage() {
+/**
+ * Removes the cookies of categories that are not allowed, and what trackers keep in the browser's storage under the same names.
+ * The banner library clears cookies of this host only: Google Analytics sets them on the main domain (shop.example.com: .example.com).
+ */
+function clearTracking() {
   const names = Object.entries(config.categories).filter(([c]) => !allowed(c)).flatMap(([, c]) => (c.autoClear ? c.autoClear.cookies : [])).map((k) => k.name);
+  const matches = (key) => names.some((n) => (n instanceof RegExp ? n.test(key) : n === key));
+  const labels = location.hostname.split(".");
+  const domains = labels.map((_, i) => "; domain=" + labels.slice(i).join("."));
+  for (const c of document.cookie.split("; ")) {
+    const name = c.split("=")[0];
+    if (name && matches(name)) for (const d of ["", ...domains]) document.cookie = name + "=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT" + d;
+  }
   for (const get of [() => localStorage, () => sessionStorage]) try {
     const store = get();
-    for (const key of Object.keys(store)) if (names.some((n) => (n instanceof RegExp ? n.test(key) : n === key))) store.removeItem(key);
+    for (const key of Object.keys(store)) if (matches(key)) store.removeItem(key);
   } catch (e) { /* storage is blocked */ }
 }
 
 function onChoice() {
-  clearStorage(); // also after the reload that follows a withdrawal: a tracker may have written again while the page closed
+  clearTracking(); // also after the reload that follows a withdrawal: a tracker may have written again while the page closed
   if (!(CookieConsent.getCookie("data") || {}).services) remember(); // a choice made before this version
   applyConsentMode(); flush(); embeds();
 }
@@ -278,7 +288,7 @@ function onChange(e) {
   remember();
   logConsent("change");
   applyConsentMode();
-  clearStorage();
+  clearTracking();
   if (withdrawn) { location.reload(); return; }
   flush(); embeds();
 }
