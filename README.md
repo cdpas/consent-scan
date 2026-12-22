@@ -101,11 +101,12 @@ Yarn 2+ does not run `post...` scripts: use `"build": "<your build> && consent-s
 
 ## What the check sees
 
-It reads the tags, inline scripts and stylesheets of your pages and the addresses in your JavaScript files, and compares them with 84 known services.
+It reads the tags, inline scripts and stylesheets of your pages and the addresses in your JavaScript files, and compares them with 85 known services.
 Then, with a browser, it opens the pages: before a choice, after "accept all", after "reject all" and after withdrawing.
 
 An unknown host that is clearly loaded fails the build until you classify it. One that is only mentioned in your code can be a link or a tracker:
 the check names it and you decide. What a tag manager or another third-party script loads by itself is only seen by `npx consent-scan runtime --live`.
+A [scheduled job](docs/scheduled-check.md) can do that with your live site every week and open an issue when something new loads.
 All [limits](docs/browser-check.md#limits).
 
 ## Documentation
@@ -113,11 +114,12 @@ All [limits](docs/browser-check.md#limits).
 | | |
 |---|---|
 | [Frameworks](docs/frameworks.md) | Astro, Nuxt, Vite, React, Vue, plain HTML, single-page apps |
-| [The banner](docs/banner.md) | what it does, colours, embeds, Consent Mode, new services, Global Privacy Control |
+| [The banner](docs/banner.md) | what it does, colours, embeds, consent signals for Google and Microsoft, new services, Global Privacy Control |
 | [The policy page](docs/policy.md) | put the generated list of services on your page |
 | [Configuration](docs/configuration.md) | unknown hosts, known services, cookie database, languages, texts |
 | [The browser check](docs/browser-check.md) | what is tested, options, limits |
-| [Consent log](docs/consent-log.md) | proof of each choice on your own PHP hosting, with one setting |
+| [Weekly check of the live site](docs/scheduled-check.md) | an issue on GitHub when a tag appears that the banner does not list |
+| [Consent log](docs/consent-log.md) | proof of each choice on your own PHP hosting, with one setting; how many visitors accept |
 | [Sites with ads](docs/ads.md) | AdSense and the certified consent tools that Google asks for |
 | [Existing sites](docs/migration.md) | leave iubenda or Cookiebot, or keep them; speed compared |
 | [Another language](docs/adding-a-language.md) · [Design](docs/design.md) | |

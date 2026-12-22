@@ -3,6 +3,15 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-22
+
+### Added
+- **Weekly check of the live site**: a GitHub job to copy ([docs/scheduled-check.md](docs/scheduled-check.md)). It opens one issue when a service or host appears that the banner and the policy do not list, for example a tag added in Tag Manager, and closes it when it is gone.
+- `runtime --strict`: with `--live` or `--url`, fails for every service and host after "accept all" that the banner and the policy do not list.
+- **The visitor's choice for Microsoft**: `init.js` tells Microsoft Advertising (UET consent mode) and Clarity (`consentv2`), when the site uses them. Run `npm run consent:build` to get it.
+- `consent-scan stats`: how many visitors accept, reject or choose, from the files of the consent log.
+- Amazon Ads tag: 85 known services.
+
 ## [0.11.0] - 2026-12-22
 
 ### Changed (a build that passed can fail now)

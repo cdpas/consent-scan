@@ -1048,6 +1048,42 @@
   ]
  },
  {
+  "id": "amazon-ads",
+  "name": "Amazon Ads tag",
+  "provider": "Amazon.com, Inc.",
+  "category": "marketing",
+  "domains": [
+   "c.amazon-adsystem.com/aat/",
+   "s.amazon-adsystem.com"
+  ],
+  "fingerprints": [
+   "amzn\\(\\s*[\"']addTag"
+  ],
+  "cookies": [
+   {
+    "name": "amzn_consent",
+    "duration": "28 days"
+   },
+   {
+    "name": "amznAref",
+    "duration": "30 days"
+   },
+   {
+    "name": "aatToken",
+    "duration": "varies"
+   },
+   {
+    "name": "AMZN-NoCookieConsent",
+    "duration": "varies"
+   }
+  ],
+  "purpose": "measures ads on Amazon and shows you ads there based on your visit",
+  "policyUrl": "https://www.amazon.com/gp/help/customer/display.html?nodeId=GX7NJQ4ZB8MHFRNJ",
+  "country": [
+   "US"
+  ]
+ },
+ {
   "id": "bing-uet",
   "name": "Microsoft Advertising (UET)",
   "provider": "Microsoft Corporation",

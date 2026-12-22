@@ -38,7 +38,8 @@ It also lists the hosts and cookies seen after "accept all" that no known servic
 Your own domain and its subdomains count as first party (`siteUrl`). Cookies or storage of your own that the site cannot work without go under `runtime.necessaryStorage`.
 
 Third-party requests are **recorded and blocked**, so a test never sends hits to your analytics. The price: what a third-party script loads by itself
-is not seen. Use `--live` on a staging copy for a full picture.
+is not seen. Use `--live` on a staging copy for a full picture, with `--strict` to fail for every service or host that the banner and the policy do not list.
+To do that with your live site every week, see [Check the live site every week](scheduled-check.md).
 
 The banner buttons are found with `runtime.acceptSelector` and `runtime.rejectSelector` in `consent.config.json` (the defaults match vanilla-cookieconsent v3).
 Withdrawing is tested with the consent-scan banner only. The browser is presented as a normal one, because the banner library hides itself from automated browsers.
@@ -51,7 +52,7 @@ Withdrawing is tested with the consent-scan banner only. The browser is presente
 - An unknown host in your JavaScript fails the check when the code around it clearly loads it. Otherwise (`const API = "https://..."`, `fetch(API)`) it can be a link, your own server or a tracker:
   the check names it in a note, and you decide. `runtime` shows what the pages contact.
 - A lazy loader of your own that copies `data-src` to `src` can load embeds without consent, and only the browser can show that. Remove it for iframes: the browser has `loading="lazy"`.
-- Which scripts belong to which service comes from `data/services.json` (84 services, maintained by hand; see [Known services](configuration.md#known-services)).
+- Which scripts belong to which service comes from `data/services.json` (85 services, maintained by hand; see [Known services](configuration.md#known-services)).
   Cookie names and durations come from the Open Cookie Database after `update-db`; without it, only the short built-in lists are used.
   Review the generated policy before publishing.
 - `"include": true` for a service in your JavaScript files is your word that it waits. The browser check confirms it when the service loads on one of the pages it opens.

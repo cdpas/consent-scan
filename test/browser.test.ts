@@ -27,7 +27,7 @@ before(async () => {
   if (skip) return;
   mkdirSync(join(site, "vendor"), { recursive: true });
   for (const f of ["cookieconsent.css", "cookieconsent.esm.js"]) cpSync(join(PKG_ROOT, "node_modules/vanilla-cookieconsent/dist", f), join(site, "vendor", f));
-  const services = Object.fromEntries(["ga4", "mixpanel", "meta-pixel", "youtube"].map((id) => [id, { include: true }]));
+  const services = Object.fromEntries(["ga4", "mixpanel", "meta-pixel", "youtube", "clarity", "bing-uet"].map((id) => [id, { include: true }]));
   writeFileSync(join(root, "consent.config.json"), JSON.stringify({ siteUrl: "https://shop.test", buildDir: "site", outDir: "site/consent", controller: { name: "Shop", address: "Street 1", email: "me@shop.test" }, runtime: { pages: ["/"], wait: 800 }, services }));
   const quiet = { log() {}, error() {} };
   writeFileSync(join(site, "video.html"), "<p>video</p>");
@@ -230,4 +230,33 @@ test("browser: a page without the banner fails when something waits there; unuse
     assert.match(unused.text, /youtube is in your JavaScript, but no page loaded it/);
     assert.match(unused.text, /2 page\(s\)/); // the index and the video page, not /gone
   } finally { writeFileSync(index, page); writeFileSync(config, before); rmSync(other, { force: true }); rmSync(join(site, "404.html"), { force: true }); }
+});
+
+test("browser: Microsoft's tags are told the choice before they start", { skip }, async () => {
+  const { page } = await visit();
+  const queues = () => page.evaluate(() => ({ uet: (window as any).uetq ?? [], clarity: ((window as any).clarity?.q ?? []).map((a: any) => [...a]) }));
+  assert.deepEqual((await queues()).clarity, []);
+  await page.click('.cm__btn[data-role="all"]');
+  await page.waitForFunction(() => (window as any).clarity);
+  const said = await queues();
+  assert.deepEqual(said.uet.slice(0, 3), ["consent", "default", { ad_storage: "denied" }]);
+  assert.deepEqual(said.uet.slice(-3), ["consent", "update", { ad_storage: "granted" }]);
+  assert.deepEqual(said.clarity[0], ["consentv2", { ad_Storage: "granted", analytics_Storage: "granted" }]);
+});
+
+test("browser: runtime --strict on a deployed site finds what the banner does not list", { skip }, async () => {
+  const index = join(site, "index.html"), page = readFileSync(index, "utf8");
+  const run = async (...args: string[]) => {
+    const lines: string[] = [];
+    const out = { log: (s: string) => lines.push(s), error: (s: string) => lines.push(s) };
+    return { code: await main(["runtime", "--url", server.url, "--pages", "/", ...args], root, out), text: lines.join("\n") };
+  };
+  const clean = await run("--strict");
+  assert.equal(clean.code, 0, clean.text);
+  try {
+    writeFileSync(index, page.replace(BODY, wait("analytics", hidden)));
+    const found = await run("--strict");
+    assert.equal(found.code, 1, found.text);
+    assert.match(found.text, /hotjar loads after "accept all", but the banner and the policy do not list it/);
+  } finally { writeFileSync(index, page); }
 });

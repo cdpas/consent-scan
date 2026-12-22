@@ -61,6 +61,21 @@ export function usesConsentMode(result: Result, cfg: Config): boolean {
   return cfg.googleConsentMode === "auto" ? result.services.some((s) => GOOGLE_IDS.has(s.service.id)) : cfg.googleConsentMode;
 }
 
+/** The visitor's choice for Microsoft's tags, which only believe it when it is said in their own way. Runs before the tags that waited. */
+function microsoftSignals(result: Result): string {
+  const category = (id: string) => result.services.find((s) => s.service.id === id && s.category !== "necessary")?.category;
+  const uet = category("bing-uet"), clarity = category("clarity");
+  return (uet ? `
+  w.uetq = w.uetq || [];
+  if (!w.__uetDefaultSet) w.uetq.push("consent", "default", { ad_storage: "denied" });
+  w.__uetDefaultSet = true;
+  w.uetq.push("consent", "update", { ad_storage: allowed("${uet}") ? "granted" : "denied" });` : "") + (clarity ? `
+  if (allowed("${clarity}")) {
+    w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
+    w.clarity("consentv2", { ad_Storage: allowed("marketing") ? "granted" : "denied", analytics_Storage: "granted" });
+  }` : "");
+}
+
 /** Inline snippet for the very start of <head>: queue for gated tags and Consent Mode defaults (must run before any Google tag). */
 export function headSnippet(result: Result, cfg: Config): string {
   const mode = usesConsentMode(result, cfg);
@@ -115,7 +130,7 @@ function allowed(category) {
   return category === "necessary" || CookieConsent.acceptedCategory(category);
 }
 
-function applyConsentMode() {
+function applyConsentMode() {${microsoftSignals(result)}
   if (!MODE) return;
   const g = (c) => (allowed(c) ? "granted" : "denied");
   gtag("consent", "update", {

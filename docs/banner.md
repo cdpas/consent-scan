@@ -58,6 +58,28 @@ choose. A new category asks everyone who allowed something. Visitors who rejecte
 service asks nobody. This works for choices made with 0.8.0 or later: when you upgrade from an older version, publish the upgrade
 first and add new services after it.
 
+**Google and Microsoft tags** also want to hear the choice in their own way, or they measure less. `init.js` tells Google (Consent Mode v2),
+Microsoft Advertising (UET consent mode) and Microsoft Clarity (`consentv2`), when your site uses them. The tags still load only after consent.
+If Tag Manager loads one of the Microsoft tags, list it with `"include": true` (`bing-uet`, `clarity`). Clarity sets cookies only when the visitor also allows marketing;
+without it, it counts each page view by itself.
+
+**The Amazon Ads tag** needs the visitor's country with the choice, and a static site does not know it. If your server or CDN can write the country into the page,
+load Amazon's consent helper in front of the tag, and both only after consent:
+
+```html
+<script>
+  window.consentScan.whenAllowed("marketing", function () {
+    function add(src, then) { var s = document.createElement("script"); s.src = src; s.onload = then; document.head.appendChild(s); }
+    add("https://c.amazon-adsystem.com/aat/amzn-consent.js", function () {
+      window.amznConsent({ countryCode: "DE", enableAdStorage: true, enableUserData: true }); // the visitor's real country
+      add("https://c.amazon-adsystem.com/aat/amzn.js");
+    });
+  });
+</script>
+```
+
+Your usual `amzn("addTag", ...)` lines go before it, in the same `whenAllowed`.
+
 **Global Privacy Control:** some browsers send a "do not sell or share my data" signal, which California and other US states make
 binding. With it, marketing stays off even after "Accept all", and the banner says so; the visitor can still turn marketing on with
 its own switch. If someone allowed marketing before turning the signal on, it is switched off without a new banner. The policy

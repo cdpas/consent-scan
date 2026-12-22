@@ -1,7 +1,7 @@
 /** consent-scan runtime: prints what the browser scan finds. */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { classify } from "../classify.js";
+import { classify, SERVICES } from "../classify.js";
 import { CONFIG_FILE, loadConfig } from "../config.js";
 import { runtimeScan, type PageResult } from "../runtime.js";
 import type { RuntimeFindings } from "../runtime/analyze.js";
@@ -25,13 +25,28 @@ export async function runtime(args: string[], cwd: string, out: Out): Promise<nu
     log: (s) => out.log(s)
   });
   let bad = reportProblems(pages, join(cwd, cfg.outDir, "banner.config.js"), out) + reportPagesWithoutBanner(pages, out);
-  // With --live, third-party scripts load their own helpers too: those are listed below, not counted.
-  if (dir && !live && pages.some((p) => p.banner)) bad += reportUnlisted(pages, new Set(classify(scanDir(dir), cfg).services.map((s) => s.service.id)), out);
+  // With --live, third-party scripts load their own helpers too: those are listed below, and count with --strict.
+  const strict = args.includes("--strict");
+  const listed = listedServices(dir, cfg, cwd);
+  if (listed && (!live || strict) && pages.some((p) => p.banner)) bad += reportUnlisted(pages, listed, out);
+  else if (strict) { out.error(`runtime: --strict compares the site with ${cfg.outDir}/init.js and the banner, and ${listed ? "no page shows the banner" : `there is no ${cfg.outDir}/init.js`}.`); bad++; }
   reportSummary(pages, dir, cfg, out);
   if (!live) out.log("Note: third-party requests were recorded and blocked (no test hits in your analytics). Tags that third-party scripts load themselves are not seen; use --live for that on a staging copy.");
   const except = pages.some((p) => p.findings.turnedOff.length) ? ", apart from the services turned off in the config" : "";
   out.log(bad ? `consent-scan runtime: ${bad} problem(s)` : except ? `consent-scan runtime: ok (${pages.length} page(s))${except}` : pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${tested(pages, total)})`);
   return bad ? 1 : 0;
+}
+
+/** The services that the banner and the policy know: from the build, or for a deployed site from the generated files. */
+function listedServices(dir: string, cfg: Config, cwd: string): Set<string> | undefined {
+  if (dir) return new Set(classify(scanDir(dir), cfg).services.map((s) => s.service.id));
+  const init = join(cwd, cfg.outDir, "init.js");
+  const list = existsSync(init) ? /^const SERVICES = (\[.*\]);$/m.exec(readFileSync(init, "utf8"))?.[1] : undefined;
+  if (!list) return undefined;
+  // init.js lists what needs consent. Necessary services are the owner's decision in the config, or in the built-in list.
+  const necessary = SERVICES.filter((s) => (cfg.services[s.id]?.category ?? s.category) === "necessary").map((s) => s.id);
+  const hosts = Object.entries(cfg.hosts).filter(([, h]) => h.category === "necessary").map(([h]) => `host:${h}`);
+  return new Set([...(JSON.parse(list) as string[][]).map((s) => s[1]!), ...necessary, ...hosts]);
 }
 
 /** What an "ok" covers. */

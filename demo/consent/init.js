@@ -58,6 +58,8 @@ w.consentScan = {
   whenAllowed,
   allowed,
   showPreferences: () => CookieConsent.showPreferences(),
+  /** The categories that whenAllowed calls still wait for. */
+  waitingFor: () => waiting.filter((i) => !i.done).map((i) => i.category),
   /** The visitor's anonymous consent id (the key of the consent log), "" before a choice. */
   consentId: () => CookieConsent.getCookie("consentId") || "",
   q: { push: ([c, f]) => whenAllowed(c, f) }

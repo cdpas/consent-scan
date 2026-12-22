@@ -29,12 +29,12 @@
 
 ## Known services
 
-`data/services.json` knows 84 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
+`data/services.json` knows 85 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
 
 - **necessary**: BugSnag, Cloudflare Turnstile, Cookiebot (consent manager), CookieYes (consent manager), Fathom Analytics, Google reCAPTCHA, hCaptcha, iubenda (consent manager), LaunchDarkly, Lorem Picsum, OneTrust (consent manager), PayPal, Plausible Analytics, Sentry, Stripe, Umami, Usercentrics (consent manager)
 - **preferences**: Crisp chat, Google Fonts, tawk.to chat, Tidio chat, UserWay, Zendesk chat
 - **analytics**: Amplitude, Cloudflare Web Analytics, Crazy Egg, Datadog, FullStory, Google Analytics 4, Heap, Hotjar, LogRocket, Lucky Orange, Matomo, Microsoft Clarity, Mixpanel, Mouseflow, Optimizely, PostHog, RudderStack, Segment, Smartlook, VWO, Yandex Metrica
-- **marketing**: Brevo (Sendinblue), Criteo, Drift, Google Ad Manager, Google Ads conversion, Google AdSense, Google Tag Manager, HubSpot, Intercom, Klaviyo, LinkedIn Insight Tag, Mailchimp, Meta Pixel, Microsoft Advertising (UET), Outbrain, Pinterest Tag, Reddit Pixel, ShareThis, Snap Pixel, Taboola, TikTok Pixel, X (Twitter) pixel
+- **marketing**: Amazon Ads tag, Brevo (Sendinblue), Criteo, Drift, Google Ad Manager, Google Ads conversion, Google AdSense, Google Tag Manager, HubSpot, Intercom, Klaviyo, LinkedIn Insight Tag, Mailchimp, Meta Pixel, Microsoft Advertising (UET), Outbrain, Pinterest Tag, Reddit Pixel, ShareThis, Snap Pixel, Taboola, TikTok Pixel, X (Twitter) pixel
 - **embedded-media**: Calendly, Dailymotion video, Disqus comments, Facebook posts and plugins, Google Maps, Instagram embed, Jotform, OpenStreetMap, SoundCloud embed, Spotify embed, TikTok videos, Trustpilot widget, Twitch, Typeform, Vimeo video, Wistia video, X (Twitter) posts, YouTube video
 
 Categories are defaults. Override any of them in `consent.config.json` (`services.<id>.category`). Corrections and new services are welcome as pull requests: add the entry, then `npm test` checks that no domain is claimed twice.

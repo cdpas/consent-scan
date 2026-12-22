@@ -29,6 +29,25 @@ The preferences window shows the visitor's consent id, so they can quote it; `co
 
 The cookie policy says that the choice is recorded, and for how long if `keepMonths` is set.
 
+## How many visitors accept?
+
+Download the log files (by FTP: the `consent-log...` folder) and count them on your computer. Nothing is uploaded.
+
+```bash
+npx consent-scan stats consent-log/        # a folder, or single files; --json for other tools
+```
+
+```
+412 visitor(s) chose something. First choice: accepted all 251 (61%), rejected all 124 (30%), chose some 37 (9%).
+Changed it later: 9 (2%).
+Allowed now: analytics 280 (68%), marketing 255 (62%).
+```
+
+Visitors who ignore the banner send no record, so they are not counted. A visitor who deletes cookies or uses a second device counts again.
+For the Cloudflare Worker, export the table first: `npx wrangler d1 execute consent-log --remote --json --command "SELECT * FROM consent_log" > log.json`.
+
+## Other places for the log
+
 Without PHP, two more templates:
 
 - [`templates/consent-log/cloudflare-worker`](../templates/consent-log/cloudflare-worker): Cloudflare Worker + D1 database

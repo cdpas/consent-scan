@@ -1,0 +1,46 @@
+# Opens the live site every Monday and opens an issue when something loads that the banner and the policy do not list,
+# for example a tag that somebody added in Google Tag Manager. Guide: docs/scheduled-check.md in consent-scan.
+name: Consent check of the live site
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays, 05:17 UTC
+  workflow_dispatch: # the "Run workflow" button
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  SITE: https://example.com/ # your site
+  TITLE: "Consent check: the live site loads something new"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest # has Chrome
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - id: check
+        run: |
+          code=0
+          npx consent-scan runtime --url "$SITE" --live --strict --max 20 > result.txt 2>&1 || code=$?
+          cat result.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CODE: ${{ steps.check.outputs.code }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          number=$(gh issue list --state open --author "app/github-actions" --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ "$CODE" = 0 ]; then
+            if [ -n "$number" ]; then gh issue close "$number" --comment "The check passes again: $RUN"; fi
+            exit 0
+          fi
+          { echo "The weekly check of $SITE found this:"; echo; head -c 50000 result.txt | sed 's/^/    /'; echo; echo "Full output: $RUN"; } > issue.md
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file issue.md; else gh issue create --title "$TITLE" --body-file issue.md; fi
