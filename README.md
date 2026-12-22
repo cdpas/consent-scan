@@ -12,7 +12,8 @@ third-party script, iframe, pixel and font (also in stylesheets), and keeps thre
 3. a **build check** that fails when something is loaded without consent or is not classified yet.
 
 In the browser, visitors are [asked again](#the-simple-way-consentinitjs-banner-consent-mode-delayed-tags-embeds) when you add a service, and marketing stays off for browsers that send the
-[Global Privacy Control](https://globalprivacycontrol.org/) signal ("do not sell or share my data"). `migrate` helps you move an existing site.
+[Global Privacy Control](https://globalprivacycontrol.org/) signal ("do not sell or share my data"). An optional [consent log](#consent-log-optional) keeps proof of each choice on your own
+PHP hosting, with one setting and no outside service. `migrate` helps you move an existing site.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/banner.png" alt="A demo site with the generated cookie banner and a YouTube embed waiting for consent" width="100%">
