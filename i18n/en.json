@@ -10,7 +10,9 @@
     "showPreferences": "Choose",
     "settingsLabel": "Cookie settings",
     "embedPlaceholder": "This content is provided by a third party. To view it, allow \"Embedded media\" in the cookie settings.",
-    "consentIdLabel": "Consent ID"
+    "consentIdLabel": "Consent ID",
+    "changed": "New since your last choice: {services}. Please choose again.",
+    "privacySignal": "Your browser asks websites not to sell or share your data. Marketing therefore stays off, even if you choose \"Accept all\". You can turn it on yourself in the settings."
   },
   "preferences": {
     "title": "Cookie preferences",
@@ -56,6 +58,7 @@
     "moreInfo": "Provider privacy policy",
     "none": "None known. The provider receives your IP address.",
     "noServices": "No third-party services were detected on this website.",
+    "privacySignal": "If your browser sends the \"Global Privacy Control\" signal, we treat it as a request not to sell or share your data: marketing services stay off unless you turn them on yourself.",
     "consentName": "Cookie consent (this website)",
     "consentPurpose": "remembers your cookie choices",
     "more": "and {n} more"

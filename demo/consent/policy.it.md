@@ -13,4 +13,6 @@ Titolare del trattamento: Brightloom Studio, 12 Harbour Lane, Lisbon. Contatto: 
 | Marketing | [Meta Pixel](https://www.facebook.com/privacy/policy/) | Meta Platforms Ireland Ltd | Irlanda, Stati Uniti | misura le conversioni pubblicitarie e crea pubblici per gli annunci su Facebook e Instagram | _fbp (90 giorni), _fbc (90 giorni), fr (90 giorni) |
 | Contenuti incorporati | [YouTube video](https://policies.google.com/privacy) | Google LLC | Stati Uniti | riproduce video incorporati | VISITOR_INFO1_LIVE (6 mesi), YSC (sessione), VISITOR_PRIVACY_METADATA (180 giorni), __Secure-ROLLOUT_TOKEN (180 giorni) |
 
+Se il tuo browser invia il segnale "Global Privacy Control", lo consideriamo una richiesta di non vendere né condividere i tuoi dati: i servizi di marketing restano disattivati, a meno che non li attivi tu.
+
 Paese: dove hanno sede il fornitore e la sua società capogruppo. I dati possono essere trattati anche in altri paesi; consulta l'informativa sulla privacy del fornitore.

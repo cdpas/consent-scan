@@ -6,10 +6,13 @@ const MODE = true;
 const FLOATING_BUTTON = true;
 const LOG_ENDPOINT = "";
 const BANNER_VERSION = "45a5d2235dbb";
+// Services that need consent: [category, id, name].
+const SERVICES = [["analytics","ga4","Google Analytics 4"],["embedded-media","youtube","YouTube video"]];
+const RESPECT_SIGNAL = true;
 const w = window;
 
 // Our own texts, in the language the banner shows: the browser's, or else the first one.
-const TEXTS = {"en":{"settings":"Cookie settings","embed":"This content is provided by a third party. To view it, allow \"Embedded media\" in the cookie settings.","id":"Consent ID"}};
+const TEXTS = {"en":{"settings":"Cookie settings","embed":"This content is provided by a third party. To view it, allow \"Embedded media\" in the cookie settings.","id":"Consent ID","changed":"New since your last choice: {services}. Please choose again.","signal":"Your browser asks websites not to sell or share your data. Marketing therefore stays off, even if you choose \"Accept all\". You can turn it on yourself in the settings."}};
 const LANGUAGE = (navigator.languages || [navigator.language]).flatMap((l) => [l, l.slice(0, 2)]).find((l) => l in TEXTS) || Object.keys(TEXTS)[0];
 const text = TEXTS[LANGUAGE];
 
@@ -112,7 +115,53 @@ document.addEventListener("click", (e) => {
   }, 0);
 });
 
-function onChoice() { applyConsentMode(); flush(); embeds(); }
+// --- When a stored choice does not count any more ---
+// The choice remembers which services it was about: { analytics: ["ga4"], marketing: ["meta-pixel"] }.
+const offered = {};
+for (const [c, id] of SERVICES) (offered[c] = offered[c] || []).push(id);
+
+// Browser signal "do not sell or share my data" (Global Privacy Control): marketing stays off until the visitor turns it on here.
+const SIGNAL = RESPECT_SIGNAL && navigator.globalPrivacyControl === true && "marketing" in config.categories;
+
+const stored = CookieConsent.getCookie() || {};
+const storedData = stored.data || {};
+const storedCategories = (stored.categories || []).filter((c) => c in config.categories);
+const saidYes = storedCategories.some((c) => c !== "necessary");
+const known = storedData.services;
+// New in a category the visitor allowed, or in a category that did not exist then. Whoever rejected everything is not asked again.
+const added = saidYes && known ? SERVICES.filter(([c, id]) => !(known[c] || []).includes(id) && (storedCategories.includes(c) || !known[c])) : [];
+const signalStopsMarketing = SIGNAL && storedCategories.includes("marketing") && !storedData.despiteSignal;
+// Another revision makes the banner library treat the stored choice as not given, so nothing loads on it.
+const revision = (stored.revision || 0) + (added.length || signalStopsMarketing ? 1 : 0);
+let logAction = added.length ? "renewed" : signalStopsMarketing ? "signal" : "first";
+
+for (const [lang, { consentModal }] of Object.entries(config.language.translations)) {
+  const t = TEXTS[lang];
+  if (added.length) consentModal.description = t.changed.replace("{services}", () => added.map((s) => s[2]).join(", ")) + " " + consentModal.description;
+  if (SIGNAL) consentModal.description += "<br><br>" + t.signal;
+}
+
+/** Keep with the choice what it was about. */
+function remember() {
+  CookieConsent.setCookieData({ value: { services: offered, despiteSignal: SIGNAL && allowed("marketing") }, mode: "update" });
+}
+
+// With the signal on, "Accept all" is not a yes to marketing: only its own switch is.
+if (SIGNAL) document.addEventListener("click", (e) => {
+  const b = e.target instanceof Element && e.target.closest('#cc-main [data-role="all"], [data-cc="accept-all"]');
+  if (!b) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const own = b.closest(".pm") && document.querySelector('#cc-main .section__toggle[value="marketing"]');
+  CookieConsent.acceptCategory(Object.keys(config.categories).filter((c) => c !== "marketing" || (own && own.checked)));
+  CookieConsent.hidePreferences();
+  CookieConsent.hide();
+}, true);
+
+function onChoice() {
+  if (!(CookieConsent.getCookie("data") || {}).services) remember(); // a choice made before this version
+  applyConsentMode(); flush(); embeds();
+}
 
 // Optional consent log: one small record per choice. No name, no email, no IP address in the record.
 function logConsent(action) {
@@ -134,6 +183,7 @@ function logConsent(action) {
 // Withdrawn consent: scripts that already run cannot be unloaded, so reload the page (cookies of the category are cleared first by autoClear).
 function onChange(e) {
   const withdrawn = ((e && e.changedCategories) || []).some((c) => !allowed(c));
+  remember();
   logConsent("change");
   applyConsentMode();
   if (withdrawn) { location.reload(); return; }
@@ -163,4 +213,12 @@ if (FLOATING_BUTTON) {
   if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
 }
 
-CookieConsent.run({ ...config, onFirstConsent: () => logConsent("first"), onConsent: onChoice, onChange });
+CookieConsent.run({
+  ...config, revision,
+  autoShow: !signalStopsMarketing || added.length > 0,
+  onFirstConsent: () => { remember(); logConsent(logAction); logAction = "first"; },
+  onConsent: onChoice, onChange,
+}).then(() => {
+  // The visitor turned the signal on after allowing marketing: keep the rest of the choice, without a new banner.
+  if (signalStopsMarketing && !added.length) CookieConsent.acceptCategory(storedCategories.filter((c) => c !== "marketing"));
+});

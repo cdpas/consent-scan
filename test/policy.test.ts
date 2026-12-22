@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CATEGORIES, SERVICES, classify } from "../src/classify.js";
 import { DEFAULT_CONFIG } from "../src/config.js";
-import { bannerConfig, themeCss } from "../src/banner.js";
+import { bannerConfig, initModule, themeCss } from "../src/banner.js";
 import { loadStrings, missingTexts } from "../src/generate.js";
 import { notesInFile } from "../src/migrate/notes.js";
 import { migrate } from "../src/migrate.js";
@@ -117,4 +117,21 @@ test("migrate prints the notes, also when there is nothing to change, and --fix 
   assert.match(lines.join("\n"), /Nothing found[\s\S]*Forms:[\s\S]*Formspree {2}index\.html:1/);
   assert.equal(readFileSync(join(d, "index.html"), "utf8"), text);
   assert.equal(migrate(d, cfg).notes.length, 1);
+});
+
+test("init.js knows which services need consent, so a new one asks again", () => {
+  const html = GA + PIXEL + '<script src="https://js.stripe.com/v3/"></script>';
+  const init = initModule(read(html), cfg, { en: loadStrings("en", cfg, ".") });
+  assert.match(init, /const SERVICES = \[\["analytics","ga4","Google Analytics 4"\],\["marketing","meta-pixel","Meta Pixel"\]\];/); // Stripe is necessary
+  assert.match(init, /New since your last choice: \{services\}/);
+});
+
+test("Global Privacy Control: in the policy only with marketing, and off when the owner says so", () => {
+  const en = loadStrings("en", cfg, ".");
+  const says = (html: string, c = cfg) => /Global Privacy Control/.test(policy(read(html), en, c).html) && /Global Privacy Control/.test(policy(read(html), en, c).md);
+  assert.equal(says(PIXEL), true);
+  assert.equal(says(GA), false);
+  const off = { ...cfg, globalPrivacyControl: false };
+  assert.equal(says(PIXEL, off), false);
+  assert.match(initModule(read(PIXEL), off, { en }), /const RESPECT_SIGNAL = false;/);
 });

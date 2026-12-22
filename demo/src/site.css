@@ -26,7 +26,14 @@ h1 { font-size: 50px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 18
 .doc td { padding: 14px 16px; border-top: 1px solid #f0edf8; vertical-align: top; line-height: 1.5; }
 .doc td:nth-child(6) { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; color: #57536e; }
 .doc a { color: #5b4cf0; }
+.media iframe { max-width: 100%; }
+.try { padding: 0 56px 100px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+.try h2, #try-note { grid-column: 1 / -1; margin: 0; }
+.try div { background: #fff; border-radius: 16px; padding: 20px 24px; }
+.try p { color: #57536e; line-height: 1.55; margin: 0 0 16px; }
+.try .btn { display: inline-block; border: 0; font-family: inherit; line-height: 1.2; cursor: pointer; }
 @media (max-width: 760px) {
+  .try { grid-template-columns: 1fr; padding: 0 20px 60px; }
   .nav { padding: 18px 20px; flex-wrap: wrap; gap: 8px; }
   .nav nav a { margin: 0 16px 0 0; }
   .hero { grid-template-columns: 1fr; gap: 32px; padding: 20px 20px 60px; }

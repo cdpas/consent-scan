@@ -10,7 +10,9 @@
     "showPreferences": "Scegli",
     "settingsLabel": "Impostazioni cookie",
     "embedPlaceholder": "Questo contenuto è fornito da terze parti. Per visualizzarlo, consenti \"Contenuti incorporati\" nelle impostazioni dei cookie.",
-    "consentIdLabel": "ID del consenso"
+    "consentIdLabel": "ID del consenso",
+    "changed": "Novità dalla tua ultima scelta: {services}. Scegli di nuovo.",
+    "privacySignal": "Il tuo browser chiede ai siti di non vendere né condividere i tuoi dati. Per questo il marketing resta disattivato, anche se scegli \"Accetta tutti\". Puoi attivarlo tu nelle impostazioni."
   },
   "preferences": {
     "title": "Preferenze cookie",
@@ -56,6 +58,7 @@
     "moreInfo": "Informativa privacy del fornitore",
     "none": "Nessuno noto. Il fornitore riceve il tuo indirizzo IP.",
     "noServices": "Su questo sito non sono stati rilevati servizi di terze parti.",
+    "privacySignal": "Se il tuo browser invia il segnale \"Global Privacy Control\", lo consideriamo una richiesta di non vendere né condividere i tuoi dati: i servizi di marketing restano disattivati, a meno che non li attivi tu.",
     "consentName": "Consenso cookie (questo sito)",
     "consentPurpose": "ricorda le tue scelte sui cookie",
     "more": "e altri {n}"

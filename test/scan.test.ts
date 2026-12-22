@@ -320,7 +320,7 @@ test("consent log: off by default, endpoint and banner version in init.js when s
   const init = readFileSync(join(dir, "consent", "init.js"), "utf8");
   assert.match(init, /const LOG_ENDPOINT = "https:\/\/log\.example\/log";/);
   assert.match(init, /const BANNER_VERSION = "[0-9a-f]{12}";/);
-  assert.match(init, /onFirstConsent: \(\) => logConsent\("first"\)/);
+  assert.match(init, /onFirstConsent: .*logConsent\(logAction\)/);
   rmSync(dir, { recursive: true, force: true });
 });
 

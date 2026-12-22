@@ -3,6 +3,17 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-22
+
+### Added
+- **Visitors are asked again when a service is added.** Until now, someone who had accepted "Marketing" for one pixel also got the next one without being asked. The choice now remembers its services; a new one in an allowed category, or a new category, brings the banner back with its name, and nothing that needs consent loads before the new choice. Visitors who rejected everything are not asked again.
+- **Global Privacy Control**: when the browser sends "do not sell or share my data", marketing stays off even after "Accept all", unless the visitor turns on its switch. An earlier yes to marketing is withdrawn. The banner and the policy say so. `"globalPrivacyControl": false` turns this off.
+- Consent log: `action` can also be `renewed` or `signal`.
+
+### Upgrading
+Run `npm run build`, `npm run consent:build` and commit `consent/`. Choices that visitors made before stay valid and count for the services on the site at that moment, so publish the upgrade first and add new services after it.
+A translation of your own needs the new keys `banner.changed`, `banner.privacySignal` and `policy.privacySignal`.
+
 ## [0.7.0] - 2026-12-22
 
 A better policy and banner, after moving a real site from iubenda.

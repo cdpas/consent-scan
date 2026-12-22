@@ -11,4 +11,6 @@ Controller: Example Ltd, 1 Main St, Athens. Contact: privacy@spa-example.test.
 | Necessary | Cookie consent (this website) | Example Ltd |  | remembers your cookie choices | cc_cookie (6 months) |
 | Marketing | [Meta Pixel](https://www.facebook.com/privacy/policy/) | Meta Platforms Ireland Ltd | Ireland, United States | measures ad conversions and builds audiences for Facebook and Instagram ads | _fbp (90 days), _fbc (90 days), fr (90 days) |
 
+If your browser sends the "Global Privacy Control" signal, we treat it as a request not to sell or share your data: marketing services stay off unless you turn them on yourself.
+
 Country: where the provider and its parent company are based. Data can also be processed in other countries; see the privacy policy of the provider.

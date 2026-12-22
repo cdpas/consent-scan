@@ -8,8 +8,11 @@ Build-time consent scanner for frontend projects. It reads your **built site**, 
 third-party script, iframe, pixel and font (also in stylesheets), and keeps three things in sync with it:
 
 1. the **banner config** for [vanilla-cookieconsent](https://github.com/orestbida/cookieconsent) v3 (one switch per category, and under each one a table of its services, their purpose and their cookies with durations),
-2. the **cookie table / privacy-policy section** (what each service is, who runs it, which cookies, how long),
+2. the **cookie table / privacy-policy section** (what each service is, who runs it and in which country, which cookies, how long),
 3. a **build check** that fails when something is loaded without consent or is not classified yet.
+
+In the browser, visitors are [asked again](#the-simple-way-consentinitjs-banner-consent-mode-delayed-tags-embeds) when you add a service, and marketing stays off for browsers that send the
+[Global Privacy Control](https://globalprivacycontrol.org/) signal ("do not sell or share my data"). `migrate` helps you move an existing site.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/cdpas/consent-scan/main/.github/images/banner.png" alt="A demo site with the generated cookie banner and a YouTube embed waiting for consent" width="100%">
@@ -276,6 +279,17 @@ window.consentScan.whenAllowed("analytics", function () {
 
 When a visitor withdraws a category, `init.js` reloads the page: scripts that already run cannot be stopped, the reload starts the page without them (their cookies are cleared first).
 
+**A new service later:** the choice in the cookie `cc_cookie` remembers which services it was about. When you add a service, visitors
+who allowed its category see the banner again with "New since your last choice: ...", and nothing that needs consent loads until they
+choose. A new category asks everyone who allowed something. Visitors who rejected everything are not asked again, and removing a
+service asks nobody. This works for choices made with 0.8.0 or later: when you upgrade from an older version, publish the upgrade
+first and add new services after it.
+
+**Global Privacy Control:** some browsers send a "do not sell or share my data" signal, which California and other US states make
+binding. With it, marketing stays off even after "Accept all", and the banner says so; the visitor can still turn marketing on with
+its own switch. If someone allowed marketing before turning the signal on, it is switched off without a new banner. The policy
+explains this too. To ignore the signal: `"globalPrivacyControl": false`.
+
 **Embeds** (YouTube, Maps, podcasts): use `data-src` instead of `src`. `init.js` shows a short notice with a settings
 button and sets `src` once "embedded-media" is accepted (also for iframes added later by Vue/React):
 
@@ -301,7 +315,7 @@ With several languages: `"policyUrl": { "en": "/privacy/", "it": "/it/privacy/" 
 `"googleConsentMode": false`, `"imageHosts": "fail"` (treat unknown image-only hosts as unknown; default is a warning).
 
 Things this does **not** do (iubenda does): automatic legal text for the whole privacy policy (only the cookie/service part is
-generated), and TCF for ad networks. Proof of consent is optional and goes to your own endpoint: see [Consent log](#consent-log-optional).
+generated), and TCF for ad networks (Google asks for a certified consent tool for AdSense ads in Europe; this is not one). Proof of consent is optional and goes to your own endpoint: see [Consent log](#consent-log-optional).
 
 ## Astro: one line in `astro.config.mjs`
 
@@ -487,7 +501,7 @@ the site has non-necessary services (analytics, marketing, embeds). It is off un
 { "consentLog": { "endpoint": "https://consent-log.example.workers.dev/log" } }
 ```
 
-`init.js` then sends one small record on the first choice and on every change, never on ordinary page views:
+`init.js` then sends one small record on the first choice, on every change and when a choice is renewed (`action`: `first`, `change`, `renewed` for a new service, `signal` for Global Privacy Control), never on ordinary page views:
 the anonymous consent id that the banner already creates, accepted and rejected categories, timestamps, the
 banner version (a hash of the texts the visitor saw), language and page. No name, no email, no IP address in the record.
 The preferences window shows the visitor's consent id, so they can quote it; `consentScan.consentId()` returns it.

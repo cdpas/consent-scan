@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>consent-scan: free build-time cookie consent for static sites, Astro and SPAs</title>
-    <meta name="description" content="consent-scan is a free, open-source alternative to iubenda and Cookiebot. It scans your built site for trackers, generates the cookie banner, Google Consent Mode v2 and the cookie policy table, and fails the build when something loads without consent." />
+    <meta name="description" content="consent-scan is a free, open-source alternative to iubenda and Cookiebot. It finds trackers in your built site, generates the banner, Google Consent Mode v2 and cookie policy, respects Global Privacy Control, and fails the build when something loads without consent." />
     <link rel="canonical" href="https://cdpas.github.io/consent-scan/" />
     <meta name="robots" content="index, follow" />
     <meta name="google-site-verification" content="riCJRiiryz9_GOEJVudM6qPhEFO_MDnvrD0i01x_9Uw" />
@@ -22,7 +22,7 @@
           {
             "@type": "SoftwareApplication",
             "name": "consent-scan",
-            "description": "Build-time cookie consent scanner for static sites and SPAs. Generates the vanilla-cookieconsent banner, Google Consent Mode v2 defaults and the cookie policy table, and fails the build when a tracker loads without consent.",
+            "description": "Build-time cookie consent scanner for static sites and SPAs. Generates the vanilla-cookieconsent banner, Google Consent Mode v2 defaults and the cookie policy table, asks visitors again when a service is added, respects Global Privacy Control, and fails the build when a tracker loads without consent.",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Node.js 20+",
             "license": "https://opensource.org/licenses/MIT",
@@ -38,6 +38,8 @@
               { "@type": "Question", "name": "Is consent-scan free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is MIT-licensed, runs on your own machine or CI, and has no account, no paid plan and no page-view limit." } },
               { "@type": "Question", "name": "Does consent-scan send my site data anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. It reads your build folder locally. The only network call is the optional update-db command, which downloads the public Open Cookie Database." } },
               { "@type": "Question", "name": "Does it support Google Consent Mode v2?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. When Google tags are detected, the generated head snippet sets all Consent Mode v2 signals to denied by default, and the banner sends updates when the visitor chooses." } },
+              { "@type": "Question", "name": "What happens when I add a new tracker later?", "acceptedAnswer": { "@type": "Answer", "text": "The build fails until it waits for consent. After you publish it, visitors who had allowed its category are asked again before it loads, and the banner names the new service." } },
+              { "@type": "Question", "name": "Does it respect Global Privacy Control?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. When the browser sends the signal, marketing stays off even after Accept all, unless the visitor turns on its own switch." } },
               { "@type": "Question", "name": "Which frameworks does it work with?", "acceptedAnswer": { "@type": "Answer", "text": "Anything that builds to HTML: Astro (one-line integration), Nuxt, Vite with React, Vue or Svelte, Eleventy, Hugo, Next static export and plain HTML." } },
               { "@type": "Question", "name": "Is the generated cookie policy legal advice?", "acceptedAnswer": { "@type": "Answer", "text": "No. It generates the services and cookies section from what was detected. Review it, and write the rest of your privacy policy yourself." } }
             ]
@@ -208,6 +210,8 @@ npx consent-scan migrate --fix    # change scripts and iframes, then review with
         <ul class="features">
           <li><strong>78 known services</strong> in five categories: necessary, preferences, analytics, marketing, embedded media.</li>
           <li><strong>Google Consent Mode v2</strong> defaults (all denied) and updates, added only when Google tags are found.</li>
+          <li><strong>Asks again when it has to</strong>: add a service later, and visitors who allowed its category are asked again before it loads.</li>
+          <li><strong>Global Privacy Control</strong>: marketing stays off for browsers that send the "do not sell or share" signal, unless the visitor turns it on.</li>
           <li><strong>Open Cookie Database</strong> for real cookie names and durations, stored locally so builds never need the network.</li>
           <li><strong>Delayed tags</strong>: <code>consentScan.whenAllowed("analytics", fn)</code> for scripts your code loads later.</li>
           <li><strong>Embeds</strong> (YouTube, Maps, Vimeo, Spotify...) load only after "embedded media" is accepted.</li>
@@ -256,6 +260,14 @@ npx consent-scan migrate --fix    # change scripts and iframes, then review with
           <p>Yes. When Google tags are found, <code>consent/head.html</code> sets every Consent Mode v2 signal to denied before any tag runs, and the banner sends the update when the visitor chooses.</p>
         </details>
         <details>
+          <summary>What happens when I add a new tracker later?</summary>
+          <p>The build fails until it waits for consent. After you publish it, visitors who had allowed its category are asked again before it loads, and the banner names the new service. Whoever rejected everything is not asked again.</p>
+        </details>
+        <details>
+          <summary>Does it respect Global Privacy Control?</summary>
+          <p>Yes. When the browser sends the signal ("do not sell or share my data"), marketing stays off even after "Accept all", unless the visitor turns on its own switch. The banner and the policy say so.</p>
+        </details>
+        <details>
           <summary>Which frameworks does it work with?</summary>
           <p>Anything that builds to HTML: Astro (one-line integration), Nuxt, Vite with React, Vue or Svelte, Eleventy, Hugo, Next static export and plain HTML. Working examples for Astro, Nuxt and a Vite SPA are in the <a href="https://github.com/cdpas/consent-scan/tree/main/examples">repository</a>.</p>
         </details>
@@ -275,7 +287,7 @@ npx consent-scan migrate --fix    # change scripts and iframes, then review with
 
       <section class="end">
         <h2>See it on a real page</h2>
-        <p>The demo is a made-up studio site with a YouTube embed, Google Analytics and the Meta Pixel listed in its policy. Open it, change your choices, and read the generated cookie policy.</p>
+        <p>The demo is a made-up studio site with a YouTube embed, Google Analytics and the Meta Pixel listed in its policy. Open it, change your choices, read the generated cookie policy, and try what happens when a service is added or the browser sends Global Privacy Control.</p>
         <div class="cta center">
           <a class="btn" href="demo/">Open the live demo</a>
           <a class="btn ghost" href="https://github.com/cdpas/consent-scan#readme">Full documentation</a>

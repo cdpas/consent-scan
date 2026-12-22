@@ -53,6 +53,8 @@ export interface Config {
   services: Record<string, ServiceOverride>;
   /** Google Consent Mode v2: "auto" turns it on when Google tags are detected. */
   googleConsentMode: "auto" | boolean;
+  /** Browser signal "do not sell or share my data" (Global Privacy Control): marketing stays off unless the visitor turns it on. */
+  globalPrivacyControl: boolean;
   floatingButton: boolean;
   /** Address of your privacy or cookie page, linked in the banner: one for all languages, or one per language. */
   policyUrl: string | Record<string, string>;
@@ -90,10 +92,10 @@ export interface Result {
 
 export interface Strings {
   language: string;
-  banner: Record<"title" | "description" | "onlyNecessary" | "policyLink" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder" | "consentIdLabel", string>;
+  banner: Record<"title" | "description" | "onlyNecessary" | "policyLink" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder" | "consentIdLabel" | "changed" | "privacySignal", string>;
   preferences: Record<"title" | "intro" | "save" | "acceptAll" | "rejectAll" | "close", string>;
   categories: Record<Category, { title: string; description: string }>;
-  policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "country" | "countryNote" | "cookies" | "moreInfo" | "none" | "noServices" | "consentName" | "consentPurpose" | "more", string>;
+  policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "country" | "countryNote" | "cookies" | "moreInfo" | "none" | "noServices" | "privacySignal" | "consentName" | "consentPurpose" | "more", string>;
   /** Optional: cookie durations ("2 years", "session") in this language: [singular, plural] per unit. */
   units?: { session?: string } & Partial<Record<"second" | "minute" | "hour" | "day" | "week" | "month" | "year", [string, string]>>;
   /** Optional: each service's purpose in this language, by service id. English is the fallback. */

@@ -15,6 +15,7 @@ export const DEFAULT_CONFIG: Config = {
   hosts: {},
   services: {},
   googleConsentMode: "auto",
+  globalPrivacyControl: true,
   floatingButton: true,
   policyUrl: "",
   theme: {},
