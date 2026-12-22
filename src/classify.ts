@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { isDataOnly } from "./js.js";
 import { PKG_ROOT } from "./paths.js";
 import { hostOf, isOwnHost } from "./scan.js";
 import { escapeRegExp } from "./text.js";
@@ -37,9 +38,11 @@ export function serviceForUrl(address: string): Service | undefined {
 function matchServices(res: Resource): { svc: Service; loads: boolean }[] {
   if (!res.inline) {
     const svc = serviceForUrl(res.url);
+    if (svc && res.fromCode) return []; // the entry of the script itself has it
+    if (svc && res.mentioned && (res.url === svc.policyUrl || svc.links?.some((l) => res.url.includes(l)))) return [];
     return svc ? [{ svc, loads: true }] : [];
   }
-  const loading = new Set(addressesIn(res.inline));
+  const loading = new Set(isDataOnly(res.inline) ? [] : addressesIn(res.inline));
   return [
     ...SERVICES.filter((svc) => loading.has(svc)).map((svc) => ({ svc, loads: true })),
     ...FINGERPRINTS.filter(({ svc, res: l }) => !loading.has(svc) && l.some((f) => f.test(res.inline))).map(({ svc }) => ({ svc, loads: false })),
@@ -66,15 +69,19 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   const byService = new Map<string, Detected>();
   const unknown = new Map<string, { host: string; items: Resource[] }>();
   const configOnly = new Map<Resource, Set<string>>();
+  const turnedOff = new Map<string, Result["turnedOff"][number]>();
   for (const r of resources) {
     const host = hostOf(r.url);
     const external = !!host && !isOwnHost(host, siteHost);
     const matches = matchServices(r);
-    if (!matches.length && !external) continue;
+    if (!matches.length && (!external || r.mentioned || (r.fromCode && serviceForUrl(r.url)))) continue;
     if (ignore.some((i) => r.url.includes(i) || host === i)) continue;
     for (const { svc, loads } of matches) {
       const o = config.services?.[svc.id] ?? {};
-      if (o.enabled === false) continue;
+      if (o.enabled === false) {
+        if (loads && !r.blocked && (r.inline || external)) turnedOff.set(svc.id, { service: svc, items: [...(turnedOff.get(svc.id)?.items ?? []), r] });
+        continue;
+      }
       if (!loads) configOnly.set(r, (configOnly.get(r) ?? new Set()).add(svc.id));
       const e = byService.get(svc.id) ?? detected(svc, o);
       e.items.push(r);
@@ -102,15 +109,30 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   for (const [host, h] of Object.entries(config.hosts ?? {})) if (h.include && !byService.has("host:" + host)) byService.set("host:" + host, ownService(host, h));
   const services = [...byService.values()];
   const all = [...unknown.values()];
-  const images = config.imageHosts === "fail" ? [] : all.filter((u) => u.items.every((i) => i.tag === "img"));
+  const images = config.imageHosts === "fail" ? [] : all.filter((u) => u.items.every((i) => i.tag === "img" && !isTrackingPixel(i)));
   const unclassified = all.filter((u) => !images.includes(u));
   const external = externalBlocker(resources, config.blocking ?? "detect");
   // Every tag of a service that needs consent (tags that only configure it load nothing).
   const toCheck = external ? [] : services.filter((s) => s.category !== "necessary")
     .flatMap(({ service, category, items }) => items.filter((i) => !configOnly.get(i)?.has(service.id)).map((item) => ({ service, category, item })));
-  const unblocked = toCheck.filter(({ item }) => !item.blocked).map(({ service, item }) => ({ service, item }));
+  // Code in the site's own files can wait in ways that cannot be read here. The owner says that it does with "include": true.
+  const declared = (id: string) => (id.startsWith("host:") ? config.hosts?.[id.slice(5)] : config.services?.[id])?.include === true;
+  const unblocked = toCheck.filter(({ item, service }) => !item.blocked && !(item.tag === "js" && declared(service.id))).map(({ service, item }) => ({ service, item }));
   const mismatched = toCheck.filter(({ item, category }) => item.blocked && item.categories.length && !item.categories.includes(category));
-  return { services, unclassified, images, unblocked, mismatched, ...(external ? { externalBlocking: external } : {}) };
+  const undecided = services.flatMap(({ service: { id, name } }) => {
+    const reason = SERVICES.find((s) => s.id === id)?.decide;
+    return reason && !config.services?.[id]?.category ? [{ id, name, reason }] : [];
+  });
+  return { services, unclassified, images, undecided, turnedOff: [...turnedOff.values()], unblocked, mismatched, ...(external ? { externalBlocking: external } : {}) };
+}
+
+/** Addresses that count visits, whatever the picture looks like. */
+export const PIXEL_ADDRESS = /[/.](?:pixel|track(?:ing|er)?|collect|beacon|impression|1x1)(?:[./?]|$)/i;
+
+/** An invisible picture, or one with an address that counts visits. */
+function isTrackingPixel(r: Resource): boolean {
+  const tiny = (v?: string) => /^\s*[01](?:px)?\s*$/.test(v ?? "");
+  return (tiny(r.attrs["width"]) && tiny(r.attrs["height"])) || "hidden" in r.attrs || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(r.attrs["style"] ?? "") || PIXEL_ADDRESS.test(r.url.split(/[?#]/)[0]!);
 }
 
 /** A consent manager that blocks third-party scripts in the browser (so the static HTML shows them unblocked). */

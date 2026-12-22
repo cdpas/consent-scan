@@ -146,7 +146,8 @@ test("check: fails without pages or without a policy per language, does not fail
   writeFileSync(join(d, "dist", "new.html"), page);
   log.length = 0;
   assert.equal(await main(["check"], d, out), 0);
-  assert.equal(log.length, 1);
+  assert.match(log[0]!, /"controller".*example name/);
+  assert.equal(log.length, 2);
   const config = JSON.parse(readFileSync(join(d, CONFIG_FILE), "utf8"));
   writeFileSync(join(d, CONFIG_FILE), JSON.stringify({ ...config, floatingButton: false }));
   assert.equal(await main(["check"], d, out), 0);

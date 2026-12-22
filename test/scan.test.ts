@@ -165,7 +165,8 @@ test("runtime analysis: before consent, after reject and unknown hosts", () => {
   const own = analyze({ requests: ["https://data.mysite.test/api"], cookies: [] }, acc, rej, ["mysite.test"]);
   assert.deepEqual(own.beforeConsent, []); // own subdomain is first party
   const unk = analyze({ requests: ["https://api.other.io/x"], cookies: [] }, acc, rej, ["mysite.test"]);
-  assert.deepEqual(unk.unknownBeforeConsent, ["api.other.io"]); // warning, not a violation
+  assert.deepEqual(unk.unknownBeforeConsent, ["api.other.io"]); // nobody classified it: a problem
+  assert.ok(hasViolations({ ...own, unknownBeforeConsent: ["api.other.io"] }));
   assert.deepEqual(unk.beforeConsent, []);
   assert.deepEqual(f.unknownCookies, ["weird_cookie"]);
   assert.deepEqual(f.cookiesBeforeConsent, ["_ga"]);

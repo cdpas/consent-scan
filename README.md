@@ -11,6 +11,10 @@ third-party script, iframe, pixel and font (also in stylesheets), and keeps thre
 2. the **cookie table / privacy-policy section** (what each service is, who runs it and in which country, which cookies, how long),
 3. a **build check** that fails when something is loaded without consent or is not classified yet.
 
+**What the check sees:** tags, inline scripts and stylesheets of your pages, and the addresses written in your JavaScript files. It reads files,
+it does not run them: a tracker that a tag manager or another third-party script adds is only seen by [`consent-scan runtime`](#runtime-scan-does-the-banner-really-work-in-a-browser),
+which opens the pages in a real browser. Use both before you go live.
+
 In the browser, visitors are [asked again](#the-simple-way-consentinitjs-banner-consent-mode-delayed-tags-embeds) when you add a service, and marketing stays off for browsers that send the
 [Global Privacy Control](https://globalprivacycontrol.org/) signal ("do not sell or share my data"). An optional [consent log](#consent-log-optional) keeps proof of each choice on your own
 PHP hosting, with one setting and no outside service. `migrate` helps you move an existing site.
@@ -276,7 +280,8 @@ window.consentScan.whenAllowed("analytics", function () {
 });
 ```
 
-`check` accepts a script that contains `consentScan.whenAllowed(` as "waits for consent", and fails when the category it waits for differs from the service's category in the policy (for example a marketing tag released by analytics consent).
+`check` reads which part of a script is inside `consentScan.whenAllowed(...)`, with the functions used only there. The rest of the script counts as
+running at once. It fails when the category differs from the service's category in the policy (for example a marketing tag released by analytics consent).
 
 When a visitor withdraws a category, `init.js` reloads the page: scripts that already run cannot be stopped, the reload starts the page without them (their cookies are cleared first).
 
@@ -313,7 +318,8 @@ With several languages: `"policyUrl": { "en": "/privacy/", "it": "/it/privacy/" 
 ```
 
 (all variables: https://cookieconsent.orestbida.com/advanced/ui-customization.html). Other options: `"floatingButton": false`,
-`"googleConsentMode": false`, `"imageHosts": "fail"` (treat unknown image-only hosts as unknown; default is a warning).
+`"googleConsentMode": false`, `"imageHosts": "fail"` (every unknown host needs a decision, also one that only serves pictures; by default those are a note, and only
+invisible pictures and addresses like `/pixel` or `/collect` fail).
 
 Things this does **not** do (iubenda does): automatic legal text for the whole privacy policy (only the cookie/service part is
 generated), and TCF for ad networks (Google asks for a certified consent tool for AdSense ads in Europe; this is not one). Proof of consent is optional and goes to your own endpoint: see [Consent log](#consent-log-optional).
@@ -351,9 +357,9 @@ scanner sees everything you put in layouts and pages. Astro detail: use `is:inli
 **SPA (Vite + React/Vue/Svelte, CRA):** the build writes a single `index.html`. The scanner reads that
 file, so declare third-party tags **in `index.html`** with `type="text/plain" data-category`, not in
 JavaScript. Trackers that your own JS code loads at runtime (for example an `import` of an analytics
-SDK, or `document.createElement("script")`) are invisible to a static scan: start those inside
+SDK, or `document.createElement("script")`) make the check fail when it finds their address: start those inside
 `consentScan.whenAllowed("analytics", ...)` and list the service in `consent.config.json` with `"include": true`,
-so it still appears in the policy. The policy page in an SPA is just a route that renders
+so the check knows that it waits and the policy lists it. The policy page in an SPA is just a route that renders
 `consent/policy.en.html`.
 
 First build in a fresh project: `npx consent-scan init` creates starter files in `consent/` so
@@ -444,9 +450,11 @@ Use `"buildDir": ".output/public"` and run the check after `nuxt generate` (`"po
 Working example: [`examples/vite-spa`](examples/vite-spa). Put `consent/head.html`'s script first in `index.html`,
 `import "../consent/init.js"` (plus the two CSS files) in your entry file, and render `consent/policy.en.html` on your policy route.
 
-### What a static scan cannot see in an SPA
+### Single-page apps: services in your JavaScript
 
-Components render embeds and tags with JavaScript, so they are not in the built HTML. Run `consent-scan runtime`: it opens the
+Components render embeds and tags with JavaScript. `check` finds the addresses in your built files, but often not whether that code waits for
+consent. It then fails until you say so with `"include": true`. A `consentScan.whenAllowed(...)` around the address itself is recognised without it.
+Then run `consent-scan runtime`: it opens the
 app, reports every service found only at runtime, and fails when an embed or tag waits for a category the banner does not have
 (nobody could ever allow it). List those services in `consent.config.json` so the banner and the policy include them:
 
@@ -488,7 +496,11 @@ Categories are defaults. Override any of them in `consent.config.json` (`service
 ```
 
 - **Unknown host** (not in the built-in database): add it under `hosts` with a category, or under `ignore`.
-- **Not applicable / self-hosted**: `"enabled": false` for a built-in service.
+- **Not that service**: `"enabled": false` when a match is wrong. It hides the service from the check, the banner and the policy, so never use it
+  for something your site really loads. The check prints a warning when it does.
+- **Needs your decision**: Google reCAPTCHA and Sentry are often called necessary, but not everybody agrees (in 2023 France's CNIL
+  [fined Cityscoot](https://www.hunton.com/privacy-and-cybersecurity-law-blog/cnil-issues-e125000-fine-against-e-scooter-rental-company), also for reCAPTCHA without consent).
+  `check` fails until you set their category yourself: `"recaptcha": { "category": "necessary" }`, or `"preferences"` and load it after consent.
 - **Change category or wording**: `category` / `purpose` / `provider` under `services` (for example your own company for self-hosted Matomo).
 - **Country**: where the provider and its parent company are based, as a two-letter code or a list (`["IE", "US"]`); the policy shows the name in its language. It is not a promise about where the data is stored: the provider's own policy says that.
 - Your edits survive: the tool never rewrites `consent.config.json` after `init`.
@@ -580,11 +592,13 @@ Adding another language needs no code: [docs/adding-a-language.md](docs/adding-a
 
 ## Limits
 
-- `scan` / `check` are static (built HTML). Scripts that other scripts inject at runtime are only seen by `consent-scan runtime`.
+- `scan` and `check` read files. An address that code puts together from pieces, and what third-party scripts load themselves, are only seen by `consent-scan runtime` (third-party scripts with `--live`).
 - Which scripts belong to which service comes from `data/services.json` (78 services, maintained by hand; see [Known services](#known-services)).
   Cookie names and durations come from the Open Cookie Database after `update-db`; without it, only the short built-in lists are used.
   Review the generated policy before publishing.
-- A script that contains `consentScan.whenAllowed(` counts as waiting. If it also loads a tracker outside that call, only `consent-scan runtime` sees it.
+- `"include": true` for a service in your JavaScript files is your word that it waits. `consent-scan runtime` confirms it.
+- Code in event attributes (`onclick="..."`) is only checked for tags written in it.
+- With a Content Security Policy, allow the inline script of `consent/head.html` by its hash or a nonce.
 - After consent, `<script type="text/plain">` tags start on the page where they are. With page changes without a reload (Astro `<ClientRouter />`), tags that exist only on a later page start after the next full load.
 - The banner output targets vanilla-cookieconsent v3 first.
 

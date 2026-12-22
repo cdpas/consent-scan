@@ -35,6 +35,9 @@ function consentLog(log: Partial<ConsentLog>): ConsentLog {
   return full;
 }
 
+/** The "controller" of a new config: the policy must not go online with it. */
+export const isExampleController = (c: Config["controller"]): boolean => c?.name === DEFAULT_CONFIG.controller.name || c?.email === DEFAULT_CONFIG.controller.email;
+
 export function loadConfig(cwd = process.cwd()): Config {
   const p = join(cwd, CONFIG_FILE);
   if (!existsSync(p)) return { ...DEFAULT_CONFIG };

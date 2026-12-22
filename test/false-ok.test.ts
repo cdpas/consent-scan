@@ -1,0 +1,98 @@
+/** Sites that load something without consent must not get "ok", and data or links must not fail. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { classify } from "../src/classify.js";
+import { main } from "../src/cli.js";
+import { closingBracket, splitWaiting } from "../src/js.js";
+import { scanHtml, scanJs } from "../src/scan.js";
+import type { Config } from "../src/types.js";
+
+const site: Partial<Config> = { siteUrl: "https://mysite.test" };
+const page = (html: string, c: Partial<Config> = {}) => classify(scanHtml(html, "a.html"), { ...site, ...c });
+const inline = (js: string, c: Partial<Config> = {}) => page(`<script>${js}</script>`, c);
+const file = (js: string, c: Partial<Config> = {}) => classify(scanJs(js, "app.js"), { ...site, ...c });
+const hosts = (r: ReturnType<typeof classify>) => r.unclassified.map((u) => u.host);
+const open = (r: ReturnType<typeof classify>) => [...new Set(r.unblocked.map((u) => u.service.id))];
+const load = (url: string) => `var s=document.createElement("script");s.src="${url}";document.head.append(s);`;
+const GA = "https://www.googletagmanager.com/gtag/js?id=G-ABC1234567";
+const UNKNOWN = "https://cdn.leadtracker.example/t.js";
+
+test("unknown hosts in inline loaders need a decision", () => {
+  for (const js of [
+    load(UNKNOWN),
+    `(function(w,d,t,u){var a=d.createElement(t);a.async=1;a.src=u;d.body.appendChild(a)})(window,document,"script","${UNKNOWN}");`,
+    `(function(){var g=document.createElement('script');g.src=('https:'==location.protocol?'https://':'http://')+'cdn.leadtracker.example/t.js';})();`,
+    `import("${UNKNOWN}")`, `new Image().src="https://cdn.leadtracker.example/hit?x=1"`, `navigator.sendBeacon("https://cdn.leadtracker.example/c", "x")`,
+  ]) assert.deepEqual(hosts(inline(js)), ["cdn.leadtracker.example"], js);
+  assert.deepEqual(open(inline(load(UNKNOWN), { hosts: { "cdn.leadtracker.example": { category: "marketing" } } })), ["host:cdn.leadtracker.example"]);
+  assert.deepEqual(hosts(inline(load("https://cdn.mysite.test/t.js"))), []);
+});
+
+test("data and links in scripts load nothing", () => {
+  for (const js of [
+    `window.__NUXT__={video:"https://www.youtube.com/embed/abc",help:"https://calendly.com/acme"}`,
+    `self.__next_f.push([1,"{\\"src\\":\\"https://www.youtube.com/embed/abc\\"}"])`, `(self.__next_f=self.__next_f||[]).push([1,"https://player.vimeo.com/video/1"])`,
+    `var links=["https://other.example/a"];links.forEach(function(l){console.log(l)})`, `const a=document.createElement("a");a.href="https://other.example/x"`,
+  ]) { const r = inline(js); assert.deepEqual([hosts(r), open(r)], [[], []], js); }
+  const r = file(`var a={href:"https://www.google.com/maps/place/x"},b="https://calendly.com/me",c="https://other.example/page",d='<a href="https://www.clarity.ms/terms">x</a>',e="https://policies.google.com/privacy"`);
+  assert.deepEqual([r.services.length, hosts(r)], [0, []]);
+});
+
+test("the site's own JavaScript files: trackers count, and only a visible whenAllowed or the owner's word lets them pass", () => {
+  assert.deepEqual(open(file(load(GA))), ["ga4"]);
+  assert.deepEqual(open(file(`const o={api_host:"https://us.i.posthog.com"}`)), ["posthog"]);
+  assert.deepEqual(hosts(file(load(UNKNOWN))), ["cdn.leadtracker.example"]);
+  assert.deepEqual(open(file(load(GA), { services: { ga4: { include: true } } })), []);
+  const waits = file(`window.consentScan.whenAllowed("analytics",()=>{${load(GA)}});`);
+  assert.deepEqual([waits.services.map((s) => s.service.id), open(waits)], [["ga4"], []]);
+  assert.deepEqual(open(file(`const f=(e)=>jsx("iframe",{src:"https://www.google.com/maps/embed?pb=1"})`)), ["google-maps"]);
+});
+
+test("mentioning whenAllowed is not enough: each part of a script counts for itself", () => {
+  const gate = (body: string, c = "analytics") => `consentScan.whenAllowed("${c}", ${body});`;
+  for (const js of [`/* TODO: consentScan.whenAllowed("analytics") */${load(GA)}`, `// consentScan.whenAllowed("analytics", x)\n${load(GA)}`, `${gate("()=>{}")}${load(GA)}`,
+    `function ga(){${load(GA)}} ga(); ${gate("ga")}`, `var t='consentScan.whenAllowed("analytics", f)';${load(GA)}`]) assert.deepEqual(open(inline(js)), ["ga4"], js);
+  for (const js of [gate(`function(){${load(GA)}}`), `function ga(){${load(GA)}}\n${gate("ga")}`, `const ga = () => {${load(GA)}};${gate("() => ga()")}`,
+    `function add(u){${load(GA)}} function ga(){add(1)} ${gate("ga")}`, gate(`()=>{var r=/[)"]/;var t=\`a\${")"}\`;/* ) */${load(GA)}}`)]) {
+    const r = inline(js);
+    assert.deepEqual([r.services.map((s) => s.service.id), open(r), r.mismatched.length], [["ga4"], [], 0], js);
+  }
+  assert.equal(inline(gate(`()=>{${load(GA)}}`, "marketing")).mismatched.length, 1);
+  assert.equal(splitWaiting(`${gate("()=>{a()}")}b()`).waiting[0]!.category, "analytics");
+  assert.equal(closingBracket('(")", /[)]/, `${")"}`) x', 0), 22);
+});
+
+test("tracking pictures need a decision, other pictures are a note", () => {
+  for (const img of ['<img src="https://px.example/a.gif" width="1" height="1">', '<img src="https://px.example/collect?id=1">', '<img src="https://px.example/a.png" style="display:none">'])
+    assert.deepEqual(hosts(page(img)), ["px.example"], img);
+  const r = page('<img src="https://photos.example/tr/a.jpg?w=1" width="100" height="1">');
+  assert.deepEqual([hosts(r), r.images.map((i) => i.host)], [[], ["photos.example"]]);
+});
+
+test("check: turned-off services are named, reCAPTCHA needs a decision, Partytown scripts run", async () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-ok-"));
+  mkdirSync(join(d, "dist"));
+  const run = async (html: string, services: Config["services"]) => {
+    writeFileSync(join(d, "dist", "index.html"), html);
+    writeFileSync(join(d, "consent.config.json"), JSON.stringify({ ...site, services }));
+    const out: string[] = [];
+    const say = { log: (s: string) => out.push(s), error: (s: string) => out.push(s) };
+    await main(["generate"], d, { log() {}, error() {} });
+    return { code: await main(["check"], d, say), text: out.join("\n") };
+  };
+  const ga = `<script async src="${GA}"></script>`;
+  const plain = await run(ga, {});
+  assert.equal(plain.code, 1);
+  assert.doesNotMatch(plain.text, /"enabled"/);
+  assert.match((await run(ga, { ga4: { enabled: false } })).text, /the site loads Google Analytics 4 without consent[\s\S]*ok, apart from/);
+  const captcha = '<script src="https://www.google.com/recaptcha/api.js"></script>';
+  const undecided = await run(captcha, {});
+  assert.equal(undecided.code, 1);
+  assert.match(undecided.text, /Google reCAPTCHA needs your decision/);
+  assert.equal((await run(captcha, { recaptcha: { category: "necessary" } })).code, 0);
+  assert.equal((await run(ga.replace("async", 'type="text/partytown"'), {})).code, 1);
+  rmSync(d, { recursive: true, force: true });
+});

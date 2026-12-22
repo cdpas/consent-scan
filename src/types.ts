@@ -23,11 +23,15 @@ export interface Service {
   /** Where the provider is based, then its parent company when that is elsewhere (two-letter codes). */
   country?: string[];
   note?: string;
+  /** Why the owner has to choose the category: often called necessary, but regulators or lawyers may disagree. */
+  decide?: string;
+  /** Addresses of this service that are often plain links. In JavaScript they only count when the code around them loads them. */
+  links?: string[];
 }
 
 export interface Resource {
   file: string;
-  /** The tag, or "css" for something a stylesheet loads. */
+  /** The tag, "css" for something a stylesheet loads, or "js" for an address in one of the site's JavaScript files. */
   tag: string;
   url: string;
   inline: string;
@@ -35,6 +39,10 @@ export interface Resource {
   blocked: boolean;
   /** Consent categories the tag waits for (data-category or whenAllowed). */
   categories: string[];
+  /** An address written in an inline script. */
+  fromCode?: boolean;
+  /** An address in a JavaScript file that nothing around it seems to load: it counts only for services that are never just a link. */
+  mentioned?: boolean;
 }
 
 export interface HostInfo { name?: string; provider?: string; category: Category; purpose?: string; policyUrl?: string; /** Two-letter code or name, or several. */ country?: string | string[]; cookies?: CookieInfo[]; /** List it even if the static scan cannot see it (loaded by JavaScript). */ include?: boolean }
@@ -91,6 +99,10 @@ export interface Detected {
 
 export interface Result {
   services: Detected[];
+  /** Turned off in the config ("enabled": false), but the site does load them. */
+  turnedOff: { service: Detected["service"]; items: Resource[] }[];
+  /** Listed as necessary, but only the owner can decide that ("decide" in data/services.json). */
+  undecided: { id: string; name: string; reason: string }[];
   unclassified: { host: string; items: Resource[] }[];
   unblocked: { service: Detected["service"]; item: Resource }[];
   /** Blocked, but waiting for a different category than the policy lists (e.g. a marketing tag released by analytics consent). */

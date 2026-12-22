@@ -1,16 +1,5 @@
-/** Reading JavaScript without a parser: comments and strings blanked out, names it creates and uses. */
-import { blank } from "../text.js";
-
-export function blankJsComments(s: string): string {
-  return s
-    .replace(/\/\*[\s\S]*?\*\//g, (c) => blank(c))
-    .replace(/(^|[^:"'`\\])\/\/[^\n]*/g, (c, pre: string) => pre + " ".repeat(c.length - pre.length));
-}
-
-/** Same length, without comments and quoted strings, so names in text do not count as code. */
-export function codeOnly(js: string): string {
-  return blankJsComments(js).replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, (c) => c[0] + " ".repeat(Math.max(0, c.length - 2)) + c[0]);
-}
+/** Names that JavaScript code creates and uses. */
+import { codeOnly } from "../js.js";
 
 /** Globals an inline script creates: window.x = ..., and top-level var/let/const/function/class. */
 export function globalsOf(inline: string): string[] {

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { PKG_ROOT } from "../paths.js";
 import { blankHtmlComments } from "../tags.js";
 import { escapeRegExp, lineCol } from "../text.js";
-import { blankJsComments, codeOnly } from "./js.js";
+import { blankJsComments, codeOnly } from "../js.js";
 import { browserCode } from "./shared.js";
 import type { Note } from "./types.js";
 

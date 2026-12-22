@@ -2,12 +2,14 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { cssUrls } from "./css.js";
+import { codeUrls, isDataOnly, splitWaiting } from "./js.js";
 import { attrMap, blankHtmlComments, decodeEntities, isDataScript, readTag } from "./tags.js";
 import { slashes } from "./text.js";
 import type { Resource } from "./types.js";
 
 const PAGES = [".html", ".htm"];
 export const TAG_RE = /<(script|iframe|img|link|source|embed|object|video|audio)(?=[\s/>])/gi;
+const PICTURE = /\.(?:png|jpe?g|gif|webp|avif|svg|ico)(?:[?#]|$)/i;
 const LINK_RELS = new Set(["stylesheet", "preload", "prefetch", "preconnect", "dns-prefetch", "modulepreload"]);
 /** Class names of lazy-loading libraries: they load a data-src by themselves, without asking for consent. */
 export const LAZY_LIBRARY = /(?:^|\s)(?:lazyload|lozad|b-lazy|lazyloaded)(?:\s|$)/i;
@@ -32,19 +34,36 @@ export function tagUrls(tag: string, a: Record<string, string>): string[] {
   return [...new Set([a["src"] || a["data-src"], tag === "object" ? a["data"] : "", ...srcset, a["poster"]].filter((u): u is string => !!u))];
 }
 
-/** Describes one tag: does it wait for consent, and for which categories (data-category or whenAllowed calls)? */
+/** Describes one tag: does it wait for consent, and for which category? */
 export function toResource(file: string, tag: string, url: string, inline: string, attrs: Record<string, string>): Resource {
   const marked = tag === "script" && (attrs["type"] || "").trim().toLowerCase() === "text/plain" && "data-category" in attrs;
   // consent/init.js starts iframes with data-src after consent. On any other tag, data-src belongs to a lazy-loading library.
   const lazy = tag === "iframe" && !attrs["src"] && !!attrs["data-src"] && !LAZY_LIBRARY.test(attrs["class"] || "");
-  const gated = /consentScan\s*\.\s*whenAllowed\s*\(/.test(inline);
   const categories = new Set(attrs["data-category"] ? [attrs["data-category"]] : []);
-  for (const m of inline.matchAll(/consentScan\s*\.\s*whenAllowed\s*\(\s*["'`]([\w-]+)["'`]/g)) categories.add(m[1]!);
   if (lazy && !categories.size) categories.add("embedded-media");
-  return { file, tag, url, inline, attrs, blocked: marked || lazy || gated, categories: [...categories] };
+  return { file, tag, url, inline, attrs, blocked: marked || lazy, categories: [...categories] };
 }
 
-/** One entry per address a tag loads, and one per inline script. */
+/**
+ * An inline script: one entry for what runs at once and one for each whenAllowed call, each followed by the
+ * addresses it loads. Known services are found in the text, so classify() skips their addresses.
+ */
+export function scriptResources(file: string, inline: string, attrs: Record<string, string>): Resource[] {
+  const { rest, waiting } = splitWaiting(inline);
+  const whole = toResource(file, "script", "", rest, attrs);
+  const parts = [...(rest.trim() ? [whole] : []), ...waiting.map((w) => ({ ...whole, inline: w.text, blocked: true, categories: w.category ? [w.category] : [] }))];
+  return parts.flatMap((p) => [p, ...(isDataOnly(p.inline) ? [] : codeUrls(p.inline, true)).filter((u) => u.loads).map((u) => ({ ...p, tag: PICTURE.test(u.url) ? "img" : "script", url: u.url, inline: "", fromCode: true }))]);
+}
+
+/** The addresses in one of the site's own JavaScript files. */
+export function scanJs(js: string, file = ""): Resource[] {
+  const { rest, waiting } = splitWaiting(js);
+  const read = (text: string, blocked: boolean, categories: string[]) => codeUrls(text, false).map((u): Resource =>
+    ({ file, tag: PICTURE.test(u.url) ? "img" : "js", url: u.url, inline: "", attrs: {}, blocked, categories, ...(u.loads ? {} : { mentioned: true }) }));
+  return [...read(rest, false, []), ...waiting.flatMap((w) => read(w.text, true, w.category ? [w.category] : []))];
+}
+
+/** One entry per address a tag loads, and those of inline scripts. */
 export function scanHtml(html: string, file = ""): Resource[] {
   const found: Resource[] = [];
   html = blankHtmlComments(html); // commented-out markup loads nothing
@@ -61,11 +80,16 @@ export function scanHtml(html: string, file = ""): Resource[] {
       const close = lower.indexOf("</script", read.end);
       const data = isDataScript(attrs["type"]); // JSON-LD, templates: never run
       if (!attrs["src"] && close >= 0) inline = html.slice(read.end, close);
-      // Tags inside running code count too (document.write("<iframe ...")), unless the script itself waits.
-      if (close >= 0 && (data || toResource(file, tag, "", inline, attrs).blocked)) re.lastIndex = close;
+      if (close >= 0) re.lastIndex = close;
       if (data) continue;
     }
-    if (inline) { found.push(toResource(file, tag, "", inline, attrs)); continue; }
+    if (inline) {
+      const parts = scriptResources(file, inline, attrs);
+      found.push(...parts);
+      // Tags inside running code count too (document.write("<iframe ...")), unless the code waits.
+      for (const p of parts) if (p.inline && !p.blocked) found.push(...scanHtml(p.inline, file));
+      continue;
+    }
     // A page written inside the tag: <iframe srcdoc="..."> wins over src.
     if (tag === "iframe" && attrs["srcdoc"]) { found.push(...scanHtml(decodeEntities(attrs["srcdoc"]), file)); continue; }
     tagUrls(tag, attrs).forEach((url, i) => found.push(toResource(file, i ? "img" : tag, decodeEntities(url), "", attrs)));
@@ -81,7 +105,7 @@ export function scanCss(css: string, file = ""): Resource[] {
 
 export function scanDir(dir: string): Resource[] {
   const read = (files: string[], scan: typeof scanHtml) => files.flatMap((f) => scan(readFileSync(f, "utf8"), slashes(relative(dir, f))));
-  return [...read(walk(dir), scanHtml), ...read(walk(dir, [".css"]), scanCss)];
+  return [...read(walk(dir), scanHtml), ...read(walk(dir, [".css"]), scanCss), ...read(walk(dir, [".js", ".mjs"]), scanJs)];
 }
 
 export function hostOf(url: string): string {

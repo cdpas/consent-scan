@@ -1,13 +1,14 @@
 /** Markup (HTML, components, templates): tags that load a service before consent. */
 import { classify } from "../classify.js";
-import { LAZY_LIBRARY, TAG_RE, tagUrls, toResource } from "../scan.js";
+import { LAZY_LIBRARY, scriptResources, TAG_RE, tagUrls, toResource } from "../scan.js";
 import { attrMap, blankHtmlComments, isDataScript, readTag } from "../tags.js";
 import { blank, lineCol } from "../text.js";
 import type { Category, Config, Result } from "../types.js";
 import { findInCss } from "./css.js";
 import { COMPONENTS } from "./files.js";
 import { HELD, blockIframe, blockScript } from "./fix.js";
-import { codeOnly, globalsOf } from "./js.js";
+import { codeOnly } from "../js.js";
+import { globalsOf } from "./js.js";
 import { categoryFor, serviceById } from "./services.js";
 import type { Block, Finding } from "./types.js";
 
@@ -141,7 +142,7 @@ function readTags(file: string, ext: string, s: string, text: string): { tags: T
 type Draft = Pick<Finding, "kind" | "service" | "message"> & Partial<Finding>;
 
 function checkTag(t: Tag, text: string, cfg: Config): Finding[] {
-  const r = classify([toResource(t.file, t.name, t.url, t.inline, t.attrs)], { ...cfg, blocking: "manual" });
+  const r = classify(t.inline ? scriptResources(t.file, t.inline, t.attrs) : [toResource(t.file, t.name, t.url, "", t.attrs)], { ...cfg, blocking: "manual" });
   const from = /\b_iub_cs_activate\b/.test(t.attrs["class"] ?? "") || "data-iub-purposes" in t.attrs ? " (tagged for iubenda)"
     : "data-cookieconsent" in t.attrs || "data-cookieblock-src" in t.attrs ? " (tagged for Cookiebot)" : "";
   const drafts = [

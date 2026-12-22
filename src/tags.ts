@@ -119,10 +119,10 @@ export class TagEdit {
   }
 }
 
-/** Data blocks (JSON-LD, import maps, templates) are never run, so they load nothing and must keep their type. */
+/** Data blocks (JSON-LD, import maps, templates) are never run, so they load nothing and must keep their type. Partytown runs its scripts, in a worker. */
 export function isDataScript(type: string | undefined): boolean {
   const t = (type ?? "").trim().toLowerCase().split(";")[0]!;
-  return !!t && t !== "module" && t !== "text/plain" && !/^(?:text|application)\/(?:x-)?(?:java|ecma|live|j)script[\d.]*$/.test(t) && !/[{<]/.test(t);
+  return !!t && t !== "module" && t !== "text/plain" && t !== "text/partytown" && !/^(?:text|application)\/(?:x-)?(?:java|ecma|live|j)script[\d.]*$/.test(t) && !/[{<]/.test(t);
 }
 
 /**

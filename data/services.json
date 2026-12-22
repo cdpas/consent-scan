@@ -428,6 +428,10 @@
   "ocdbCookies": [
    "VISITOR_PRIVACY_METADATA",
    "__Secure-ROLLOUT_TOKEN"
+  ],
+  "links": [
+   "youtube.com/embed",
+   "youtube-nocookie.com"
   ]
  },
  {
@@ -456,6 +460,9 @@
   ],
   "ocdbCookies": [
    "Player"
+  ],
+  "links": [
+   "player.vimeo.com"
   ]
  },
  {
@@ -479,6 +486,10 @@
   "policyUrl": "https://policies.google.com/privacy",
   "country": [
    "US"
+  ],
+  "links": [
+   "google.com/maps",
+   "maps.google.com"
   ]
  },
  {
@@ -496,6 +507,9 @@
   "policyUrl": "https://osmfoundation.org/wiki/Privacy_Policy",
   "country": [
    "GB"
+  ],
+  "links": [
+   "openstreetmap.org/export"
   ]
  },
  {
@@ -515,6 +529,9 @@
   ],
   "country": [
    "SE"
+  ],
+  "links": [
+   "open.spotify.com/embed"
   ]
  },
  {
@@ -556,6 +573,9 @@
   "ocdbCookies": [
    "ig_did",
    "mid"
+  ],
+  "links": [
+   "instagram.com/p/"
   ]
  },
  {
@@ -601,6 +621,10 @@
   ],
   "country": [
    "US"
+  ],
+  "decide": "it reads data on the visitor's device and sends it to Google, and France's CNIL fined a company in 2023 for using it without consent",
+  "links": [
+   "google.com/recaptcha"
   ]
  },
  {
@@ -619,6 +643,9 @@
   "policyUrl": "https://www.hcaptcha.com/privacy",
   "country": [
    "US"
+  ],
+  "links": [
+   "hcaptcha.com"
   ]
  },
  {
@@ -711,6 +738,9 @@
   ],
   "country": [
    "US"
+  ],
+  "links": [
+   "list-manage.com"
   ]
  },
  {
@@ -859,6 +889,9 @@
   ],
   "country": [
    "IT"
+  ],
+  "links": [
+   "iubenda.com"
   ]
  },
  {
@@ -918,6 +951,9 @@
   "ocdbCookies": [
    "OptanonControl",
    "OneTrustWPCCPAGoogleOptOut"
+  ],
+  "links": [
+   "onetrust.com"
   ]
  },
  {
@@ -1234,6 +1270,9 @@
   "policyUrl": "https://www.brevo.com/legal/privacypolicy/",
   "country": [
    "FR"
+  ],
+  "links": [
+   "sibforms.com"
   ]
  },
  {
@@ -1716,7 +1755,8 @@
   "note": "Sets no cookies; error reports can contain IP addresses. Mention it in your privacy policy.",
   "country": [
    "US"
-  ]
+  ],
+  "decide": "error reports carry visitor data to another company, and its session replay records what people do on the page"
  },
  {
   "id": "lorem-picsum",
@@ -2020,6 +2060,9 @@
   "policyUrl": "https://calendly.com/legal/privacy-notice",
   "country": [
    "US"
+  ],
+  "links": [
+   "calendly.com/"
   ]
  },
  {
@@ -2042,6 +2085,9 @@
   ],
   "country": [
    "ES"
+  ],
+  "links": [
+   "form.typeform.com"
   ]
  },
  {
@@ -2059,6 +2105,9 @@
   "policyUrl": "https://www.jotform.com/privacy/",
   "country": [
    "US"
+  ],
+  "links": [
+   "form.jotform.com"
   ]
  },
  {
@@ -2087,6 +2136,9 @@
   ],
   "country": [
    "US"
+  ],
+  "links": [
+   ".disqus.com/"
   ]
  },
  {

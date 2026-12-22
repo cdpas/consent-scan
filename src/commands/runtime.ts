@@ -29,9 +29,12 @@ export async function runtime(args: string[], cwd: string, out: Out): Promise<nu
   bad += reportMissingCategories(pages, join(cwd, cfg.outDir, "banner.config.js"), out);
   reportSummary(pages, dir, cfg, out);
   if (!live) out.log("Note: third-party requests were recorded and blocked (no test hits in your analytics). Tags that third-party scripts load themselves are not seen; use --live for that on a staging copy.");
-  out.log(bad ? `consent-scan runtime: ${bad} problem(s)` : pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${pages.length} page(s): nothing before consent, nothing after reject)`);
+  const except = pages.some((p) => p.findings.turnedOff.length) ? ", apart from the services turned off in the config" : "";
+  out.log(bad ? `consent-scan runtime: ${bad} problem(s)` : except ? `consent-scan runtime: ok (${pages.length} page(s))${except}` : pages.every((p) => !p.banner) ? `consent-scan runtime: ok (${pages.length} page(s), no tracking seen)` : `consent-scan runtime: ok (${pages.length} page(s): nothing before consent, nothing after reject)`);
   return bad ? 1 : 0;
 }
+
+const CLASSIFY = `Add it under "hosts" in ${CONFIG_FILE}: "category": "necessary" if the page cannot work without it, or make it wait for consent.`;
 
 /** Problems (counted) and warnings of one page. */
 function reportPage({ path, findings: f }: PageResult, out: Out): number {
@@ -41,11 +44,11 @@ function reportPage({ path, findings: f }: PageResult, out: Out): number {
     ...f.cookiesBeforeConsent.map((c) => `cookie ${c} set BEFORE consent`),
     ...f.cookiesAfterReject.map((c) => `cookie ${c} present AFTER reject`),
     ...f.trackerStorage.map((k) => `tracker storage ${k} set before consent or kept after reject`),
+    ...f.unknownBeforeConsent.map((h) => `unknown host ${h} contacted BEFORE consent. ${CLASSIFY}`),
+    ...f.unknownAfterReject.filter((h) => !f.unknownBeforeConsent.includes(h)).map((h) => `unknown host ${h} contacted AFTER reject. ${CLASSIFY}`),
   ];
   const warnings = [
     ...f.storageToReview.map((k) => `storage ${k} set before consent. Fine only if strictly necessary; list it under runtime.necessaryStorage in ${CONFIG_FILE}.`),
-    ...f.unknownBeforeConsent.map((h) => `unclassified host ${h} contacted before consent (your own service? add it under "hosts")`),
-    ...f.unknownAfterReject.map((h) => `unclassified host ${h} contacted after reject`),
   ];
   for (const p of problems) out.error(`runtime: ${path}: ${p}`);
   for (const w of warnings) out.log(`runtime warning: ${path}: ${w}`);
@@ -64,20 +67,23 @@ function reportMissingCategories(pages: PageResult[], bannerFile: string, out: O
 
 function reportSummary(pages: PageResult[], dir: string, cfg: Config, out: Out): void {
   const imgHosts = [...new Set(pages.flatMap((p) => p.imageHosts))];
-  if (imgHosts.length) out.log(`Image-only hosts (they see the visitor IP address, set no cookies): ${imgHosts.join(", ")}`);
+  if (imgHosts.length) out.log(`Image-only hosts (they see the visitor IP address and could set cookies): ${imgHosts.join(", ")}`);
   const missing = [...new Set(pages.flatMap((p) => p.missing))];
   if (missing.length) out.log(`runtime warning: ${missing.length} of the site's own script/style file(s) did not load, e.g. ${missing[0]}, so this result is not reliable. If the site is built for a subfolder, build it with the base path "/" for this scan, or scan the deployed site with --url.`);
   const noBanner = pages.filter((p) => !p.banner).map((p) => p.path);
   const all = (pick: (f: RuntimeFindings) => string[]) => [...new Set(pages.flatMap((p) => pick(p.findings)))];
   const services = all((f) => f.servicesAfterAccept), unknownHosts = all((f) => f.unknownAfterAccept), unknownCookies = all((f) => f.unknownCookies);
-  const anyTracking = services.length > 0 || unknownHosts.length > 0 || pages.some((p) => p.findings.cookiesBeforeConsent.length || p.findings.unknownBeforeConsent.length);
+  const off = all((f) => f.turnedOff);
+  if (off.length) out.log(`runtime warning: ${off.join(", ")} loaded without consent, but "enabled": false in ${CONFIG_FILE} hides it from the banner and the policy. Use that only for something that is not this service.`);
+  const anyTracking = off.length > 0 || services.length > 0 || unknownHosts.length > 0 || pages.some((p) => p.findings.cookiesBeforeConsent.length || p.findings.unknownBeforeConsent.length);
   if (noBanner.length === pages.length) {
     out.log(anyTracking
       ? `No consent banner found (looked for ${cfg.runtime.acceptSelector}). Everything below loads without any choice.`
       : `No consent banner found, and none seems needed: no third-party services and no non-necessary cookies were seen on ${pages.length} page(s).`);
   } else if (noBanner.length) out.log(`No consent banner on: ${noBanner.join(", ")}`);
   out.log(`After "accept all": services seen: ${services.join(", ") || "none"}`);
-  const inBuild = new Set(dir ? classify(scanDir(dir), cfg).services.map((s) => s.service.id) : []);
+  const build = dir ? classify(scanDir(dir), cfg) : undefined;
+  const inBuild = new Set(build?.services.map((s) => s.service.id));
   const injected = services.filter((s) => !inBuild.has(s));
   if (injected.length) out.log(`Found only at runtime (not in the static scan): ${injected.join(", ")}. Add each under "services" with "include": true, e.g. "${injected[0]}": {"include": true}, so the banner and the policy list it.`);
   if (unknownHosts.length) out.log(`Unknown hosts after accept: ${unknownHosts.join(", ")}. Add them under "hosts" in ${CONFIG_FILE}.`);

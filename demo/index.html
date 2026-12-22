@@ -273,7 +273,7 @@ npx consent-scan migrate --fix    # change scripts and iframes, then review with
         </details>
         <details>
           <summary>What about trackers my JavaScript loads at runtime?</summary>
-          <p>A static scan cannot see them. Start them with <code>consentScan.whenAllowed()</code>, list them under <code>services</code> or <code>hosts</code> in <code>consent.config.json</code> so the banner and policy include them, and run <code>consent-scan runtime</code> to check the result in a real browser.</p>
+          <p>The check finds known trackers and script loaders in your built JavaScript files, but not what third-party scripts add themselves. Start them with <code>consentScan.whenAllowed()</code>, list them under <code>services</code> or <code>hosts</code> in <code>consent.config.json</code> so the banner and policy include them, and run <code>consent-scan runtime</code> to check the result in a real browser.</p>
         </details>
         <details>
           <summary>I use iubenda or Cookiebot. How do I switch?</summary>

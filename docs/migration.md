@@ -87,7 +87,7 @@ What is left after `--fix` needs a decision or code that depends on your site:
 | The finder says | What to do |
 |---|---|
 | **… is loaded from JavaScript** | Wrap the code that adds the script in `consentScan.whenAllowed("analytics", () => { … })`. Calls made before the banner has loaded are queued. |
-| **… starts … from code** (packages such as `react-ga4`, `vue-gtag`, `posthog-js`) | Start the package inside `whenAllowed` (most of them have an option to not start on load), and add `"services": {"ga4": {"include": true}}` to `consent.config.json`: the build scan cannot see bundled code. |
+| **… starts … from code** (packages such as `react-ga4`, `vue-gtag`, `posthog-js`) | Start the package inside `whenAllowed` (most of them have an option to not start on load), and add `"services": {"ga4": {"include": true}}` to `consent.config.json`: the build check often cannot see bundled code. |
 | **… is added through a head config** (Nuxt `app.head`, `useHead`) | Add `type: "text/plain", "data-category": "analytics"` to that script object. |
 | **URL in code** (an embed URL kept in a variable) | Bind it to `data-src` instead of `src`: `:data-src="url"` in Vue, `data-src={url}` in JSX. |
 | **… is loaded by the `<Script>` component** (Next.js) | Render it only after consent, or use a plain `<script type="text/plain" data-category="…">` in the document head. |

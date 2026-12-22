@@ -26,6 +26,7 @@ build output folder, so it is framework independent (Astro, Nuxt, Vite, Next sta
 |---|---|
 | `src/cli.ts`, `src/commands/` | The commands: options and printed text only |
 | `src/scan.ts`, `src/tags.ts`, `src/css.ts` | Reads the built HTML and CSS; reads and edits one opening tag |
+| `src/js.ts` | Reads JavaScript: comments, strings, what waits for consent, addresses |
 | `src/classify.ts` | Which service a tag or address belongs to, and whether it waits for consent |
 | `src/generate.ts`, `src/banner.ts`, `src/policy.ts` | Writes `consent/`: banner files and cookie policy |
 | `src/php-log.ts`, `templates/consent-log/` | Consent log: the PHP file added to the build; templates for other servers |

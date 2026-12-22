@@ -6,7 +6,8 @@ import { extname } from "node:path";
 import { attrMap, blankHtmlComments, isDataScript, readTag } from "../tags.js";
 import { lineCol } from "../text.js";
 import { CODE, STYLES } from "./files.js";
-import { codeOnly, unguardedUse } from "./js.js";
+import { codeOnly } from "../js.js";
+import { unguardedUse } from "./js.js";
 import type { Finding } from "./types.js";
 
 interface Region { file: string; start: number; code: string; /** Categories the code waits for. */ waits: string[]; /** Part of a complete HTML page, so other complete pages never share its globals. */ page?: boolean }

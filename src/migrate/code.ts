@@ -2,7 +2,7 @@
 import { serviceForUrl } from "../classify.js";
 import { escapeRegExp, lineCol } from "../text.js";
 import type { Category, Config } from "../types.js";
-import { blankJsComments } from "./js.js";
+import { blankJsComments } from "../js.js";
 import { PACKAGES, categoryFor, serviceById } from "./services.js";
 import type { Block, Finding } from "./types.js";
 

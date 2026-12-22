@@ -1,6 +1,7 @@
 /** `consent-scan runtime`: loads the pages in a browser and records what happens before, after accept and after reject. */
 import { existsSync } from "node:fs";
 import { relative } from "node:path";
+import { PIXEL_ADDRESS } from "./classify.js";
 import { analyze, serviceOf, type Observation, type RuntimeFindings } from "./runtime/analyze.js";
 import { serve } from "./runtime/serve.js";
 import { hostOf, isOwnHost, walk } from "./scan.js";
@@ -50,8 +51,8 @@ async function observe(browser: any, base: string, path: string, action: "none" 
       const h = hostOf(url);
       if (!own(h)) {
         const service = serviceOf(url, cfg);
-        // Plain images (no tracker domain) only reveal the IP address: listed apart, like the static scan does.
-        if (route.request().resourceType() === "image" && !service) images.push(h);
+        // Plain images (no tracker domain, no address that counts visits) only reveal the IP address: listed apart, like the static scan does.
+        if (route.request().resourceType() === "image" && !service && !PIXEL_ADDRESS.test(url.split(/[?#]/)[0]!)) images.push(h);
         else requests.push(url);
         // Necessary services (consent managers, captchas, payments) must run, or the page cannot ask for consent at all.
         return opt.allowNetwork || service?.category === "necessary" ? route.continue() : route.abort();

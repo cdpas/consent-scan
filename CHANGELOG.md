@@ -3,6 +3,28 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-22
+
+No false "ok": an independent review found sites that load something without consent and still passed.
+
+### Changed (a build that passed can fail now)
+- **Unknown hosts in inline scripts** need a decision, like those in `<script src>`: the usual vendor snippet (`createElement("script")`), `import()`, `sendBeacon`, `new Image().src`.
+- **The site's own JavaScript files are read too.** A tracker in them fails unless the code around its address is inside `consentScan.whenAllowed(...)`, or you say that it waits with `"include": true`.
+- **`runtime` fails for unknown hosts** contacted before consent or after reject. It used to warn and then say "nothing before consent".
+- **`consentScan.whenAllowed(` covers only its own part of a script**, with the functions used only there. A comment or another call no longer lets the whole script pass.
+- **Invisible pictures and addresses like `/pixel` or `/collect`** from unknown hosts need a decision.
+- **Google reCAPTCHA and Sentry** need your decision: set their `category` once in the config.
+- Scripts with `type="text/partytown"` count as running.
+
+### Fixed
+- The error for a tracker no longer suggests `"enabled": false`, which hides it. When a service that is turned off does load, `check` and `runtime` say so.
+- Addresses in page data (`window.__NUXT__ = {...}`, Next.js) are not reported as loading.
+- `check` warns while the policy still has the example company name or address.
+- `migrate` also lists unknown hosts in inline scripts.
+
+### Upgrading
+Run your build. For each new message, block the script, or classify the host or service in `consent.config.json`. Then run `npm run consent:build` and commit `consent/`.
+
 ## [0.9.0] - 2026-12-22
 
 ### Added

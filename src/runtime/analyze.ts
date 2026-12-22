@@ -16,11 +16,13 @@ export interface RuntimeFindings {
   beforeConsent: HostInfoRt[];
   /** Non-necessary third parties still contacted after "reject all". */
   afterReject: HostInfoRt[];
-  /** Hosts nobody classified yet, contacted before a choice or after reject: warnings, not proof of tracking. */
+  /** Hosts nobody classified yet, contacted before a choice or after reject. Nobody can say that they need no consent, so they count as problems. */
   unknownBeforeConsent: string[];
   unknownAfterReject: string[];
   /** Hosts seen after "accept all" that the service list does not know. */
   unknownAfterAccept: string[];
+  /** Services with "enabled": false in the config that did load without a choice. */
+  turnedOff: string[];
   /** Cookies seen after accept that no known service explains. */
   unknownCookies: string[];
   /** Cookies present before a choice that are not strictly necessary. */
@@ -90,6 +92,7 @@ export function analyze(before: Observation, accepted: Observation, rejected: Ob
     unknownBeforeConsent: unknown(b),
     unknownAfterReject: unknown(r),
     unknownAfterAccept: unknown(a),
+    turnedOff: unique(before.requests.flatMap((u) => { const s = isOwnHost(hostOf(u), firstParty[0] ?? "") ? undefined : serviceOf(u, rules)?.service; return s && rules.services?.[s]?.enabled === false ? [s] : []; })),
     unknownCookies: unique(accepted.cookies.filter((c) => !known(c))),
     cookiesBeforeConsent: unique(before.cookies.filter((c) => !necessary(c))),
     cookiesAfterReject: unique(rejected.cookies.filter((c) => !necessary(c))),
@@ -102,5 +105,5 @@ export function analyze(before: Observation, accepted: Observation, rejected: Ob
 const unique = (l: string[]): string[] => [...new Set(l)];
 
 export function hasViolations(f: RuntimeFindings): boolean {
-  return f.beforeConsent.length > 0 || f.afterReject.length > 0 || f.cookiesBeforeConsent.length > 0 || f.cookiesAfterReject.length > 0 || f.trackerStorage.length > 0;
+  return f.beforeConsent.length > 0 || f.afterReject.length > 0 || f.cookiesBeforeConsent.length > 0 || f.cookiesAfterReject.length > 0 || f.trackerStorage.length > 0 || f.unknownBeforeConsent.length > 0 || f.unknownAfterReject.length > 0;
 }
