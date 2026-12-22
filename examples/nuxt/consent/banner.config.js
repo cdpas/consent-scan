@@ -59,17 +59,59 @@ export default {
             {
               "title": "Necessary",
               "description": "Needed for the site to work and to keep it secure. No consent is required.",
-              "linkedCategory": "necessary"
+              "linkedCategory": "necessary",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "Cookie consent (this website)",
+                    "purpose": "remembers your cookie choices",
+                    "cookies": "cc_cookie (6 months)"
+                  }
+                ]
+              }
             },
             {
               "title": "Analytics",
               "description": "Help us understand how the site is used so we can improve it.",
-              "linkedCategory": "analytics"
+              "linkedCategory": "analytics",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "Google Analytics 4 (Google LLC)",
+                    "purpose": "measures how visitors use the site (pages, sessions, traffic sources)",
+                    "cookies": "_ga (2 years), _ga_* (2 years)"
+                  }
+                ]
+              }
             },
             {
               "title": "Embedded media",
               "description": "Videos, maps and posts from other sites. These providers may set cookies and receive your IP address.",
-              "linkedCategory": "embedded-media"
+              "linkedCategory": "embedded-media",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "YouTube video (Google LLC)",
+                    "purpose": "plays embedded videos",
+                    "cookies": "VISITOR_INFO1_LIVE (6 months), YSC (session)"
+                  }
+                ]
+              }
             }
           ]
         }

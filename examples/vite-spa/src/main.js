@@ -1,9 +1,7 @@
-import * as CookieConsent from "vanilla-cookieconsent";
 import "vanilla-cookieconsent/dist/cookieconsent.css";
-import config from "../consent/banner.config.js";
+import "../consent/theme.css";
+import "../consent/init.js"; // starts the banner; also connects settings buttons that the router adds later
 import policy from "../consent/policy.en.html?raw";
-
-CookieConsent.run(config);
 
 // Tiny "router": the cookie policy is a view of the SPA that shows the generated HTML.
 function render() {

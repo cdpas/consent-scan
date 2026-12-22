@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "./cli.js";
 import { CONFIG_FILE, loadConfig } from "./config.js";
+import { walk } from "./scan.js";
 
 export interface ConsentScanAstroOptions {
   /** Add the banner to every page (default true). Set false if you wire consent/init.js yourself. */
@@ -77,6 +78,7 @@ export default function consentScan(options: ConsentScanAstroOptions = {}): Astr
         if (check === false) return;
         if (!existsSync(join(root, CONFIG_FILE))) return; // already warned at setup
         if (output === "server") logger.info("output: \"server\": only prerendered pages are in the build. Check the deployed site too: npx consent-scan runtime --url https://your-site/");
+        if (!walk(fileURLToPath(dir)).length) { logger.warn("No prerendered pages in the build, so nothing was checked."); return; }
         const code = await main(["check", "--dir", fileURLToPath(dir)], root, {
           log: (m: string) => { logger.info(m); },
           error: (m: string) => { if (check === "error") logger.error(m); else logger.warn(m); },

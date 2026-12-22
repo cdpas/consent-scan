@@ -1,42 +1,59 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PKG_ROOT } from "./paths.js";
-import { hostOf } from "./scan.js";
-import type { Category, Config, Detected, Resource, Result, Service, ServiceOverride } from "./types.js";
+import { hostOf, isOwnHost } from "./scan.js";
+import { escapeRegExp } from "./text.js";
+import type { Category, Config, Detected, HostInfo, Resource, Result, Service, ServiceOverride } from "./types.js";
 
 export const SERVICES: Service[] = JSON.parse(readFileSync(join(PKG_ROOT, "data", "services.json"), "utf8"));
 export const CATEGORIES: Category[] = ["necessary", "preferences", "analytics", "marketing", "embedded-media"];
 
-/** The service a URL belongs to: the one with the most specific (longest) matching domain. A query string never counts. */
-export function serviceForUrl(address: string): Service | undefined {
-  const url = address.replace(/^(?:https?:)?\/\//i, "").split(/[?#]/)[0]!;
-  let best: { svc: Service; len: number } | undefined;
-  for (const s of SERVICES) for (const d of s.domains) if (url.includes(d) && (!best || d.length > best.len)) best = { svc: s, len: d.length };
-  return best?.svc;
+/** An address or fingerprint must not start or end in the middle of a longer word ("IMG-1234567" is not "G-1234567"). */
+const START = "(?<![\\w$-])";
+const DOMAINS = SERVICES.flatMap((svc) => svc.domains.map((d) => ({
+  svc, query: d.includes("?"), length: d.length,
+  re: new RegExp((/^\w/.test(d) && !/^[\w.-]+\.js$/.test(d) ? START : "") + escapeRegExp(d).replace(/\\\*/g, "[^\\s\"'`/]*") + (/\w$/.test(d) ? "(?!\\w)" : ""), "g"),
+})));
+const FINGERPRINTS = SERVICES.map((svc) => ({ svc, res: svc.fingerprints.map((f) => new RegExp((/^\w/.test(f) ? START : "") + f.replace(/\($/, "\\("))) }));
+
+/** Every service address in a text. Where two overlap, the longer (more specific) one counts. */
+function addressesIn(text: string, domains = DOMAINS): Service[] {
+  const hits = domains.flatMap(({ svc, re, length }) => [...text.matchAll(re)].map((m) => ({ svc, length, from: m.index, to: m.index + m[0].length })));
+  return hits.filter((h) => !hits.some((o) => o.svc !== h.svc && o.length > h.length && o.from < h.to && h.from < o.to))
+    .sort((a, b) => b.length - a.length).map((h) => h.svc);
 }
 
-function fingerprint(f: string): RegExp {
-  return new RegExp(f.replace(/\($/, "\\("));
+/** The service an address belongs to. A query string counts only for entries that ask for it (gtag/js?id=AW-...). */
+export function serviceForUrl(address: string): Service | undefined {
+  const url = address.replace(/^(?:https?:)?\/\//i, "");
+  const path = url.split(/[?#]/)[0]!;
+  return addressesIn(url, DOMAINS.filter((d) => d.query))[0] ?? addressesIn(path)[0];
 }
 
 /**
- * All services a tag belongs to. `loads`: the tag mentions the provider's domain, so it can load something.
- * A fingerprint-only match (e.g. `gtag("config", ...)`) just configures a tag. One inline script can hold several providers.
+ * All services a tag belongs to. `loads`: the tag mentions the provider's address, so it can load something.
+ * A fingerprint-only match (e.g. `fbq("track", ...)`) just configures a tag. One inline script can hold several providers.
  */
 function matchServices(res: Resource): { svc: Service; loads: boolean }[] {
   if (!res.inline) {
     const svc = serviceForUrl(res.url);
     return svc ? [{ svc, loads: true }] : [];
   }
-  return SERVICES.flatMap((svc) => {
-    const loads = svc.domains.some((d) => res.inline.includes(d));
-    return loads || svc.fingerprints.some((f) => fingerprint(f).test(res.inline)) ? [{ svc, loads }] : [];
-  }).sort((a, b) => Number(b.loads) - Number(a.loads));
+  const loading = new Set(addressesIn(res.inline));
+  return [
+    ...SERVICES.filter((svc) => loading.has(svc)).map((svc) => ({ svc, loads: true })),
+    ...FINGERPRINTS.filter(({ svc, res: l }) => !loading.has(svc) && l.some((f) => f.test(res.inline))).map(({ svc }) => ({ svc, loads: false })),
+  ];
 }
 
 /** A service with the owner's changes from the config ("services"). */
 function detected(svc: Service, o: ServiceOverride = {}): Detected {
   return { service: o.provider ? { ...svc, provider: o.provider } : svc, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] };
+}
+
+/** A host the owner described in the config ("hosts"). */
+function ownService(host: string, h: HostInfo): Detected {
+  return { service: { id: "host:" + host, name: h.name || host, provider: h.provider || host, cookies: h.cookies || [], purpose: h.purpose || "", policyUrl: h.policyUrl || "" }, category: h.category, purpose: h.purpose || "", items: [] };
 }
 
 export function classify(resources: Resource[], config: Partial<Config> = {}): Result {
@@ -47,7 +64,7 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   const configOnly = new Map<Resource, Set<string>>();
   for (const r of resources) {
     const host = hostOf(r.url);
-    const external = !!host && host !== siteHost && !host.endsWith("." + siteHost);
+    const external = !!host && !isOwnHost(host, siteHost);
     const matches = matchServices(r);
     if (!matches.length && !external) continue;
     if (ignore.some((i) => r.url.includes(i) || host === i)) continue;
@@ -63,9 +80,7 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
       const known = config.hosts?.[host];
       if (known) {
         const key = "host:" + host;
-        const e = byService.get(key) ?? {
-          service: { id: key, name: known.name || host, provider: known.provider || host, cookies: known.cookies || [], purpose: known.purpose || "", policyUrl: known.policyUrl || "" },
-          category: known.category, purpose: known.purpose || "", items: [] };
+        const e = byService.get(key) ?? ownService(host, known);
         e.items.push(r);
         byService.set(key, e);
       } else {
@@ -80,6 +95,7 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
     const svc = SERVICES.find((s) => s.id === id);
     if (o.include && o.enabled !== false && svc && !byService.has(id)) byService.set(id, detected(svc, o));
   }
+  for (const [host, h] of Object.entries(config.hosts ?? {})) if (h.include && !byService.has("host:" + host)) byService.set("host:" + host, ownService(host, h));
   const services = [...byService.values()];
   const all = [...unknown.values()];
   const images = config.imageHosts === "fail" ? [] : all.filter((u) => u.items.every((i) => i.tag === "img"));

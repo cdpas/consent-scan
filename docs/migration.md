@@ -21,7 +21,7 @@ npx consent-scan migrate
 ```
 
 It reads your source files (HTML, Astro, Vue, Svelte, JSX/TSX, Markdown/MDX, Nunjucks, Liquid,
-Handlebars, PHP, ERB, Twig, EJS, and JS/TS), not the build, and lists each place with its file, line and
+Handlebars, PHP, ERB, Twig, EJS, CSS/SCSS/Less, and JS/TS), not the build, and lists each place with its file, line and
 what to do. It skips `node_modules`, the build folder, `consent/`, comments and code samples in Markdown.
 
 ```
@@ -86,7 +86,7 @@ What is left after `--fix` needs a decision or code that depends on your site:
 | **URL in code** (an embed URL kept in a variable) | Bind it to `data-src` instead of `src`: `:data-src="url"` in Vue, `data-src={url}` in JSX. |
 | **… is loaded by the `<Script>` component** (Next.js) | Render it only after consent, or use a plain `<script type="text/plain" data-category="…">` in the document head. |
 | **pixel image** (usually in `<noscript>`) | Remove it. It tracks visitors without JavaScript, so it can never wait for consent; the script version records the visit after consent. |
-| **stylesheet/preconnect** (Google Fonts) | Self-host the fonts ([Fontsource](https://fontsource.org) or download them), or set Google Fonts to `necessary` under `services` if you accept that the visitor's IP address reaches Google. |
+| **stylesheet/preconnect**, or **loaded by the stylesheet** (Google Fonts) | Self-host the fonts ([Fontsource](https://fontsource.org) or download them), or set Google Fonts to `necessary` under `services` if you accept that the visitor's IP address reaches Google. |
 | **Hugo shortcode** (`{{< youtube … >}}`) | Override it with `layouts/shortcodes/youtube.html` that writes the iframe with `data-src`. |
 | **Hosts consent-scan does not know** | CDNs and your own services: add the host to `ignore`. Anything that tracks or sets cookies: add it under `hosts` with a name and a category, then block it like the others. |
 | **iframe inside `<noscript>`** (GTM) | Remove it, for the same reason as the pixel image. |

@@ -6,6 +6,10 @@
     "provider": "Meta Platforms Ireland Ltd",
     "cookies": [
       {
+        "name": "_fbp",
+        "duration": "90 days"
+      },
+      {
         "name": "lu",
         "duration": "2 year"
       },
@@ -66,8 +70,44 @@
         "duration": "90 days"
       },
       {
-        "name": "… and 11 more",
-        "duration": "see provider"
+        "name": "oo",
+        "duration": "5 years"
+      },
+      {
+        "name": "ddid",
+        "duration": "28 days"
+      },
+      {
+        "name": "locale",
+        "duration": "7 days"
+      },
+      {
+        "name": "_fbc",
+        "duration": "2 years"
+      },
+      {
+        "name": "js_ver",
+        "duration": "7 days"
+      },
+      {
+        "name": "rc",
+        "duration": "7 days"
+      },
+      {
+        "name": "campaign_click_url",
+        "duration": "30 days"
+      },
+      {
+        "name": "wd",
+        "duration": "Session"
+      },
+      {
+        "name": "usida",
+        "duration": "Session"
+      },
+      {
+        "name": "presence",
+        "duration": "Session"
       }
     ],
     "pages": [

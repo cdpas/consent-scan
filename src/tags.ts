@@ -80,6 +80,13 @@ export function readTag(s: string, i: number): { attrs: Attr[]; end: number } | 
   return null;
 }
 
+/** The entities people use in addresses and in srcdoc. */
+export function decodeEntities(s: string): string {
+  const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", sol: "/", colon: ":", period: "." };
+  return s.replace(/&(?:#(\d{1,6})|#x([\da-f]{1,5})|(\w+));/gi, (all, dec?: string, hex?: string, name?: string) =>
+    name ? named[name.toLowerCase()] ?? all : String.fromCodePoint(Math.min(0x10ffff, dec ? Number(dec) : parseInt(hex!, 16))));
+}
+
 /** Name to value; like browsers, the first of repeated attributes counts. */
 export function attrMap(attrs: Attr[]): Record<string, string> {
   const out: Record<string, string> = {};

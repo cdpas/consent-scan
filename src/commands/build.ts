@@ -3,9 +3,9 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { classify } from "../classify.js";
 import { CONFIG_FILE, loadConfig } from "../config.js";
-import { manifestIsCurrent, writeOutputs } from "../generate.js";
+import { outputState, writeOutputs } from "../generate.js";
 import { enrich, loadDb } from "../ocdb.js";
-import { scanDir } from "../scan.js";
+import { scanDir, walk } from "../scan.js";
 import { groupBy } from "../text.js";
 import type { Config, Out, Result } from "../types.js";
 import { buildFolder } from "./folder.js";
@@ -39,12 +39,26 @@ export function generate(args: string[], cwd: string, out: Out): number {
   return 0;
 }
 
+function howToBlock(tag: string, id: string): string {
+  const key = id.startsWith("host:") ? `"${id.slice(5)}" under "hosts"` : `"${id}" under "services"`;
+  const accept = `Or set the category of ${key} to "necessary" in ${CONFIG_FILE} if you accept that.`;
+  if (tag === "script") return `Block it until consent: add type="text/plain" data-category="...". Or set "enabled": false for it in ${CONFIG_FILE}.`;
+  if (tag === "iframe") return `Block it until consent: use data-src instead of src (without a lazy-loading class). Or set "enabled": false for it in ${CONFIG_FILE}.`;
+  if (tag === "css" || tag === "link") return `Host these files on your own site (for Google Fonts: Fontsource, or download them). ${accept}`;
+  if (tag === "img") return `An image cannot wait for consent: remove it (the script version records the same visit), or add it from consentScan.whenAllowed("...", ...). ${accept}`;
+  return `Load it from your own site, or add it from consentScan.whenAllowed("...", ...). ${accept}`;
+}
+
 export function check(args: string[], cwd: string, out: Out): number {
   if (!existsSync(join(cwd, CONFIG_FILE))) {
     out.error(`consent-scan: no ${CONFIG_FILE} in ${cwd}. Create it once with "npx consent-scan init", then run "npm run consent:build" and commit both.`);
     return 1;
   }
-  const { cfg, result } = read(args, cwd);
+  const { cfg, dir, result } = read(args, cwd);
+  if (!walk(dir).length) {
+    out.error(`consent-scan: no HTML pages in ${dir}, so there is nothing to check. Build the site first, or set buildDir in ${CONFIG_FILE} to the folder with the built pages.`);
+    return 1;
+  }
   let bad = 0;
   for (const u of result.unclassified) { out.error(`consent-scan: unclassified third-party host ${u.host} (${u.items[0]?.tag} in ${u.items[0]?.file}). Add it to "hosts" or "ignore" in ${CONFIG_FILE}.`); bad++; }
   if (result.images.length) out.log(`consent-scan: note: ${result.images.length} host(s) only serve images (${result.images.map((i) => i.host).join(", ")}). They see the visitor IP address but set no cookies. Set "imageHosts": "fail" in ${CONFIG_FILE} to treat them as unknown.`);
@@ -52,7 +66,7 @@ export function check(args: string[], cwd: string, out: Out): number {
   const where = (files: string[]) => { const u = [...new Set(files)]; return u.length > 1 ? `on ${u.length} pages, e.g. ${u[0]}` : `in ${u[0]}`; };
   for (const g of groupBy(result.unblocked, (b) => b.service.id + b.item.tag).values()) {
     const b = g[0]!;
-    out.error(`consent-scan: ${b.service.name} loads before consent (${b.item.tag} ${where(g.map((x) => x.item.file))}). Block it until consent: scripts need type="text/plain" data-category="...", iframes need data-src instead of src. Or set "enabled": false for it in ${CONFIG_FILE}.`);
+    out.error(`consent-scan: ${b.service.name} loads before consent (${b.item.tag} ${where(g.map((x) => x.item.file))}). ${howToBlock(b.item.tag, b.service.id)}`);
     bad++;
   }
   for (const g of groupBy(result.mismatched, (m) => m.service.id + m.item.categories.join()).values()) {
@@ -60,10 +74,12 @@ export function check(args: string[], cwd: string, out: Out): number {
     out.error(`consent-scan: ${m.service.name} is listed as "${m.category}" but waits for "${m.item.categories.join(", ")}" consent (${m.item.tag} ${where(g.map((x) => x.item.file))}). Use the same category in the page, or change it under "services" in ${CONFIG_FILE}.`);
     bad++;
   }
-  if (!bad && !manifestIsCurrent(result, cfg, cwd)) {
-    out.error(`consent-scan: ${cfg.outDir}/ is missing or out of date (the site now loads different services). Run "npm run consent:build" and commit ${cfg.outDir}/.`);
+  const state = bad ? "current" : outputState(result, cfg, cwd);
+  if (state === "stale") {
+    out.error(`consent-scan: ${cfg.outDir}/ is missing or out of date (the site now loads different services, or a language is new). Run "npm run consent:build" and commit ${cfg.outDir}/.`);
     bad++;
   }
+  if (state === "differs") out.log(`consent-scan: note: ${cfg.outDir}/ was generated with other settings or another version. Run "npm run consent:build" to refresh the banner and the policy.`);
   if (result.externalBlocking) out.log(`consent-scan: note: blocking is done by ${result.externalBlocking} in the browser. It cannot be verified in the static HTML, so "loads before consent" is not reported. Set "blocking": "manual" in ${CONFIG_FILE} to check the markup instead.`);
   const nec = result.services.filter((s) => s.category === "necessary").length;
   const waiting = result.services.length - nec;

@@ -3,6 +3,29 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-22
+
+`check` sees more, so a build that was green can now report something that was already loading without consent.
+
+### Fixed
+- **Stylesheets**: `scan`, `check` and `migrate` find what CSS loads (`@import`, `@font-face`, in files and in `<style>`), most often Google Fonts.
+- **Tags**: `<object data>`, `srcset`, `poster` and `<iframe srcdoc>` are read. A `data-src` that a lazy-loading library would load by itself (`lazyload`, `lozad`, any image) no longer counts as waiting for consent.
+- **Right service, right category**: Google Ads tags (`gtag/js?id=AW-...`) are marketing, not Google Analytics; Facebook's SDK for posts and plugins is not the Meta Pixel; text such as `IMG-1234567` is not a Google Analytics id. The generated head snippet no longer keeps Google Analytics in the policy after you remove it.
+- **Banner on sites that change pages without a reload** (Astro `<ClientRouter />`, Turbo): the banner and the cookie button stay, and settings buttons that are added later (SPA routes, embed notices) work.
+- **Languages**: the cookie button, the embed notice and the consent id use the visitor's language, not always the first one.
+- `check` fails when the build folder has no HTML pages (it used to say ok) or a policy language is missing, no longer fails only because a page was added, and notes when `consent/` was made with other settings.
+- `init` adds the check after an existing `postbuild` (it was silently left out) and creates files that are missing.
+- `runtime` blocks service workers and sees WebSockets, which hid requests from it, and does not visit `/page` and `/page/` twice.
+- Your own domain counts as yours with and without `www.`.
+- Astro: pages without `<head>` get the head snippet too.
+
+### Added
+- `"include": true` under `hosts`: lists a service that consent-scan does not know and that only JavaScript loads.
+- `check` says how to fix each kind of tag (script, iframe, image, stylesheet).
+
+### Upgrading
+Run `npm run build`, `npm run consent:build` and commit `consent/`: the banner fixes are in the generated `consent/init.js`.
+
 ## [0.5.2] - 2026-12-22
 
 ### Fixed

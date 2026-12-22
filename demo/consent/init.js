@@ -8,6 +8,11 @@ const LOG_ENDPOINT = "";
 const BANNER_VERSION = "a76147e7db5b";
 const w = window;
 
+// Our own texts, in the language the banner shows: the browser's, or else the first one.
+const TEXTS = {"en":{"settings":"Cookie settings","embed":"This content is provided by a third party. To view it, allow \"Embedded media\" in the cookie settings.","id":"Consent ID"},"it":{"settings":"Impostazioni cookie","embed":"Questo contenuto è fornito da terze parti. Per visualizzarlo, consenti \"Contenuti incorporati\" nelle impostazioni dei cookie.","id":"ID del consenso"}};
+const LANGUAGE = (navigator.languages || [navigator.language]).flatMap((l) => [l, l.slice(0, 2)]).find((l) => l in TEXTS) || Object.keys(TEXTS)[0];
+const text = TEXTS[LANGUAGE];
+
 // Tags that wait for consent. Inline scripts in <head> can register before this module has loaded:
 //   window.consentScan = window.consentScan || { q: [], whenAllowed(c, f) { this.q.push([c, f]); } };
 const waiting = [];
@@ -57,8 +62,6 @@ w.consentScan = {
 for (const [c, f] of early) whenAllowed(c, f);
 
 // Embeds: <iframe data-src="..." data-category="embedded-media"> gets its src only after consent.
-const PLACEHOLDER = "This content is provided by a third party. To view it, allow \"Embedded media\" in the cookie settings.";
-const SETTINGS_LABEL = "Cookie settings";
 function embeds() {
   document.querySelectorAll("iframe[data-src]:not([src])").forEach((f) => {
     const prev = f.previousElementSibling;
@@ -70,18 +73,44 @@ function embeds() {
       const box = document.createElement("div");
       box.className = "consent-scan-embed";
       const p = document.createElement("p");
-      p.textContent = PLACEHOLDER;
+      p.textContent = text.embed;
       const b = document.createElement("button");
-      b.type = "button"; b.setAttribute("data-cc", "show-preferencesModal"); b.textContent = SETTINGS_LABEL;
+      b.type = "button"; b.setAttribute("data-cc", "show-preferencesModal"); b.textContent = text.settings;
       box.append(p, b);
       f.before(box);
     }
   });
 }
 let embedTimer = 0;
-function scheduleEmbeds() { clearTimeout(embedTimer); embedTimer = setTimeout(embeds, 50); }
+function scheduleEmbeds() { clearTimeout(embedTimer); embedTimer = setTimeout(() => { keepBanner(); embeds(); }, 50); }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", embeds); else embeds();
 new MutationObserver(scheduleEmbeds).observe(document.documentElement, { childList: true, subtree: true });
+
+// Page changes without a reload (Astro ClientRouter, Turbo, ...) replace <body>: put the banner and the cookie button back.
+const root = document.documentElement;
+const OPEN = { consentModal: "show--consent", preferencesModal: "show--preferences" };
+const open = new Set();
+let banner = null, cookieButton = null;
+w.addEventListener("cc:onModalShow", (e) => { open.add(OPEN[e.detail.modalName]); keepBanner(); });
+w.addEventListener("cc:onModalHide", (e) => { open.delete(OPEN[e.detail.modalName]); });
+function keepBanner() {
+  banner = document.querySelector("#cc-main") || banner;
+  if (!document.body) return;
+  if (banner && !banner.isConnected) { document.body.appendChild(banner); root.classList.add(...open); }
+  if (cookieButton && !cookieButton.isConnected) document.body.appendChild(cookieButton);
+}
+document.addEventListener("astro:after-swap", keepBanner);
+
+// The banner library connects only the settings buttons that exist when it starts. This covers the ones added later.
+document.addEventListener("click", (e) => {
+  const b = e.target instanceof Element && e.target.closest('[data-cc="show-preferencesModal"], [data-cc="show-consentModal"]');
+  if (!b) return;
+  const preferences = b.getAttribute("data-cc") === "show-preferencesModal";
+  setTimeout(() => {
+    if (root.classList.contains(preferences ? OPEN.preferencesModal : OPEN.consentModal)) return;
+    if (preferences) CookieConsent.showPreferences(); else CookieConsent.show(true);
+  }, 0);
+});
 
 function onChoice() { applyConsentMode(); flush(); embeds(); }
 
@@ -95,7 +124,7 @@ function logConsent(action) {
       consentId: c.consentId, action, acceptType: p.acceptType,
       accepted: p.acceptedCategories, rejected: p.rejectedCategories,
       consentTimestamp: c.consentTimestamp, lastConsentTimestamp: c.lastConsentTimestamp,
-      revision: c.revision, bannerVersion: BANNER_VERSION, language: document.documentElement.lang || "", page: location.origin + location.pathname,
+      revision: c.revision, bannerVersion: BANNER_VERSION, language: LANGUAGE, page: location.origin + location.pathname,
     });
     const blob = new Blob([body], { type: "text/plain" }); // text/plain: no CORS preflight
     if (!(navigator.sendBeacon && navigator.sendBeacon(LOG_ENDPOINT, blob))) fetch(LOG_ENDPOINT, { method: "POST", body, keepalive: true, mode: "no-cors" });
@@ -119,7 +148,7 @@ if (LOG_ENDPOINT) {
     if (!id || !body || (e.detail && e.detail.modalName !== "preferencesModal")) return;
     let p = body.querySelector(".consent-scan-id");
     if (!p) { p = document.createElement("p"); p.className = "consent-scan-id"; body.appendChild(p); }
-    p.textContent = "Consent ID: " + id;
+    p.textContent = text.id + ": " + id;
   });
 }
 
@@ -127,8 +156,9 @@ if (FLOATING_BUTTON) {
   const add = () => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "consent-scan-fab"; b.setAttribute("data-cc", "show-preferencesModal");
-    b.setAttribute("aria-label", "Cookie settings"); b.textContent = "🍪";
+    b.setAttribute("aria-label", text.settings); b.textContent = "🍪";
     document.body.appendChild(b);
+    cookieButton = b;
   };
   if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
 }

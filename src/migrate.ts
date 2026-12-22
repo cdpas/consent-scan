@@ -8,7 +8,8 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { extname, relative, resolve } from "node:path";
 import { findInCode } from "./migrate/code.js";
-import { CODE, MARKUP, readText, sourceFiles } from "./migrate/files.js";
+import { findInCss } from "./migrate/css.js";
+import { CODE, MARKUP, STYLES, readText, sourceFiles } from "./migrate/files.js";
 import { applyFixes } from "./migrate/fix.js";
 import { findInMarkup } from "./migrate/markup.js";
 import { keepSharedScripts } from "./migrate/shared.js";
@@ -22,6 +23,7 @@ const byPlace = (a: Finding, b: Finding) => a.line - b.line || a.col - b.col;
 
 export function findInFile(file: string, text: string, cfg: Config): Finding[] {
   const ext = extname(file).toLowerCase();
+  if (STYLES.has(ext)) return findInCss(file, text, { start: 0, text }, cfg);
   const { findings, blocks } = MARKUP.has(ext) ? findInMarkup(file, ext, text, cfg)
     : { findings: [], blocks: CODE.has(ext) ? [{ start: 0, text }] : [] };
   return [...findings, ...blocks.flatMap((b) => findInCode(file, text, b, cfg))].sort(byPlace);

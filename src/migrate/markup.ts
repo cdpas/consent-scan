@@ -1,17 +1,15 @@
 /** Markup (HTML, components, templates): tags that load a service before consent. */
 import { classify } from "../classify.js";
-import { hostOf, toResource } from "../scan.js";
+import { LAZY_LIBRARY, TAG_RE, tagUrls, toResource } from "../scan.js";
 import { attrMap, blankHtmlComments, isDataScript, readTag } from "../tags.js";
 import { blank, lineCol } from "../text.js";
 import type { Category, Config, Result } from "../types.js";
+import { findInCss } from "./css.js";
 import { COMPONENTS } from "./files.js";
 import { HELD, blockIframe, blockScript } from "./fix.js";
 import { codeOnly, globalsOf } from "./js.js";
 import { categoryFor, serviceById } from "./services.js";
 import type { Block, Finding } from "./types.js";
-
-const TAG_RE = /<(script|iframe|img|link|source|embed|object|video|audio)(?=[\s/>])/gi;
-const LINK_RELS = /^(stylesheet|preload|prefetch|preconnect|dns-prefetch|modulepreload)$/i;
 
 /** Hugo shortcodes that render an iframe or script of a known service. */
 const SHORTCODES: Record<string, string> = { youtube: "youtube", vimeo: "vimeo", tweet: "x-embed", x: "x-embed", instagram: "instagram-embed" };
@@ -47,7 +45,7 @@ interface Tag {
 /** The URL a tag loads, including the attributes other consent managers use to hold it back. */
 function tagUrl(tag: string, a: Record<string, string>): string {
   const held = HELD.map((k) => a[k]).find(Boolean);
-  return held || a["src"] || a["data-src"] || (tag === "link" ? a["href"] ?? "" : "");
+  return held || tagUrls(tag, a)[0] || "";
 }
 
 /** Code blocks of single-file components: Vue/Svelte <script> without src, Astro <script> without is:inline. */
@@ -73,7 +71,7 @@ function inCodeString(ext: string, s: string, i: number, open: string): boolean 
 
 /** The functions a tracker snippet creates (fbq, gtag, ...), known from the "name(" fingerprints. */
 function trackerCalls(ids: string[]): string[] {
-  return ids.flatMap((id) => serviceById(id)?.fingerprints ?? []).map((f) => /^([A-Za-z_$][\w$]*)\($/.exec(f)?.[1] ?? "").filter(Boolean);
+  return ids.flatMap((id) => [...(serviceById(id)?.calls ?? []), ...(serviceById(id)?.fingerprints ?? []).map((f) => /^([A-Za-z_$][\w$]*)\($/.exec(f)?.[1] ?? "")]).filter(Boolean);
 }
 
 /** Blanks out what is not markup (comments, Markdown code samples, frontmatter), keeping every offset. */
@@ -95,7 +93,8 @@ export function findInMarkup(file: string, ext: string, text: string, cfg: Confi
     for (const [a, b] of ranges) js = js.slice(0, a) + blank(js.slice(a, b)) + js.slice(b);
     blocks.push({ start: 0, text: js });
   }
-  return { findings: [...tags.flatMap((t) => checkTag(t, text, cfg)), ...policyLinks(file, s), ...shortcodes(file, ext, s, cfg)], blocks };
+  const styles = [...s.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style/gi)].flatMap((m) => findInCss(file, text, { start: m.index + m[0].indexOf(">") + 1, text: m[1]! }, cfg));
+  return { findings: [...tags.flatMap((t) => checkTag(t, text, cfg)), ...styles, ...policyLinks(file, s), ...shortcodes(file, ext, s, cfg)], blocks };
 }
 
 function readTags(file: string, ext: string, s: string, text: string): { tags: Tag[]; blocks: Block[]; ranges: [number, number][] } {
@@ -126,7 +125,6 @@ function readTags(file: string, ext: string, s: string, text: string): { tags: T
       if (inline && closeAt > 0) re.lastIndex = closeAt;
     }
     const url = tagUrl(name, attrs);
-    if (name === "link" && !LINK_RELS.test((attrs["rel"] || "").split(/\s+/)[0] ?? "")) continue;
     if (!url && !inline) continue;
     ranges.push([start, closeAt > 0 ? closeAt : end]);
     const open = text.slice(start, end);
@@ -149,7 +147,7 @@ function checkTag(t: Tag, text: string, cfg: Config): Finding[] {
   const drafts = [
     ...oldManagers(t, r),
     ...(t.name === "script" && !t.component ? scriptFindings(t, r, from) : r.unblocked.map((u) => otherTag(t, u.service.name, categoryOf(r, u.service.id), from))),
-    ...unknownHosts(t, r, cfg),
+    ...unknownHosts(t, r),
   ];
   if (!drafts.length) return [];
   const at = { file: t.file, ...lineCol(text, t.start), start: t.start, end: t.end };
@@ -207,6 +205,8 @@ function otherTag(t: Tag, service: string, category: Category, from: string): Dr
     message: `${service} is loaded by the <${t.written}> component before consent${from}. Render it only after consent (e.g. from state set in consentScan.whenAllowed("${category}", ...)), or use a plain <script type="text/plain" data-category="${category}"> in the document head.` };
   if (t.name === "iframe" && t.noscript) return { ...base, kind: "pixel",
     message: `${service} iframe inside <noscript> loads without JavaScript, so it can never wait for consent. Remove it.` };
+  if (t.name === "iframe" && !t.attrs["src"] && t.attrs["data-src"] && LAZY_LIBRARY.test(t.attrs["class"] || "")) return { ...base, kind: "iframe",
+    message: `${service} iframe has data-src, but also the class of a lazy-loading library, which loads it without consent. Remove that class: the banner loads the iframe after "${category}" is accepted.` };
   if (t.name === "iframe") {
     const after = blockIframe(t.open);
     if (after !== t.open && category === "embedded-media") return { ...base, kind: "iframe", before: t.open, after, fixable: true, // no new quotes, so also safe inside a string
@@ -222,10 +222,9 @@ function otherTag(t: Tag, service: string, category: Category, from: string): Dr
     message: `${service} ${t.name} loads before consent. Load it from your own site, or add it from a script that waits with consentScan.whenAllowed("${category}", ...).` };
 }
 
-function unknownHosts(t: Tag, r: Result, cfg: Config): Draft[] {
-  const siteHost = hostOf(cfg.siteUrl || "");
+function unknownHosts(t: Tag, r: Result): Draft[] {
   return r.unclassified
-    .filter((u) => u.host !== siteHost && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(u.host)) // not a URL built in code
+    .filter((u) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(u.host)) // not a URL built in code
     .map((u) => ({ kind: "unknown-host", service: u.host,
       message: `${t.name} from ${u.host}, which consent-scan does not know. If it sets cookies or tracks, classify it under "hosts" in consent.config.json and block it like the others; if not, add it to "ignore".` }));
 }

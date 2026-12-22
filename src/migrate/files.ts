@@ -6,6 +6,7 @@ import type { MigrateOptions } from "./types.js";
 
 export const MARKUP = new Set([".html", ".htm", ".astro", ".vue", ".svelte", ".jsx", ".tsx", ".md", ".mdx", ".njk", ".liquid", ".hbs", ".handlebars", ".php", ".erb", ".twig", ".ejs", ".cshtml"]);
 export const CODE = new Set([".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx"]);
+export const STYLES = new Set([".css", ".scss", ".sass", ".less", ".pcss"]);
 /** Files where a tag can be a component (<Script>) or close itself (<script ... />). */
 export const COMPONENTS = new Set([".jsx", ".tsx", ".astro", ".vue", ".svelte", ".mdx"]);
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "_site", "coverage", "vendor", "bower_components"]);
@@ -30,7 +31,7 @@ export function sourceFiles(cwd: string, cfg: Config, opts: MigrateOptions = {})
       return;
     }
     const ext = extname(name).toLowerCase();
-    if (!(MARKUP.has(ext) || CODE.has(ext)) || /\.min\.js$|\.d\.ts$/.test(name) || st.size > 2_000_000) return;
+    if (!(MARKUP.has(ext) || CODE.has(ext) || STYLES.has(ext)) || /\.min\.(?:js|css)$|\.d\.ts$/.test(name) || st.size > 2_000_000) return;
     if (/\.(test|spec|e2e|cy)\.[cm]?[jt]sx?$/.test(name) || /^(readme|changelog|contributing|license|code_of_conduct|security)\b/i.test(name)) return;
     out.push(p);
   };

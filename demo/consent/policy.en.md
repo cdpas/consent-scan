@@ -11,4 +11,4 @@ Controller: Brightloom Studio, 12 Harbour Lane, Lisbon. Contact: privacy@brightl
 | Marketing | [Meta Pixel](https://www.facebook.com/privacy/policy/) | Meta Platforms Ireland Ltd | measures ad conversions and builds audiences for Facebook and Instagram ads | _fbp (90 days), lu (2 years), xs (90 days), c_user (90 days), m_user (90 days), and 21 more |
 | Embedded media | [YouTube video](https://policies.google.com/privacy) | Google LLC | plays embedded videos | VISITOR_INFO1_LIVE (6 months), YSC (session), GPS (1 day), PREF (10 years), DEVICE_INFO (179 days), and 3 more |
 
-_Generated on 2026-12-17 by consent-scan from the site content. Review it before publishing._
+_Generated on 2026-12-22 by consent-scan from the site content. Review it before publishing._

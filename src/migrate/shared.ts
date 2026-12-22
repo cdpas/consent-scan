@@ -5,7 +5,7 @@
 import { extname } from "node:path";
 import { attrMap, blankHtmlComments, isDataScript, readTag } from "../tags.js";
 import { lineCol } from "../text.js";
-import { CODE } from "./files.js";
+import { CODE, STYLES } from "./files.js";
 import { codeOnly, unguardedUse } from "./js.js";
 import type { Finding } from "./types.js";
 
@@ -16,6 +16,7 @@ const isPage = (file: string, text: string) => /\.html?$/i.test(file) && /<html\
 /** The parts of a file that run in the browser and could use a global of an inline script. */
 function browserCode(file: string, text: string): Region[] {
   const ext = extname(file).toLowerCase();
+  if (STYLES.has(ext)) return [];
   if (CODE.has(ext)) return [{ file, start: 0, code: codeOnly(text), waits: [] }];
   const s = blankHtmlComments(text);
   const page = isPage(file, text);

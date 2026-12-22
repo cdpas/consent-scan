@@ -23,11 +23,11 @@ export function init(cwd: string, out: Out): number {
     sc["consent:build"] ||= "consent-scan generate";
     sc["consent:update"] ||= "consent-scan update-db";
     // Astro: the integration runs the check after "astro build" (see the hint below)
-    if (!astro) sc[hook] ||= "consent-scan check";
+    if (!astro && !sc[hook]?.includes("consent-scan")) sc[hook] = sc[hook] ? `${sc[hook]} && consent-scan check` : "consent-scan check";
     writeFileSync(pj, JSON.stringify(j, null, 2) + "\n");
   }
   const cfg = loadConfig(cwd);
-  if (!existsSync(join(cwd, cfg.outDir, "banner.config.js"))) writeOutputs(classify([], cfg), cfg, cwd); // starter files, so imports work before the first scan
+  writeOutputs(classify([], cfg), cfg, cwd, true); // starter files, so imports work before the first scan
   out.log(`${hadConfig ? "Kept your" : "Created"} ${CONFIG_FILE}${hadConfig ? "" : " (edit siteUrl and controller)"}, starter files in ${cfg.outDir}/, scripts in package.json${astro ? "" : ` (check runs as "${hook}")`}.`);
   if (astro) out.log(`Astro: add the integration to astro.config.mjs. It puts the banner on every page and runs the check after each build:\n  import consentScan from "consent-scan/astro";\n  export default defineConfig({ integrations: [consentScan()] });`);
   return 0;

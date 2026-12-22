@@ -6,12 +6,14 @@ import { join } from "node:path";
 import { main } from "../src/cli.js";
 import { option } from "../src/commands/args.js";
 import { buildFolder } from "../src/commands/folder.js";
-import { serviceForUrl } from "../src/classify.js";
+import { SERVICES, classify, serviceForUrl } from "../src/classify.js";
 import { CONFIG_FILE, DEFAULT_CONFIG, loadConfig } from "../src/config.js";
+import { outputs } from "../src/generate.js";
 import { findInFile } from "../src/migrate.js";
+import { PKG_ROOT } from "../src/paths.js";
 import { analyze } from "../src/runtime/analyze.js";
 import { serve } from "../src/runtime/serve.js";
-import { scanHtml } from "../src/scan.js";
+import { scanDir, scanHtml } from "../src/scan.js";
 
 const temp = () => mkdtempSync(join(tmpdir(), "cs-rob-"));
 const nothing = { requests: [], cookies: [] };
@@ -76,4 +78,100 @@ test("check accepts generated files with Windows line endings; a broken config n
   assert.equal(await main(["check"], d, out), 0);
   writeFileSync(join(d, CONFIG_FILE), "{ oops");
   assert.throws(() => loadConfig(d), /consent\.config\.json is not valid JSON/);
+});
+
+const cfg = { ...DEFAULT_CONFIG, siteUrl: "https://www.mysite.test" };
+const scan = (html: string, c = cfg) => classify(scanHtml(html, "x.html"), c);
+const services = (html: string) => scan(html).services.map((s) => s.service.id).sort();
+const unblocked = (html: string) => scan(html).unblocked.map((u) => u.service.id);
+
+test("scan finds what loads without a script or iframe address: styles, object, srcset, srcdoc, lazy-loading libraries", () => {
+  assert.deepEqual(unblocked('<style>/* @import url(https://static.hotjar.com/a) */ @import url("https://fonts.googleapis.com/css2?family=X");</style>'), ["google-fonts"]);
+  assert.deepEqual(unblocked('<object data="https://www.youtube.com/embed/x"></object>'), ["youtube"]);
+  assert.deepEqual(scan('<img srcset="https://a.pics.test/1.jpg 1x, https://b.pics.test/2.jpg 2x">').images.map((i) => i.host), ["a.pics.test", "b.pics.test"]);
+  assert.deepEqual(unblocked('<iframe srcdoc="&lt;script src=&quot;https://static.hotjar.com/a.js&quot;&gt;&lt;/script&gt;"></iframe>'), ["hotjar"]);
+  assert.deepEqual(unblocked('<img class="lazyload" data-src="https://www.facebook.com/tr?id=1">'), ["meta-pixel"]);
+  assert.deepEqual(unblocked('<iframe class="x lazyload" data-src="https://www.youtube.com/embed/x"></iframe>'), ["youtube"]);
+  assert.deepEqual(unblocked('<iframe class="video" data-src="https://www.youtube.com/embed/x"></iframe>'), []);
+});
+
+test("stylesheets of the build: fonts need a decision, pictures are only a note", () => {
+  const d = temp();
+  writeFileSync(join(d, "index.html"), '<link rel="stylesheet" href="/a.css">');
+  writeFileSync(join(d, "a.css"), '@font-face { src: url(https://fonts.gstatic.com/s/x) } .a { background: url("https://pics.test/a.png") }');
+  const r = classify(scanDir(d), cfg);
+  assert.deepEqual([r.unblocked.map((u) => u.service.id), r.images.map((i) => i.host), r.unclassified], [["google-fonts"], ["pics.test"], []]);
+  const [f] = findInFile("src/app.scss", '// @import "https://static.hotjar.com/a";\n@import "https://fonts.googleapis.com/css?family=X";\n@import "https://fonts.googleapis.com/css?family=Y";', cfg);
+  assert.deepEqual([f?.line, f?.kind, f?.service], [2, "font", "Google Fonts"]);
+});
+
+test("services are told apart: Google Ads from Analytics, Facebook's SDK from the pixel, words from ids", () => {
+  const ads = '<script async src="https://www.googletagmanager.com/gtag/js?id=AW-123456789"></script><script>function gtag(){dataLayer.push(arguments)}gtag("config","AW-123456789")</script>';
+  assert.deepEqual(services(ads), ["google-ads"]);
+  assert.equal(serviceForUrl("https://www.googletagmanager.com/gtag/js?l=dl&id=G-ABC123")?.id, "ga4");
+  for (const sdk of ["https://connect.facebook.net/en_US/sdk.js", "//connect.facebook.net/it_IT/sdk.js#xfbml=1", "//connect.facebook.net/el_GR/all.js"]) {
+    assert.deepEqual(services(`<script src="${sdk}"></script>`), ["facebook-embed"]);
+    assert.deepEqual(services(`<script>s.src="${sdk}"</script>`), ["facebook-embed"]);
+  }
+  assert.deepEqual(services('<script>s.src="https://connect.facebook.net/en_US/fbevents.js"</script>'), ["meta-pixel"]);
+  assert.deepEqual(services('<script>const photo = "IMG-1234567.jpg"; xhj(1)</script>'), []);
+});
+
+test("the generated head snippet is not a Google service, so removing Google Analytics removes it from the policy", () => {
+  const ga = scan('<script src="https://www.googletagmanager.com/gtag/js?id=G-ABC1234"></script>');
+  assert.deepEqual(services(outputs(ga, cfg, ".")["head.html"]!), []);
+});
+
+test("the site's own domain counts with and without www, and with subdomains", () => {
+  assert.deepEqual(scan('<script src="https://mysite.test/a.js"></script><script src="https://static.mysite.test/b.js"></script>').unclassified, []);
+  assert.equal(scan('<script src="https://notmysite.test/a.js"></script>').unclassified.length, 1);
+});
+
+test("hosts can be included although the static scan cannot see them", () => {
+  const r = classify([], { ...cfg, hosts: { "chat.acme.test": { name: "Acme chat", category: "preferences", include: true }, "x.test": { category: "marketing" } } });
+  assert.deepEqual(r.services.map((s) => s.service.name), ["Acme chat"]);
+});
+
+test("check: fails without pages or without a policy per language, does not fail for a new page, notes other settings", async () => {
+  const d = temp();
+  const log: string[] = [];
+  const out = { log: (s: string) => { log.push(s); }, error: (s: string) => { log.push(s); } };
+  mkdirSync(join(d, "dist"));
+  await main(["init"], d, out);
+  assert.equal(await main(["check"], d, out), 1);
+  assert.match(log.at(-1)!, /no HTML pages/);
+  const page = '<script type="text/plain" data-category="analytics" src="https://static.hotjar.com/x.js"></script>';
+  writeFileSync(join(d, "dist", "index.html"), page);
+  await main(["generate"], d, out);
+  writeFileSync(join(d, "dist", "new.html"), page);
+  log.length = 0;
+  assert.equal(await main(["check"], d, out), 0);
+  assert.equal(log.length, 1);
+  const config = JSON.parse(readFileSync(join(d, CONFIG_FILE), "utf8"));
+  writeFileSync(join(d, CONFIG_FILE), JSON.stringify({ ...config, floatingButton: false }));
+  assert.equal(await main(["check"], d, out), 0);
+  assert.ok(log.some((l) => /other settings/.test(l)));
+  writeFileSync(join(d, CONFIG_FILE), JSON.stringify({ ...config, languages: ["en", "it"] }));
+  assert.equal(await main(["check"], d, out), 1);
+});
+
+test("init adds the check after an existing postbuild", async () => {
+  const d = temp();
+  writeFileSync(join(d, "package.json"), JSON.stringify({ scripts: { postbuild: "cp a b" } }));
+  for (let i = 0; i < 2; i++) await main(["init"], d, { log() {}, error() {} });
+  assert.equal(JSON.parse(readFileSync(join(d, "package.json"), "utf8")).scripts.postbuild, "cp a b && consent-scan check");
+});
+
+test("init adds files that are missing and keeps the others", async () => {
+  const d = temp();
+  mkdirSync(join(d, "consent"));
+  writeFileSync(join(d, "consent", "banner.config.js"), "mine");
+  await main(["init"], d, { log() {}, error() {} });
+  assert.equal(readFileSync(join(d, "consent", "banner.config.js"), "utf8"), "mine");
+  assert.match(readFileSync(join(d, "consent", "init.js"), "utf8"), /CookieConsent\.run/);
+});
+
+test("the docs give the real number of services", () => {
+  for (const f of ["README.md", "demo/index.html"])
+    for (const [, n] of readFileSync(join(PKG_ROOT, f), "utf8").matchAll(/(\d+) (?:known )?services\b/g)) assert.equal(Number(n), SERVICES.length, f);
 });

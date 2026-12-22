@@ -1,9 +1,9 @@
 /** `consent-scan runtime`: loads the pages in a browser and records what happens before, after accept and after reject. */
 import { existsSync } from "node:fs";
 import { relative } from "node:path";
-import { analyze, isOwnHost, serviceOf, type Observation, type RuntimeFindings } from "./runtime/analyze.js";
+import { analyze, serviceOf, type Observation, type RuntimeFindings } from "./runtime/analyze.js";
 import { serve } from "./runtime/serve.js";
-import { hostOf, walk } from "./scan.js";
+import { hostOf, isOwnHost, walk } from "./scan.js";
 import { slashes } from "./text.js";
 import type { Config } from "./types.js";
 
@@ -36,14 +36,14 @@ async function launch(pw: any): Promise<any> {
 
 /** Runs one page through the three scenarios. External requests are recorded and blocked unless allowNetwork. */
 async function observe(browser: any, base: string, path: string, action: "none" | "accept" | "reject", cfg: Config, opt: RuntimeOptions, firstParty: string[] = []): Promise<Observation> {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" }); // a service worker would hide requests from us
   // Banner libraries hide the banner from automated browsers by default; present as a normal one.
   await ctx.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
   const page = await ctx.newPage();
   const requests: string[] = [];
   const images: string[] = [];
   const siteHost = hostOf(base);
-  const own = (h: string) => h === siteHost || isOwnHost(h, firstParty);
+  const own = (h: string) => h === siteHost || firstParty.some((f) => isOwnHost(h, f));
   await page.route("**/*", (route: any) => {
     const url: string = route.request().url();
     if (/^https?:/i.test(url)) {
@@ -58,6 +58,10 @@ async function observe(browser: any, base: string, path: string, action: "none" 
       }
     }
     return route.continue();
+  });
+  page.on("websocket", (ws: any) => { // chat widgets, live analytics
+    const url = String(ws.url()).replace(/^ws/i, "http");
+    if (!own(hostOf(url))) requests.push(url);
   });
   // The site's own scripts and styles that do not load: the page is not running as it does online.
   const missing: string[] = [];
@@ -108,8 +112,9 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
     const out: PageResult[] = [];
     while (queue.length && out.length < (fixed.length || max)) {
       const p = queue.shift()!;
-      if (done.has(p)) continue;
-      done.add(p);
+      const page = p.replace(/(?<=.)\/$/, ""); // "/about" and "/about/" are one page
+      if (done.has(page)) continue;
+      done.add(page);
       opt.log?.(`  ${p}`);
       const before = await observe(browser, srv.url, p, "none", cfg, opt, firstParty);
       const accepted = await observe(browser, srv.url, p, "accept", cfg, opt, firstParty);
@@ -117,7 +122,7 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
       // No banner: what loads without any choice is all there is.
       const rejected = banner ? await observe(browser, srv.url, p, "reject", cfg, opt, firstParty) : before;
       out.push({ path: p, banner, waitingCategories: before.waitingCategories ?? [], missing: before.missing ?? [], imageHosts: [...new Set([...(before.images ?? []), ...(accepted.images ?? [])])], findings: analyze(before, banner ? accepted : before, rejected, firstParty, { ...cfg, necessaryStorage: cfg.runtime.necessaryStorage }) });
-      if (!fixed.length) for (const l of before.links ?? []) if (!done.has(l) && !/\.(?!html?$)[a-z0-9]{1,5}$/i.test(l)) queue.push(l);
+      if (!fixed.length) for (const l of before.links ?? []) if (!/\.(?!html?$)[a-z0-9]{1,5}$/i.test(l)) queue.push(l);
     }
     return out;
   } finally {

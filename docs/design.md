@@ -25,11 +25,11 @@ build output folder, so it is framework independent (Astro, Nuxt, Vite, Next sta
 | Where | What |
 |---|---|
 | `src/cli.ts`, `src/commands/` | The commands: options and printed text only |
-| `src/scan.ts`, `src/tags.ts` | Reads built HTML; reads and edits one opening tag |
+| `src/scan.ts`, `src/tags.ts`, `src/css.ts` | Reads the built HTML and CSS; reads and edits one opening tag |
 | `src/classify.ts` | Which service a tag or address belongs to, and whether it waits for consent |
 | `src/generate.ts`, `src/banner.ts`, `src/policy.ts` | Writes `consent/`: banner files and cookie policy |
 | `src/ocdb.ts` | Open Cookie Database (`update-db`) |
-| `src/migrate.ts`, `src/migrate/` | Finds and changes places in source files: markup, JavaScript, shared code, fixes |
+| `src/migrate.ts`, `src/migrate/` | Finds and changes places in source files: markup, JavaScript, stylesheets, shared code, fixes |
 | `src/runtime.ts`, `src/runtime/` | Browser scan: page scenarios, their analysis, the local server |
 | `src/astro.ts`, `src/astro-middleware.ts` | Astro integration |
 | `data/services.json` | Services: domains, fingerprints, cookies, category. Most additions only need this file |

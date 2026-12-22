@@ -11,6 +11,9 @@ export default {
       "autoClear": {
         "cookies": [
           {
+            "name": "_fbp"
+          },
+          {
             "name": "lu"
           },
           {
@@ -56,7 +59,34 @@ export default {
             "name": "fr"
           },
           {
-            "name": "… and 11 more"
+            "name": "oo"
+          },
+          {
+            "name": "ddid"
+          },
+          {
+            "name": "locale"
+          },
+          {
+            "name": "_fbc"
+          },
+          {
+            "name": "js_ver"
+          },
+          {
+            "name": "rc"
+          },
+          {
+            "name": "campaign_click_url"
+          },
+          {
+            "name": "wd"
+          },
+          {
+            "name": "usida"
+          },
+          {
+            "name": "presence"
           }
         ]
       }
@@ -87,12 +117,40 @@ export default {
             {
               "title": "Necessary",
               "description": "Needed for the site to work and to keep it secure. No consent is required.",
-              "linkedCategory": "necessary"
+              "linkedCategory": "necessary",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "Cookie consent (this website)",
+                    "purpose": "remembers your cookie choices",
+                    "cookies": "cc_cookie (6 months)"
+                  }
+                ]
+              }
             },
             {
               "title": "Marketing",
               "description": "Measure advertising and show you relevant ads.",
-              "linkedCategory": "marketing"
+              "linkedCategory": "marketing",
+              "cookieTable": {
+                "headers": {
+                  "service": "Service",
+                  "purpose": "Purpose",
+                  "cookies": "Cookies (duration)"
+                },
+                "body": [
+                  {
+                    "service": "Meta Pixel (Meta Platforms Ireland Ltd)",
+                    "purpose": "measures ad conversions and builds audiences for Facebook and Instagram ads",
+                    "cookies": "_fbp (90 days), lu (2 years), xs (90 days), c_user (90 days), m_user (90 days), pl (90 days), dbln (2 years), aks (30 days), aksb (30 minutes), sfau (1 day), ick (2 years), csm (90 days), s (90 days), datr (2 years), sb (2 years), and 11 more"
+                  }
+                ]
+              }
             }
           ]
         }

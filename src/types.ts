@@ -7,8 +7,12 @@ export interface Service {
   name: string;
   provider: string;
   category: Category;
+  /** Parts of an address ("host/path"). "*" is any text without "/", and only an entry with "?" looks at the query. */
   domains: string[];
+  /** Regular expressions for the text of inline scripts; "name(" means a call of that function. */
   fingerprints: string[];
+  /** Functions the service's snippet creates, when no fingerprint names them. */
+  calls?: string[];
   cookies: CookieInfo[];
   purpose: string;
   policyUrl: string;
@@ -19,6 +23,7 @@ export interface Service {
 
 export interface Resource {
   file: string;
+  /** The tag, or "css" for something a stylesheet loads. */
   tag: string;
   url: string;
   inline: string;
@@ -28,7 +33,7 @@ export interface Resource {
   categories: string[];
 }
 
-export interface HostInfo { name?: string; provider?: string; category: Category; purpose?: string; policyUrl?: string; cookies?: CookieInfo[] }
+export interface HostInfo { name?: string; provider?: string; category: Category; purpose?: string; policyUrl?: string; cookies?: CookieInfo[]; /** List it even if the static scan cannot see it (loaded by JavaScript). */ include?: boolean }
 
 export interface ServiceOverride { category?: Category; enabled?: boolean; purpose?: string; /** Who runs it on this site, e.g. your own organisation for self-hosted Matomo. */ provider?: string; /** List the service even if the static scan cannot see it (loaded by JavaScript, found by the runtime scan). */ include?: boolean }
 

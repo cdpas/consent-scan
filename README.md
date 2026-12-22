@@ -5,7 +5,7 @@
 **A free, local alternative to iubenda and Cookiebot for static sites and SPAs.** [Website and docs](https://cdpas.github.io/consent-scan/) · [Live demo](https://cdpas.github.io/consent-scan/demo/) · [npm](https://www.npmjs.com/package/consent-scan)
 
 Build-time consent scanner for frontend projects. It reads your **built site**, finds every
-third-party script, iframe, pixel and font, and keeps three things in sync with it:
+third-party script, iframe, pixel and font (also in stylesheets), and keeps three things in sync with it:
 
 1. the **banner config** for [vanilla-cookieconsent](https://github.com/orestbida/cookieconsent) v3 (one switch per category, and under each one a table of its services, their purpose and their cookies with durations),
 2. the **cookie table / privacy-policy section** (what each service is, who runs it, which cookies, how long),
@@ -63,7 +63,8 @@ npx consent-scan init
 ```
 
 `postbuild` runs automatically after `npm run build`, so the check is part of your normal build and
-of any CI pipeline that runs `npm run build`. Open `consent.config.json` and set at least:
+of any CI pipeline that runs `npm run build` (an existing `postbuild` is kept, the check is added after it).
+Yarn 2+ does not run `post...` scripts: put the check in `build` itself, `"build": "<your build> && consent-scan check"`. Open `consent.config.json` and set at least:
 
 ```json
 {
@@ -78,23 +79,26 @@ leave it empty, those folders are tried in that order.
 
 ## 2. Connect it to the cookie banner
 
-Run `npm run build`, then `npm run consent:build`. This writes `consent/banner.config.js`.
-Hand that config to vanilla-cookieconsent:
+Run `npm run build`, then `npm run consent:build`. This writes the `consent/` folder. Load it on every page:
 
 ```js
 // e.g. src/consent.js (loaded on every page)
-import * as CookieConsent from "vanilla-cookieconsent";
 import "vanilla-cookieconsent/dist/cookieconsent.css";
-import config from "../consent/banner.config.js";
-
-CookieConsent.run(config);
+import "../consent/theme.css";
+import "../consent/init.js";   // starts the banner, loads embeds and delayed tags after consent
 ```
+
+With Google tags, `consent/head.html` must also be the first thing in `<head>`: see [the simple way](#the-simple-way-consentinitjs-banner-consent-mode-delayed-tags-embeds).
+Using Astro? [One line in `astro.config.mjs`](#astro-one-line-in-astroconfigmjs) does all of this.
 
 Add a link so visitors can change their choice later (put it in your footer or on the policy page):
 
 ```html
 <button type="button" data-cc="show-preferencesModal">Cookie settings</button>
 ```
+
+Prefer to start vanilla-cookieconsent yourself? `import config from "../consent/banner.config.js"` and `CookieConsent.run(config)`.
+You then also handle embeds, delayed tags, Consent Mode and settings buttons that are added after the page has loaded.
 
 The generated config contains only the categories your site really uses, the texts from the
 language file, a table under each category listing its services, purposes and cookies (so visitors
@@ -118,8 +122,8 @@ in your HTML. `consent-scan check` tells you exactly which ones are missing:
 </script>
 ```
 
-Embeds (YouTube, Maps, ...) use `data-src` instead of `src`, and a tiny script sets `src` after
-consent (or use [iframemanager](https://github.com/orestbida/iframemanager), same author):
+Embeds (YouTube, Maps, ...) use `data-src` instead of `src`; `consent/init.js` sets `src` after consent. Do not give them
+the class of a lazy-loading library (`lazyload`, `lozad`), which would load them without asking:
 
 ```html
 <iframe data-src="https://www.youtube.com/embed/VIDEO_ID" title="Video"></iframe>
@@ -203,7 +207,8 @@ A developer adds a Meta Pixel:
 3. `npm run build && npm run consent:build` regenerates `consent/` (banner config, cookie table, policy).
 4. They commit the code change **and** the `consent/` folder. The next build and the CI are green.
 
-If the build says `consent/ is missing or out of date`, step 3 is all you need.
+If the build says `consent/ is missing or out of date`, step 3 is all you need. New pages alone never cause it, only
+other services, cookies or languages. After a change of texts or colours, `check` prints a note to run step 3.
 
 ### In CI (GitHub Actions)
 
@@ -286,8 +291,8 @@ button and sets `src` once "embedded-media" is accepted (also for iframes added 
 (all variables: https://cookieconsent.orestbida.com/advanced/ui-customization.html). Other options: `"floatingButton": false`,
 `"googleConsentMode": false`, `"imageHosts": "fail"` (treat unknown image-only hosts as unknown; default is a warning).
 
-Things this does **not** do (iubenda does): a server-side consent log (proof of consent), automatic legal text for the whole
-privacy policy (only the cookie/service part is generated), and TCF for ad networks.
+Things this does **not** do (iubenda does): automatic legal text for the whole privacy policy (only the cookie/service part is
+generated), and TCF for ad networks. Proof of consent is optional and goes to your own endpoint: see [Consent log](#consent-log-optional).
 
 ## Astro: one line in `astro.config.mjs`
 
@@ -322,8 +327,8 @@ scanner sees everything you put in layouts and pages. Astro detail: use `is:inli
 **SPA (Vite + React/Vue/Svelte, CRA):** the build writes a single `index.html`. The scanner reads that
 file, so declare third-party tags **in `index.html`** with `type="text/plain" data-category`, not in
 JavaScript. Trackers that your own JS code loads at runtime (for example an `import` of an analytics
-SDK, or `document.createElement("script")`) are invisible to a static scan: start those from a
-`CookieConsent` callback (`onConsent`) and list the service under `hosts` in `consent.config.json`,
+SDK, or `document.createElement("script")`) are invisible to a static scan: start those inside
+`consentScan.whenAllowed("analytics", ...)` and list the service in `consent.config.json` with `"include": true`,
 so it still appears in the policy. The policy page in an SPA is just a route that renders
 `consent/policy.en.html`.
 
@@ -401,8 +406,13 @@ app, reports every service found only at runtime, and fails when an embed or tag
 (nobody could ever allow it). List those services in `consent.config.json` so the banner and the policy include them:
 
 ```json
-{ "services": { "youtube": { "include": true } } }
+{
+  "services": { "youtube": { "include": true } },
+  "hosts": { "chat.acme.com": { "name": "Acme chat", "category": "preferences", "purpose": "shows the chat box", "include": true } }
+}
 ```
+
+`services` is for the services consent-scan knows, `hosts` for any other.
 
 ## Known services
 
@@ -500,10 +510,11 @@ Adding another language needs no code: [docs/adding-a-language.md](docs/adding-a
 ## Limits
 
 - `scan` / `check` are static (built HTML). Scripts that other scripts inject at runtime are only seen by `consent-scan runtime`.
-- Which scripts belong to which service comes from `data/services.json` (77 services, maintained by hand; see [Known services](#known-services)).
+- Which scripts belong to which service comes from `data/services.json` (78 services, maintained by hand; see [Known services](#known-services)).
   Cookie names and durations come from the Open Cookie Database after `update-db`; without it, only the short built-in lists are used.
   Review the generated policy before publishing.
-- iframes need `data-src` handling (own snippet or iframemanager); vanilla-cookieconsent itself only blocks scripts.
+- A script that contains `consentScan.whenAllowed(` counts as waiting. If it also loads a tracker outside that call, only `consent-scan runtime` sees it.
+- After consent, `<script type="text/plain">` tags start on the page where they are. With page changes without a reload (Astro `<ClientRouter />`), tags that exist only on a later page start after the next full load.
 - The banner output targets vanilla-cookieconsent v3 first.
 
 ## Development

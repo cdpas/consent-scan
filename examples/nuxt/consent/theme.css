@@ -11,4 +11,8 @@ iframe[data-src]:not([src]) { display: none; }
 .consent-scan-embed { box-sizing: border-box; width: 100%; max-width: 640px; padding: 24px; text-align: center; border: 1px solid rgba(0,0,0,.15); border-radius: 12px; background: rgba(0,0,0,.04); }
 .consent-scan-embed p { margin: 0 0 12px; }
 .consent-scan-embed button { cursor: pointer; padding: 8px 16px; border-radius: 6px; border: 1px solid currentColor; background: transparent; color: inherit; }
+html.show--consent .consent-scan-fab, html.show--preferences .consent-scan-fab { display: none; } /* not over the banner */
+#cc-main .consent-scan-id { margin: 16px 0 0; font-size: 12px; opacity: .7; font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
 .consent-scan-fab:focus-visible { outline: 2px solid var(--cc-btn-primary-bg, #30363c); outline-offset: 2px; }
+#cc-main .pm__table-td:before { flex: 0 0 36%; max-width: 36%; overflow: visible; text-overflow: clip; white-space: normal; } /* phones: label wraps, never "Cookies (duratio…" */
+#cc-main .pm__table-td > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }

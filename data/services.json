@@ -10,7 +10,6 @@
    "analytics.google.com"
   ],
   "fingerprints": [
-   "gtag(",
    "G-[A-Z0-9]{6,}",
    "UA-\\d+-\\d+"
   ],
@@ -28,6 +27,9 @@
   "policyUrl": "https://policies.google.com/privacy",
   "ocdb": [
    "Google Analytics"
+  ],
+  "calls": [
+   "gtag"
   ]
  },
  {
@@ -52,6 +54,8 @@
   "provider": "Google LLC",
   "category": "marketing",
   "domains": [
+   "googletagmanager.com/gtag/js?*id=AW-",
+   "googletagmanager.com/gtag/js?*id=DC-",
    "googleadservices.com",
    "googleads.g.doubleclick.net",
    "doubleclick.net"
@@ -70,6 +74,9 @@
   "ocdb": [
    "Google Ads",
    "DoubleClick/Google Marketing"
+  ],
+  "calls": [
+   "gtag"
   ]
  },
  {
@@ -1512,8 +1519,9 @@
   "category": "embedded-media",
   "domains": [
    "facebook.com/plugins",
-   "connect.facebook.net/en_US/sdk",
-   "facebook.net/sdk"
+   "connect.facebook.net/*/sdk",
+   "connect.facebook.net/*/all.js",
+   "connect.facebook.net/sdk"
   ],
   "fingerprints": [
    "fb-post"

@@ -1,6 +1,6 @@
 /** What the browser scenarios mean: pure functions, testable without a browser. */
 import { SERVICES, serviceForUrl } from "../classify.js";
-import { hostOf } from "../scan.js";
+import { hostOf, isOwnHost } from "../scan.js";
 import { globRegExp } from "../text.js";
 import type { Category, Config } from "../types.js";
 
@@ -58,7 +58,7 @@ export function thirdParties(requests: string[], firstParty: string[], rules: Ru
   const seen = new Map<string, HostInfoRt>();
   for (const url of requests) {
     const host = hostOf(url);
-    if (!host || host === "127.0.0.1" || host === "localhost" || isOwnHost(host, firstParty)) continue;
+    if (!host || host === "127.0.0.1" || host === "localhost" || firstParty.some((f) => isOwnHost(host, f))) continue;
     if (rules.ignore?.some((i) => url.includes(i))) continue;
     const s = serviceOf(url, rules);
     if (s && rules.services?.[s.service]?.enabled === false) continue;
@@ -67,8 +67,6 @@ export function thirdParties(requests: string[], firstParty: string[], rules: Ru
   }
   return [...seen.values()];
 }
-
-export const isOwnHost = (host: string, firstParty: string[]): boolean => firstParty.some((f) => f && (host === f || host.endsWith("." + f)));
 
 /** Storage of the page itself: routers and frameworks, and the banner's own cookie. */
 const FRAMEWORK_STORAGE = ["vue-router:*", "nuxt*", "__nuxt*", "astro:*", "cc_cookie"];
