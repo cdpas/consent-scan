@@ -135,10 +135,11 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
     const cfg = loadConfig(cwd);
     const si = args.indexOf("--src");
     const paths = si >= 0 ? (args[si + 1] ?? "").split(",").filter(Boolean) : [];
+    if (si >= 0 && (!paths.length || paths[0]!.startsWith("--"))) throw new Error("--src needs one or more folders, like --src src,content");
     const fix = args.includes("--fix");
-    const { findings, fixedFiles } = migrate(cwd, cfg, { paths, buildDir: findBuildDir(cfg, cwd) || undefined, fix });
+    const { findings, fixedFiles, skipped } = migrate(cwd, cfg, { paths, buildDir: findBuildDir(cfg, cwd) || undefined, fix });
     if (args.includes("--json")) {
-      out.log(JSON.stringify({ fixedFiles, findings: findings.map(({ start, end, starts, ...f }) => f) }, null, 2));
+      out.log(JSON.stringify({ fixedFiles, skipped, findings: findings.map(({ start, end, starts, defines, ...f }) => f) }, null, 2));
       return 0;
     }
     if (fixedFiles.length) out.log(`Changed ${fixedFiles.length} file(s): ${fixedFiles.join(", ")}\n`);
@@ -155,9 +156,10 @@ export async function main(args: string[], cwd = process.cwd(), out: Out = conso
       out.log(`\nHosts consent-scan does not know (CDNs and your own services are usually fine: add them to "ignore" in ${CONFIG_FILE}; anything that tracks or sets cookies goes under "hosts" with a category, then block it like the others):`);
       for (const [h, l] of hosts) out.log(`  ${h}  ${l.length} place(s), e.g. ${l[0]!.file}:${l[0]!.line}`);
     }
+    if (skipped.length) out.log(`\nNot checked or not changed:\n${skipped.map((x) => `  ${x.file}: ${x.reason}`).join("\n")}`);
     const auto = findings.filter((f) => f.fixable).length;
     if (!findings.length) out.log(fixedFiles.length ? "Nothing left to change by hand." : "Nothing found: no script, embed or tracker code in the source files loads a service before consent.");
-    else out.log(`\n${findings.length} place(s) to change${auto ? `, ${auto} of them with "npx consent-scan migrate --fix"` : ""}${fixedFiles.length ? " (by hand)" : ""}.`);
+    else out.log(`\n${findings.length} place(s) to change${auto ? `, ${auto} of them with "npx consent-scan migrate --fix"` : ""}${fixedFiles.length && !auto ? " (by hand)" : ""}.`);
     if (findings.length || fixedFiles.length) out.log(`Then build, run "npm run consent:build" and "consent-scan check". Guide: https://github.com/cdpas/consent-scan/blob/main/docs/migration.md`);
     return 0;
   }

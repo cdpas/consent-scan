@@ -62,6 +62,15 @@ git diff
 | iubenda: `class="_iub_cs_activate"`, `suppressedsrc="…"` | `data-category` added, the URL moves to `data-src` (iubenda's placeholder `src` is removed) |
 | Cookiebot: `data-cookieconsent="statistics"`, `data-cookieblock-src="…"` | `data-category` added, the URL moves to `data-src` |
 
+`--fix` leaves a script alone, and says why, when changing it could break the page:
+
+- other code uses something the script creates (a shared helper, or `fbq(...)` in a button) without the same consent. Move the shared code into its own script that always runs, or check there that it exists: `if (window.fbq) fbq(...)`;
+- it loads services of different categories: split it into one script per category;
+- it also changes content, styles or storage: move the tracker into its own script;
+- the tag is written inside a string of program code (a PHP `echo`, a JS string).
+
+Then run `--fix` again. Files that are not UTF-8 are listed and not changed.
+
 The category always comes from the service list (or your overrides under `services` in
 `consent.config.json`), so it matches the banner and the policy. Running `--fix` again changes nothing.
 
@@ -80,7 +89,8 @@ What is left after `--fix` needs a decision or code that depends on your site:
 | **stylesheet/preconnect** (Google Fonts) | Self-host the fonts ([Fontsource](https://fontsource.org) or download them), or set Google Fonts to `necessary` under `services` if you accept that the visitor's IP address reaches Google. |
 | **Hugo shortcode** (`{{< youtube … >}}`) | Override it with `layouts/shortcodes/youtube.html` that writes the iframe with `data-src`. |
 | **Hosts consent-scan does not know** | CDNs and your own services: add the host to `ignore`. Anything that tracks or sets cookies: add it under `hosts` with a name and a category, then block it like the others. |
-| **… (consent manager) loader** | Remove it once the new banner works (step 6). |
+| **iframe inside `<noscript>`** (GTM) | Remove it, for the same reason as the pixel image. |
+| **… (consent manager) loader, settings or policy link** | Remove it once the new banner works (step 6). A policy hosted by iubenda needs a replacement page first. |
 
 ## 5. Build, generate, check
 

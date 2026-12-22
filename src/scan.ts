@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, extname } from "node:path";
 import type { Resource } from "./types.js";
+import { blankHtmlComments, isDataScript } from "./tags.js";
 
 const PAGE_EXT = new Set([".html", ".htm"]);
 const TAG_RE = /<(script|iframe|img|link|source|embed|object|video|audio)\b([^>]*)>/gi;
@@ -28,7 +29,7 @@ export function walk(dir: string): string[] {
 export function scanHtml(html: string, file = ""): Resource[] {
   const found: Resource[] = [];
   // Commented-out markup loads nothing: blank it out (same length, so positions stay valid).
-  html = html.replace(/<!--[\s\S]*?-->/g, (c) => " ".repeat(c.length));
+  html = blankHtmlComments(html);
   const lower = html.toLowerCase();
   const re = new RegExp(TAG_RE.source, "gi");
   let m: RegExpExecArray | null;
@@ -38,6 +39,10 @@ export function scanHtml(html: string, file = ""): Resource[] {
     const url = attrs["src"] || attrs["data-src"] || (tag === "link" ? attrs["href"] : "") || "";
     if (tag === "link" && !LINK_RELS.has((attrs["rel"] || "").toLowerCase().split(/\s+/)[0] ?? "")) continue;
     let inline = "";
+    if (tag === "script" && isDataScript(attrs["type"])) { // JSON-LD, templates: data, never run
+      re.lastIndex = Math.max(re.lastIndex, lower.indexOf("</script", re.lastIndex));
+      continue;
+    }
     if (tag === "script" && !attrs["src"]) {
       const end = lower.indexOf("</script", re.lastIndex);
       if (end > 0) inline = html.slice(re.lastIndex, end).slice(0, 20000);

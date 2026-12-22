@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, mkdirSync, copyFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, mkdirSync, copyFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PKG_ROOT } from "../src/paths.js";
@@ -82,7 +82,7 @@ test("migrate --fix: changes scripts and iframes, leaves the rest, and the fixed
 test("blockScript and blockIframe", () => {
   assert.equal(blockScript('<script async src="x">', "analytics", false), '<script type="text/plain" data-category="analytics" async src="x">');
   assert.equal(blockScript('<script type="text/javascript" src="x">', "analytics", false), '<script type="text/plain" data-category="analytics" src="x">');
-  assert.equal(blockScript("<script type='module' src=x>", "marketing", false), '<script type="text/plain" data-category="marketing" data-type="module" src=x>');
+  assert.equal(blockScript("<script type='module' src=x>", "marketing", false), `<script type="text/plain" data-category="marketing" data-type='module' src=x>`);
   assert.equal(blockScript('<script src="x">', "analytics", true), '<script is:inline type="text/plain" data-category="analytics" src="x">');
   assert.equal(blockScript('<script is:inline src="x">', "analytics", true), '<script type="text/plain" data-category="analytics" is:inline src="x">');
   assert.equal(blockScript('<script type="text/plain" data-category="analytics" src="x">', "marketing", false), '<script type="text/plain" data-category="marketing" src="x">');
@@ -119,4 +119,142 @@ test("cli: migrate prints the places and the summary; --json lists them", async 
   lines.length = 0;
   await main(["migrate", "--src", "src/components"], fixture, out);
   assert.ok(lines.join("\n").includes("Page.tsx") && !lines.join("\n").includes("index.html"));
+});
+
+/** A one-page project: run --fix on it, return the page and the findings. */
+function fixPage(html: string, extra: Record<string, string> = {}) {
+  const d = mkdtempSync(join(tmpdir(), "cs-mig-"));
+  writeFileSync(join(d, "index.html"), html);
+  for (const [n, t] of Object.entries(extra)) writeFileSync(join(d, n), t);
+  const r = migrate(d, cfg, { fix: true });
+  return { d, ...r, html: readFileSync(join(d, "index.html"), "utf8") };
+}
+const load = (u: string) => `var e=document.createElement("script");e.src="${u}";document.head.appendChild(e);`;
+const GA = load("https://www.googletagmanager.com/gtag/js?id=G-ABC123DEF4");
+const GTM = load("https://www.googletagmanager.com/gtm.js?id=GTM-ABCD");
+const CLARITY = load("https://www.clarity.ms/tag/abc");
+const PIXEL = load("https://connect.facebook.net/en_US/fbevents.js");
+
+test("--fix leaves a script alone when code outside its category uses its helpers", () => {
+  const helper = `<script>window.__afterIdle = function (fn) { setTimeout(fn, 1); };\n${GA}${CLARITY}</script>`;
+  const r = fixPage(`${helper}\n<script>window.__afterIdle(function () { ${GTM} });</script>`);
+  assert.ok(r.html.startsWith(helper), "the shared script is unchanged");
+  assert.match(r.html, /<script type="text\/plain" data-category="marketing">window\.__afterIdle/);
+  const f = r.findings.find((x) => x.line === 1)!;
+  assert.equal(f.service, "Google Analytics 4, Microsoft Clarity", "one finding per script");
+  assert.match(f.message, /index\.html:3 uses "__afterIdle"/);
+  // used by the same category only: safe
+  assert.match(fixPage(`${helper}\n<script>window.__afterIdle(function () { ${CLARITY} });</script>`).html, /^<script type="text\/plain" data-category="analytics">window\.__afterIdle/);
+  // every caller checks that it exists: safe
+  for (const use of ["if (window.__afterIdle) window.__afterIdle(run);", "window.__afterIdle && window.__afterIdle(run);", "window.__afterIdle?.(run);", 'if (typeof window.__afterIdle === "function") { window.__afterIdle(run); }'])
+    assert.match(fixPage(helper, { "app.js": use }).html, /^<script type="text\/plain"/, use);
+  // used from a module or an event handler
+  assert.equal(fixPage(helper, { "app.js": "window.__afterIdle(run);" }).html, helper);
+  const top = `<script>function openMap(id) { return id; }\n${GA}</script>\n<button onclick="openMap(1)">Map</button>`;
+  assert.equal(fixPage(top).html, top);
+  // a local function with the same name is not the global
+  assert.match(fixPage(`<script>function openMap(id) { return id; }\n${GA}</script>`, { "app.js": "function openMap() {}\nopenMap();" }).html, /^<script type="text\/plain"/);
+});
+
+test("--fix: a script left alone keeps the helpers it uses available", () => {
+  // 3 stays (its own helper is used by app.js), so 1, which it depends on, must stay too
+  const page = `<script>window.one = function () {};\n${GA}</script>\n<script>window.one(); window.two = function () {};\n${CLARITY}</script>`;
+  assert.equal(fixPage(page, { "app.js": "window.two();" }).html, page);
+});
+
+test("--fix leaves scripts alone that mix categories or do other work on the page; tracker calls elsewhere count as use", () => {
+  const mixed = `<script>${GA}${PIXEL}</script>`;
+  const r = fixPage(mixed);
+  assert.equal(r.html, mixed);
+  assert.equal(r.findings.length, 1);
+  assert.match(r.findings[0]!.message, /Google Analytics 4: analytics, Meta Pixel: marketing\)\. Split it/);
+  // already marked with one of the two: --fix must not switch back and forth
+  const marked = `<script type="text/plain" data-category="analytics">${GA}${PIXEL}</script>`;
+  assert.equal(fixPage(marked).html, marked);
+  const menu = `<script>${GA} document.querySelector(".menu").classList.add("ready");</script>`;
+  assert.equal(fixPage(menu).html, menu);
+  const pixel = `<script>!function(f,b,e,v,n){n=f.fbq=function(){}}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","1");</script>`;
+  assert.match(fixPage(pixel).html, /^<script type="text\/plain" data-category="marketing">/);
+  const lead = `${pixel}\n<a href="/x" onclick="fbq('track','Lead')">Buy</a>`;
+  assert.equal(fixPage(lead).html, lead);
+});
+
+test("migrate: iubenda settings and policy links, and iframes in <noscript>", () => {
+  const f = findInFile("a.html", `<script>var _iub = _iub || []; _iub.csConfiguration = {"siteId": 1};</script>
+<a href="https://www.iubenda.com/privacy-policy/1/cookie-policy" class="iubenda-embed">Cookies</a>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-ABCD"></iframe></noscript>`, cfg);
+  assert.deepEqual(f.map((x) => `${x.line} ${x.kind}`), ["1 old-manager", "2 old-manager", "3 pixel"]);
+  assert.ok(f.every((x) => !x.fixable));
+  assert.match(f[2]!.message, /Remove it/);
+});
+
+test("--fix leaves data blocks alone (JSON-LD, templates), and the build check does not count them", () => {
+  const data = `<script type="application/ld+json">{"@type":"VideoObject","embedUrl":"https://www.youtube.com/embed/abc"}</script>
+<script type="text/template"><iframe src="https://www.youtube.com/embed/abc"></iframe></script>
+<script type="importmap">{"imports":{"x":"https://static.hotjar.com/x.js"}}</script>`;
+  const r = fixPage(data);
+  assert.equal(r.html, data);
+  assert.deepEqual(r.findings, []);
+  assert.deepEqual(classify(scanDir(r.d), cfg).services, []);
+});
+
+test("--fix copes with badly written markup", () => {
+  const H = "https://static.hotjar.com/c/hotjar-1.js";
+  const cases: [string, string][] = [
+    // old and odd HTML
+    [`<SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript" SRC = ${H}></SCRIPT>`, `<SCRIPT type="text/plain" data-category="analytics" LANGUAGE="JavaScript" SRC = ${H}></SCRIPT>`],
+    [`<script\n  src='${H}'\n  async></script >`, `<script type="text/plain" data-category="analytics"\n  src='${H}'\n  async></script >`],
+    [`<script data-note="use type='x' > 1" src="${H}"></script>`, `<script type="text/plain" data-category="analytics" data-note="use type='x' > 1" src="${H}"></script>`],
+    [`<script type="text/javascript" type="module" src="${H}"></script>`, `<script type="text/plain" data-category="analytics" src="${H}"></script>`],
+    [`<script src="${H}"async type=text/javascript></script>`, `<script type="text/plain" data-category="analytics" src="${H}"async></script>`],
+    [`<iframe title="a src=b" src='https://www.youtube.com/embed/q'></iframe>`, `<iframe title="a src=b" data-src='https://www.youtube.com/embed/q'></iframe>`],
+    [`<iframe/src="https://www.youtube.com/embed/q"></iframe>`, `<iframe/data-src="https://www.youtube.com/embed/q"></iframe>`],
+    // "<!--" inside a script hides nothing: the code runs
+    [`<script><!--\n${load(H)}\n//--></script>`, `<script type="text/plain" data-category="analytics"><!--\n${load(H)}\n//--></script>`],
+    [`<!-- <script src="${H}"></script> -->`, `<!-- <script src="${H}"></script> -->`],
+    // template code inside the tag
+    [`<script <?php if ($a > 1) echo "async"; ?> src="${H}"></script>`, `<script type="text/plain" data-category="analytics" <?php if ($a > 1) echo "async"; ?> src="${H}"></script>`],
+    [`<script <% if (a > 1) { %>async<% } %> src="${H}?id=<%= f("x") %>"></script>`, `<script type="text/plain" data-category="analytics" <% if (a > 1) { %>async<% } %> src="${H}?id=<%= f("x") %>"></script>`],
+    [`<script {{ attrs }} {% if x > 1 %}defer{% endif %} src="${H}"></script>`, `<script type="text/plain" data-category="analytics" {{ attrs }} {% if x > 1 %}defer{% endif %} src="${H}"></script>`],
+    // never closed: browsers drop the tag, so nothing to change
+    [`<p>x</p><script src="${H}`, `<p>x</p><script src="${H}`],
+    ["", ""],
+  ];
+  for (const [from, to] of cases) {
+    const r = fixPage(from);
+    assert.equal(r.html, to);
+    assert.deepEqual(migrate(r.d, cfg, { fix: true }).fixedFiles, [], "the second run changes nothing: " + from);
+  }
+  const bytes = "\uFEFF<p>a</p>\r\n" + `<script src="${H}"></script>\r\n`;
+  assert.equal(fixPage(bytes).html, bytes.replace("<script", '<script type="text/plain" data-category="analytics"'), "BOM and line endings stay");
+});
+
+test("--fix does not add quotes inside strings of program code; JSX attributes and components", () => {
+  const H = "https://static.hotjar.com/c/hotjar-1.js";
+  const php = `<?php if ($n > 1) { echo "<script src=\\"${H}\\"></script>"; echo "<script src='${H}'></script>"; } ?>`;
+  const tsx = `const html = "<script src='${H}'></script>";`;
+  for (const [n, t] of [["a.php", php], ["a.tsx", tsx]] as const) {
+    const f = findInFile(n, t, cfg);
+    assert.ok(f.length && f.every((x) => !x.fixable && /program code/.test(x.message)), n);
+  }
+  const jsx = `export const A = () => <script dangerouslySetInnerHTML={{ __html: \`${load(H)}\` }} />;`;
+  assert.match(findInFile("a.tsx", jsx, cfg)[0]!.after!, /^<script type="text\/plain" data-category="analytics" dangerouslySetInnerHTML=\{\{.*\}\} \/>$/);
+});
+
+test("migrate: other encodings, links between folders, unreadable places and wrong --src", async () => {
+  const d = mkdtempSync(join(tmpdir(), "cs-mig-"));
+  const latin = Buffer.concat([Buffer.from("<p>caf"), Buffer.from([0xe9]), Buffer.from(`</p><iframe src="https://www.youtube.com/embed/a"></iframe>`)]);
+  writeFileSync(join(d, "latin.html"), latin);
+  writeFileSync(join(d, "a.html"), `<iframe src="https://www.youtube.com/embed/a"></iframe>`);
+  const outside = mkdtempSync(join(tmpdir(), "cs-out-"));
+  writeFileSync(join(outside, "b.html"), `<iframe src="https://www.youtube.com/embed/b"></iframe>`);
+  symlinkSync(".", join(d, "loop"));
+  symlinkSync(outside, join(d, "elsewhere"));
+  symlinkSync("/nonexistent", join(d, "broken.html"));
+  const r = migrate(d, cfg, { fix: true });
+  assert.deepEqual(r.fixedFiles, ["a.html"], "each file once, nothing outside the project");
+  assert.deepEqual(r.skipped.map((x) => x.file), ["latin.html"]);
+  assert.ok(readFileSync(join(d, "latin.html")).equals(latin), "a file that is not UTF-8 is not rewritten");
+  assert.throws(() => migrate(d, cfg, { paths: ["nope"] }), /"nope" does not exist/);
+  await assert.rejects(main(["migrate", "--src", "--fix"], d, { log() {}, error() {} }), /--src needs/);
 });

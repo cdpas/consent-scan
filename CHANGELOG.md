@@ -3,6 +3,19 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-22
+
+### Fixed
+- `migrate --fix` no longer holds back a script that other code depends on: when another script, module or event handler uses one of its globals without that consent (for example a shared helper next to the analytics code), it is listed with the place that uses it.
+- `migrate --fix` leaves scripts alone that load services of different categories (it used to pick one, and switch on the next run) or that also do other work on the page.
+- JSON-LD, import maps and templates that mention a service are data: `migrate --fix` no longer changes them, and `scan` and `check` no longer report them.
+- `check` and `migrate` see trackers in old scripts wrapped in `<!-- ... //-->`.
+- `migrate` reads badly written tags: upper case, missing quotes, `>` or `src=` inside another value, repeated attributes, and PHP, ERB, EJS, Liquid or JSX code inside the tag. Tags inside strings of program code are listed, not changed.
+- `migrate` skips files that are not UTF-8 instead of damaging them, does not follow links in circles or out of the project, and reports files it cannot write. `--src` with a missing folder is an error.
+
+### Added
+- `migrate` lists iubenda's settings script, links to policies hosted by iubenda, and iframes inside `<noscript>`.
+
 ## [0.5.0] - 2026-12-21
 
 ### Added
