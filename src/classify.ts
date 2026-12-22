@@ -46,14 +46,18 @@ function matchServices(res: Resource): { svc: Service; loads: boolean }[] {
   ];
 }
 
+const countries = (c?: string | string[]) => (c === undefined ? undefined : [c].flat());
+
 /** A service with the owner's changes from the config ("services"). */
 function detected(svc: Service, o: ServiceOverride = {}): Detected {
-  return { service: o.provider ? { ...svc, provider: o.provider } : svc, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] };
+  // Another provider (self-hosted, your own organisation) is not where the built-in one is.
+  const service = o.provider || o.country ? { ...svc, provider: o.provider || svc.provider, country: countries(o.country) ?? (o.provider ? [] : svc.country) } : svc;
+  return { service, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] };
 }
 
 /** A host the owner described in the config ("hosts"). */
 function ownService(host: string, h: HostInfo): Detected {
-  return { service: { id: "host:" + host, name: h.name || host, provider: h.provider || host, cookies: h.cookies || [], purpose: h.purpose || "", policyUrl: h.policyUrl || "" }, category: h.category, purpose: h.purpose || "", items: [] };
+  return { service: { id: "host:" + host, name: h.name || host, provider: h.provider || host, cookies: h.cookies || [], purpose: h.purpose || "", policyUrl: h.policyUrl || "", country: countries(h.country) }, category: h.category, purpose: h.purpose || "", items: [] };
 }
 
 export function classify(resources: Resource[], config: Partial<Config> = {}): Result {

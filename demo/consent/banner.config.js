@@ -15,63 +15,6 @@ export default {
           },
           {
             "name": /^_ga_.*/
-          },
-          {
-            "name": "_gali"
-          },
-          {
-            "name": "_gid"
-          },
-          {
-            "name": /^_gat.*/
-          },
-          {
-            "name": /^_dc_gtm_.*/
-          },
-          {
-            "name": "AMP_TOKEN"
-          },
-          {
-            "name": /^_gat_gtag_.*/
-          },
-          {
-            "name": /^_gac_.*/
-          },
-          {
-            "name": "__utma"
-          },
-          {
-            "name": "__utmt"
-          },
-          {
-            "name": "__utmb"
-          },
-          {
-            "name": "__utmc"
-          },
-          {
-            "name": "__utmz"
-          },
-          {
-            "name": "__utmv"
-          },
-          {
-            "name": "__utmx"
-          },
-          {
-            "name": "__utmxx"
-          },
-          {
-            "name": "FPAU"
-          },
-          {
-            "name": "FPID"
-          },
-          {
-            "name": "FPLC"
-          },
-          {
-            "name": "GA_OPT_OUT"
           }
         ]
       }
@@ -85,79 +28,10 @@ export default {
             "name": "_fbp"
           },
           {
-            "name": "lu"
-          },
-          {
-            "name": "xs"
-          },
-          {
-            "name": "c_user"
-          },
-          {
-            "name": "m_user"
-          },
-          {
-            "name": "pl"
-          },
-          {
-            "name": "dbln"
-          },
-          {
-            "name": "aks"
-          },
-          {
-            "name": "aksb"
-          },
-          {
-            "name": "sfau"
-          },
-          {
-            "name": "ick"
-          },
-          {
-            "name": "csm"
-          },
-          {
-            "name": "s"
-          },
-          {
-            "name": "datr"
-          },
-          {
-            "name": "sb"
-          },
-          {
-            "name": "fr"
-          },
-          {
-            "name": "oo"
-          },
-          {
-            "name": "ddid"
-          },
-          {
-            "name": "locale"
-          },
-          {
             "name": "_fbc"
           },
           {
-            "name": "js_ver"
-          },
-          {
-            "name": "rc"
-          },
-          {
-            "name": "campaign_click_url"
-          },
-          {
-            "name": "wd"
-          },
-          {
-            "name": "usida"
-          },
-          {
-            "name": "presence"
+            "name": "fr"
           }
         ]
       }
@@ -172,18 +46,6 @@ export default {
           },
           {
             "name": "YSC"
-          },
-          {
-            "name": "GPS"
-          },
-          {
-            "name": "PREF"
-          },
-          {
-            "name": "DEVICE_INFO"
-          },
-          {
-            "name": "LOGIN_INFO"
           },
           {
             "name": "VISITOR_PRIVACY_METADATA"
@@ -202,7 +64,7 @@ export default {
       "en": {
         "consentModal": {
           "title": "We use cookies",
-          "description": "This site uses cookies and similar technologies. Necessary ones keep the site working. Others are only used if you agree. You can change your choice at any time.",
+          "description": "This site uses cookies and similar technologies. Necessary ones keep the site working. Others are only used if you agree: Analytics, Marketing, and Embedded media. You can change your choice at any time. <a href=\"#/cookies\">Cookie policy</a>",
           "acceptAllBtn": "Accept all",
           "acceptNecessaryBtn": "Reject all",
           "showPreferencesBtn": "Choose"
@@ -250,7 +112,7 @@ export default {
                   {
                     "service": "Google Analytics 4 (Google LLC)",
                     "purpose": "measures how visitors use the site (pages, sessions, traffic sources)",
-                    "cookies": "_ga (2 years), _ga_* (2 years), _gali (30 seconds), _gid (24 hours), _gat* (1 minute), and 16 more"
+                    "cookies": "_ga (2 years), _ga_* (2 years)"
                   }
                 ]
               }
@@ -269,7 +131,7 @@ export default {
                   {
                     "service": "Meta Pixel (Meta Platforms Ireland Ltd)",
                     "purpose": "measures ad conversions and builds audiences for Facebook and Instagram ads",
-                    "cookies": "_fbp (90 days), lu (2 years), xs (90 days), c_user (90 days), m_user (90 days), and 21 more"
+                    "cookies": "_fbp (90 days), _fbc (90 days), fr (90 days)"
                   }
                 ]
               }
@@ -288,7 +150,7 @@ export default {
                   {
                     "service": "YouTube video (Google LLC)",
                     "purpose": "plays embedded videos",
-                    "cookies": "VISITOR_INFO1_LIVE (6 months), YSC (session), GPS (1 day), PREF (10 years), DEVICE_INFO (179 days), and 3 more"
+                    "cookies": "VISITOR_INFO1_LIVE (6 months), YSC (session), VISITOR_PRIVACY_METADATA (180 days), __Secure-ROLLOUT_TOKEN (180 days)"
                   }
                 ]
               }
@@ -299,7 +161,7 @@ export default {
       "it": {
         "consentModal": {
           "title": "Utilizziamo i cookie",
-          "description": "Questo sito utilizza cookie e tecnologie simili. Quelli necessari servono al funzionamento del sito. Gli altri vengono usati solo con il tuo consenso. Puoi modificare la tua scelta in qualsiasi momento.",
+          "description": "Questo sito utilizza cookie e tecnologie simili. Quelli necessari servono al funzionamento del sito. Gli altri vengono usati solo con il tuo consenso: Statistiche, Marketing e Contenuti incorporati. Puoi modificare la tua scelta in qualsiasi momento. <a href=\"#/cookies\">Informativa sui cookie</a>",
           "acceptAllBtn": "Accetta tutti",
           "acceptNecessaryBtn": "Rifiuta tutti",
           "showPreferencesBtn": "Scegli"
@@ -347,7 +209,7 @@ export default {
                   {
                     "service": "Google Analytics 4 (Google LLC)",
                     "purpose": "misura come i visitatori usano il sito (pagine, sessioni, provenienza del traffico)",
-                    "cookies": "_ga (2 anni), _ga_* (2 anni), _gali (30 secondi), _gid (24 ore), _gat* (1 minuto), e altri 16"
+                    "cookies": "_ga (2 anni), _ga_* (2 anni)"
                   }
                 ]
               }
@@ -366,7 +228,7 @@ export default {
                   {
                     "service": "Meta Pixel (Meta Platforms Ireland Ltd)",
                     "purpose": "misura le conversioni pubblicitarie e crea pubblici per gli annunci su Facebook e Instagram",
-                    "cookies": "_fbp (90 giorni), lu (2 anni), xs (90 giorni), c_user (90 giorni), m_user (90 giorni), e altri 21"
+                    "cookies": "_fbp (90 giorni), _fbc (90 giorni), fr (90 giorni)"
                   }
                 ]
               }
@@ -385,7 +247,7 @@ export default {
                   {
                     "service": "YouTube video (Google LLC)",
                     "purpose": "riproduce video incorporati",
-                    "cookies": "VISITOR_INFO1_LIVE (6 mesi), YSC (sessione), GPS (1 giorno), PREF (10 anni), DEVICE_INFO (179 giorni), e altri 3"
+                    "cookies": "VISITOR_INFO1_LIVE (6 mesi), YSC (sessione), VISITOR_PRIVACY_METADATA (180 giorni), __Secure-ROLLOUT_TOKEN (180 giorni)"
                   }
                 ]
               }

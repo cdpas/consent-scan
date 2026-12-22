@@ -14,7 +14,7 @@ interface Region { file: string; start: number; code: string; /** Categories the
 const isPage = (file: string, text: string) => /\.html?$/i.test(file) && /<html\b/i.test(text);
 
 /** The parts of a file that run in the browser and could use a global of an inline script. */
-function browserCode(file: string, text: string): Region[] {
+export function browserCode(file: string, text: string): Region[] {
   const ext = extname(file).toLowerCase();
   if (STYLES.has(ext)) return [];
   if (CODE.has(ext)) return [{ file, start: 0, code: codeOnly(text), waits: [] }];

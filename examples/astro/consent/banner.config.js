@@ -15,63 +15,6 @@ export default {
           },
           {
             "name": /^_ga_.*/
-          },
-          {
-            "name": "_gali"
-          },
-          {
-            "name": "_gid"
-          },
-          {
-            "name": /^_gat.*/
-          },
-          {
-            "name": /^_dc_gtm_.*/
-          },
-          {
-            "name": "AMP_TOKEN"
-          },
-          {
-            "name": /^_gat_gtag_.*/
-          },
-          {
-            "name": /^_gac_.*/
-          },
-          {
-            "name": "__utma"
-          },
-          {
-            "name": "__utmt"
-          },
-          {
-            "name": "__utmb"
-          },
-          {
-            "name": "__utmc"
-          },
-          {
-            "name": "__utmz"
-          },
-          {
-            "name": "__utmv"
-          },
-          {
-            "name": "__utmx"
-          },
-          {
-            "name": "__utmxx"
-          },
-          {
-            "name": "FPAU"
-          },
-          {
-            "name": "FPID"
-          },
-          {
-            "name": "FPLC"
-          },
-          {
-            "name": "GA_OPT_OUT"
           }
         ]
       }
@@ -86,18 +29,6 @@ export default {
           },
           {
             "name": "YSC"
-          },
-          {
-            "name": "GPS"
-          },
-          {
-            "name": "PREF"
-          },
-          {
-            "name": "DEVICE_INFO"
-          },
-          {
-            "name": "LOGIN_INFO"
           },
           {
             "name": "VISITOR_PRIVACY_METADATA"
@@ -116,7 +47,7 @@ export default {
       "en": {
         "consentModal": {
           "title": "We use cookies",
-          "description": "This site uses cookies and similar technologies. Necessary ones keep the site working. Others are only used if you agree. You can change your choice at any time.",
+          "description": "This site uses cookies and similar technologies. Necessary ones keep the site working. Others are only used if you agree: Analytics and Embedded media. You can change your choice at any time. <a href=\"/cookies/\">Cookie policy</a>",
           "acceptAllBtn": "Accept all",
           "acceptNecessaryBtn": "Reject all",
           "showPreferencesBtn": "Choose"
@@ -164,7 +95,7 @@ export default {
                   {
                     "service": "Google Analytics 4 (Google LLC)",
                     "purpose": "measures how visitors use the site (pages, sessions, traffic sources)",
-                    "cookies": "_ga (2 years), _ga_* (2 years), _gali (30 seconds), _gid (24 hours), _gat* (1 minute), _dc_gtm_* (1 minute), AMP_TOKEN (30 seconds), _gat_gtag_* (1 hour), _gac_* (90 days), __utma (2 years), __utmt (10 minutes), __utmb (30 minutes), __utmc (End of session (browser)), __utmz (6 months), __utmv (2 years), and 6 more"
+                    "cookies": "_ga (2 years), _ga_* (2 years)"
                   }
                 ]
               }
@@ -183,7 +114,7 @@ export default {
                   {
                     "service": "YouTube video (Google LLC)",
                     "purpose": "plays embedded videos",
-                    "cookies": "VISITOR_INFO1_LIVE (6 months), YSC (session), GPS (1 day), PREF (10 years), DEVICE_INFO (179 days), LOGIN_INFO (2 years), VISITOR_PRIVACY_METADATA (180 days), __Secure-ROLLOUT_TOKEN (180 days)"
+                    "cookies": "VISITOR_INFO1_LIVE (6 months), YSC (session), VISITOR_PRIVACY_METADATA (180 days), __Secure-ROLLOUT_TOKEN (180 days)"
                   }
                 ]
               }

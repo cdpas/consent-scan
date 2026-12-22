@@ -18,6 +18,10 @@ export interface Service {
   policyUrl: string;
   /** Platform names in the Open Cookie Database that belong to this service. */
   ocdb?: string[];
+  /** Take only these cookies from those platforms: the database groups by company, so it also has login and account cookies. */
+  ocdbCookies?: string[];
+  /** Where the provider is based, then its parent company when that is elsewhere (two-letter codes). */
+  country?: string[];
   note?: string;
 }
 
@@ -33,9 +37,9 @@ export interface Resource {
   categories: string[];
 }
 
-export interface HostInfo { name?: string; provider?: string; category: Category; purpose?: string; policyUrl?: string; cookies?: CookieInfo[]; /** List it even if the static scan cannot see it (loaded by JavaScript). */ include?: boolean }
+export interface HostInfo { name?: string; provider?: string; category: Category; purpose?: string; policyUrl?: string; /** Two-letter code or name, or several. */ country?: string | string[]; cookies?: CookieInfo[]; /** List it even if the static scan cannot see it (loaded by JavaScript). */ include?: boolean }
 
-export interface ServiceOverride { category?: Category; enabled?: boolean; purpose?: string; /** Who runs it on this site, e.g. your own organisation for self-hosted Matomo. */ provider?: string; /** List the service even if the static scan cannot see it (loaded by JavaScript, found by the runtime scan). */ include?: boolean }
+export interface ServiceOverride { category?: Category; enabled?: boolean; purpose?: string; /** Who runs it on this site, e.g. your own organisation for self-hosted Matomo. */ provider?: string; /** Its country, when provider is not the built-in one: two-letter code or name, or several. */ country?: string | string[]; /** List the service even if the static scan cannot see it (loaded by JavaScript, found by the runtime scan). */ include?: boolean }
 
 export interface Config {
   siteUrl: string;
@@ -50,6 +54,8 @@ export interface Config {
   /** Google Consent Mode v2: "auto" turns it on when Google tags are detected. */
   googleConsentMode: "auto" | boolean;
   floatingButton: boolean;
+  /** Address of your privacy or cookie page, linked in the banner: one for all languages, or one per language. */
+  policyUrl: string | Record<string, string>;
   /** Optional consent log: each choice is sent to this URL (see templates/consent-log). Off when not set. */
   consentLog?: { endpoint: string };
   /** CSS variables of vanilla-cookieconsent, e.g. {"--cc-bg": "#fff", "--cc-btn-primary-bg": "#252a34"}. */
@@ -64,7 +70,7 @@ export interface Config {
 }
 
 export interface Detected {
-  service: Pick<Service, "id" | "name" | "provider" | "cookies" | "policyUrl" | "purpose" | "ocdb">;
+  service: Pick<Service, "id" | "name" | "provider" | "cookies" | "policyUrl" | "purpose" | "ocdb" | "ocdbCookies" | "country">;
   category: Category;
   purpose: string;
   items: Resource[];
@@ -84,10 +90,10 @@ export interface Result {
 
 export interface Strings {
   language: string;
-  banner: Record<"title" | "description" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder" | "consentIdLabel", string>;
+  banner: Record<"title" | "description" | "onlyNecessary" | "policyLink" | "acceptAll" | "rejectAll" | "showPreferences" | "settingsLabel" | "embedPlaceholder" | "consentIdLabel", string>;
   preferences: Record<"title" | "intro" | "save" | "acceptAll" | "rejectAll" | "close", string>;
   categories: Record<Category, { title: string; description: string }>;
-  policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "cookies" | "moreInfo" | "none" | "noServices" | "generated" | "consentName" | "consentPurpose" | "more", string>;
+  policy: Record<"heading" | "intro" | "controller" | "category" | "service" | "provider" | "purpose" | "country" | "countryNote" | "cookies" | "moreInfo" | "none" | "noServices" | "consentName" | "consentPurpose" | "more", string>;
   /** Optional: cookie durations ("2 years", "session") in this language: [singular, plural] per unit. */
   units?: { session?: string } & Partial<Record<"second" | "minute" | "hour" | "day" | "week" | "month" | "year", [string, string]>>;
   /** Optional: each service's purpose in this language, by service id. English is the fallback. */

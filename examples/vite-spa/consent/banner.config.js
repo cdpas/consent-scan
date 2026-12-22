@@ -14,79 +14,10 @@ export default {
             "name": "_fbp"
           },
           {
-            "name": "lu"
-          },
-          {
-            "name": "xs"
-          },
-          {
-            "name": "c_user"
-          },
-          {
-            "name": "m_user"
-          },
-          {
-            "name": "pl"
-          },
-          {
-            "name": "dbln"
-          },
-          {
-            "name": "aks"
-          },
-          {
-            "name": "aksb"
-          },
-          {
-            "name": "sfau"
-          },
-          {
-            "name": "ick"
-          },
-          {
-            "name": "csm"
-          },
-          {
-            "name": "s"
-          },
-          {
-            "name": "datr"
-          },
-          {
-            "name": "sb"
-          },
-          {
-            "name": "fr"
-          },
-          {
-            "name": "oo"
-          },
-          {
-            "name": "ddid"
-          },
-          {
-            "name": "locale"
-          },
-          {
             "name": "_fbc"
           },
           {
-            "name": "js_ver"
-          },
-          {
-            "name": "rc"
-          },
-          {
-            "name": "campaign_click_url"
-          },
-          {
-            "name": "wd"
-          },
-          {
-            "name": "usida"
-          },
-          {
-            "name": "presence"
+            "name": "fr"
           }
         ]
       }
@@ -99,7 +30,7 @@ export default {
       "en": {
         "consentModal": {
           "title": "We use cookies",
-          "description": "This site uses cookies and similar technologies. Necessary ones keep the site working. Others are only used if you agree. You can change your choice at any time.",
+          "description": "This site uses cookies and similar technologies. Necessary ones keep the site working. Others are only used if you agree: Marketing. You can change your choice at any time. <a href=\"#/cookies\">Cookie policy</a>",
           "acceptAllBtn": "Accept all",
           "acceptNecessaryBtn": "Reject all",
           "showPreferencesBtn": "Choose"
@@ -147,7 +78,7 @@ export default {
                   {
                     "service": "Meta Pixel (Meta Platforms Ireland Ltd)",
                     "purpose": "measures ad conversions and builds audiences for Facebook and Instagram ads",
-                    "cookies": "_fbp (90 days), lu (2 years), xs (90 days), c_user (90 days), m_user (90 days), pl (90 days), dbln (2 years), aks (30 days), aksb (30 minutes), sfau (1 day), ick (2 years), csm (90 days), s (90 days), datr (2 years), sb (2 years), and 11 more"
+                    "cookies": "_fbp (90 days), _fbc (90 days), fr (90 days)"
                   }
                 ]
               }

@@ -16,6 +16,7 @@ export const DEFAULT_CONFIG: Config = {
   services: {},
   googleConsentMode: "auto",
   floatingButton: true,
+  policyUrl: "",
   theme: {},
   imageHosts: "warn",
   runtime: { acceptSelector: '.cm__btn[data-role="all"]', rejectSelector: '.cm__btn[data-role="necessary"]', pages: [], maxPages: 6, wait: 4000, necessaryStorage: [] },

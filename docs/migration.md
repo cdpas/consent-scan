@@ -38,6 +38,12 @@ Hosts consent-scan does not know (...):
   cdn.jsdelivr.net  2 place(s), e.g. src/layouts/Base.astro:20
 ```
 
+After the places to change it lists what to **check**. Nothing here is wrong by itself, but your policy or your tag set-up depends on it:
+
+- **Forms**: services that receive what visitors type (Formspree, EmailJS, Netlify Forms, ...). They set no cookies on your site, so the cookie table does not have them: name them in your privacy policy.
+- **Google Tag Manager**: the tags inside a container are not in your code. Open the container, list each service under `services` with `"include": true`, and give `gtm` the category of its strictest tag (it is `marketing` unless you change it).
+- **Browser storage**: code that saves data (`localStorage`, `sessionStorage`, cookies) without waiting. The law treats these like cookies. What the visitor asked for (cart, language, theme) is fine; for statistics or marketing, such as a stored campaign or referral code, use `consentScan.whenAllowed("analytics", () => { ... })`.
+
 Options: `--src src,content` looks only in those folders, `--json` prints the list for other tools.
 
 ## 3. Let it change the simple ones
@@ -102,7 +108,7 @@ npx consent-scan runtime   # optional: opens the pages in a browser, nothing bef
 ```
 
 Load the banner as in the README (step 2, or one line with the Astro integration), put the policy
-table on your cookie page (step 3), and commit your changes together with `consent/`.
+table on your cookie page (step 3), set `policyUrl` so the banner links to that page, and commit your changes together with `consent/`.
 
 ## 6. Leaving iubenda or Cookiebot
 

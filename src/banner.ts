@@ -1,10 +1,18 @@
 /** The banner files: config for vanilla-cookieconsent v3, the code that starts it, and its styles. */
 import { CATEGORIES } from "./classify.js";
-import { serviceRows } from "./policy.js";
+import { esc, serviceRows } from "./policy.js";
 import { globSource } from "./text.js";
 import type { Category, Config, Result, Strings } from "./types.js";
 
-type BannerOptions = Pick<Config, "maxCookiesPerService" | "controller">;
+type BannerOptions = Partial<Pick<Config, "maxCookiesPerService" | "controller" | "policyUrl">>;
+
+/** The first text visitors read: which categories the site uses and where the policy is. */
+function bannerText(t: Strings, lang: string, optional: Category[], policyUrl: BannerOptions["policyUrl"]): string {
+  const names = new Intl.ListFormat([lang, "en"], { type: "conjunction" }).format(optional.map((c) => t.categories[c].title));
+  const text = optional.length ? t.banner.description.replace("{categories}", names) : t.banner.onlyNecessary;
+  const url = typeof policyUrl === "string" ? policyUrl : policyUrl?.[lang];
+  return url && !/<a\s/i.test(text) ? `${text} <a href="${esc(url)}">${esc(t.banner.policyLink)}</a>` : text; // a link of your own stays the only one
+}
 
 /** Config for vanilla-cookieconsent v3 (https://github.com/orestbida/cookieconsent). */
 export function bannerConfig(result: Result, strings: Record<string, Strings>, cfg?: BannerOptions) {
@@ -17,10 +25,11 @@ export function bannerConfig(result: Result, strings: Record<string, Strings>, c
     if (c !== "necessary" && cookies.length)
       categories[c].autoClear = { cookies: cookies.map((n) => ({ name: n.includes("*") ? new RegExp("^" + globSource(n)) : n })) };
   }
+  const optional = (Object.keys(categories) as Category[]).filter((c) => c !== "necessary");
   const translations: Record<string, unknown> = {};
   for (const [lang, t] of Object.entries(strings)) {
     translations[lang] = {
-      consentModal: { title: t.banner.title, description: t.banner.description, acceptAllBtn: t.banner.acceptAll, acceptNecessaryBtn: t.banner.rejectAll, showPreferencesBtn: t.banner.showPreferences },
+      consentModal: { title: t.banner.title, description: bannerText(t, lang, optional, cfg?.policyUrl), acceptAllBtn: t.banner.acceptAll, acceptNecessaryBtn: t.banner.rejectAll, showPreferencesBtn: t.banner.showPreferences },
       preferencesModal: {
         title: t.preferences.title, acceptAllBtn: t.preferences.acceptAll, acceptNecessaryBtn: t.preferences.rejectAll, savePreferencesBtn: t.preferences.save, closeIconLabel: t.preferences.close,
         sections: [{ description: t.preferences.intro }, ...(Object.keys(categories) as Category[]).map((c) => ({ title: t.categories[c].title, description: t.categories[c].description, linkedCategory: c, cookieTable: cookieTable(c, result, t, cfg) }))]
@@ -260,6 +269,11 @@ ${vars}
   background: var(--cc-bg, #fff); color: var(--cc-primary-color, #2c2f31); box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
 }
 iframe[data-src]:not([src]) { display: none; }
+.consent-policy-table { overflow-x: auto; margin: 16px 0; } /* six columns: on a phone the table scrolls, not the page */
+/* :where() keeps these weaker than any class of your own */
+:where(.consent-policy-table) table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+:where(.consent-policy-table) th, :where(.consent-policy-table) td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(128, 128, 128, .35); }
+:where(.consent-policy-table) td:last-child { min-width: 180px; overflow-wrap: anywhere; }
 .consent-scan-embed { box-sizing: border-box; width: 100%; max-width: 640px; padding: 24px; text-align: center; border: 1px solid rgba(0,0,0,.15); border-radius: 12px; background: rgba(0,0,0,.04); }
 .consent-scan-embed p { margin: 0 0 12px; }
 .consent-scan-embed button { cursor: pointer; padding: 8px 16px; border-radius: 6px; border: 1px solid currentColor; background: transparent; color: inherit; }

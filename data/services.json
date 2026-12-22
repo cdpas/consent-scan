@@ -25,11 +25,11 @@
   ],
   "purpose": "measures how visitors use the site (pages, sessions, traffic sources)",
   "policyUrl": "https://policies.google.com/privacy",
-  "ocdb": [
-   "Google Analytics"
-  ],
   "calls": [
    "gtag"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -46,7 +46,10 @@
   ],
   "cookies": [],
   "purpose": "loads other tags; what it sets depends on the tags configured inside it",
-  "policyUrl": "https://policies.google.com/privacy"
+  "policyUrl": "https://policies.google.com/privacy",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "google-ads",
@@ -77,6 +80,21 @@
   ],
   "calls": [
    "gtag"
+  ],
+  "country": [
+   "US"
+  ],
+  "ocdbCookies": [
+   "_gcl_aw",
+   "_gcl_gb",
+   "_gcl_gs",
+   "_gac_gb_*",
+   "Conversion",
+   "IDE",
+   "DSID",
+   "RUL",
+   "test_cookie",
+   "ar_debug"
   ]
  },
  {
@@ -95,12 +113,21 @@
    {
     "name": "_fbp",
     "duration": "90 days"
+   },
+   {
+    "name": "_fbc",
+    "duration": "90 days"
+   },
+   {
+    "name": "fr",
+    "duration": "90 days"
    }
   ],
   "purpose": "measures ad conversions and builds audiences for Facebook and Instagram ads",
   "policyUrl": "https://www.facebook.com/privacy/policy/",
-  "ocdb": [
-   "Facebook"
+  "country": [
+   "IE",
+   "US"
   ]
  },
  {
@@ -124,6 +151,14 @@
   "policyUrl": "https://www.tiktok.com/legal/privacy-policy-eea",
   "ocdb": [
    "TikTok"
+  ],
+  "country": [
+   "IE",
+   "CN"
+  ],
+  "ocdbCookies": [
+   "_tt_enable_cookie",
+   "ttcsid*"
   ]
  },
  {
@@ -152,6 +187,22 @@
   "policyUrl": "https://www.linkedin.com/legal/privacy-policy",
   "ocdb": [
    "LinkedIn"
+  ],
+  "country": [
+   "IE",
+   "US"
+  ],
+  "ocdbCookies": [
+   "lidc",
+   "bscookie",
+   "UserMatchHistory",
+   "AnalyticsSyncHistory",
+   "li_gc",
+   "li_fat_id",
+   "li_giant",
+   "ln_or",
+   "lms_ads",
+   "lms_analytics"
   ]
  },
  {
@@ -176,6 +227,17 @@
   "policyUrl": "https://policy.pinterest.com/en/privacy-policy",
   "ocdb": [
    "Pinterest"
+  ],
+  "country": [
+   "IE",
+   "US"
+  ],
+  "ocdbCookies": [
+   "_pinterest_ct_ua",
+   "_pinterest_ct_rt",
+   "_pinterest_ct",
+   "_epik",
+   "_derived_epik"
   ]
  },
  {
@@ -197,7 +259,10 @@
    }
   ],
   "purpose": "measures ad conversions for X ads",
-  "policyUrl": "https://x.com/en/privacy"
+  "policyUrl": "https://x.com/en/privacy",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "hotjar",
@@ -225,6 +290,10 @@
   "policyUrl": "https://www.hotjar.com/legal/policies/privacy/",
   "ocdb": [
    "Hotjar"
+  ],
+  "country": [
+   "MT",
+   "FR"
   ]
  },
  {
@@ -246,10 +315,33 @@
    {
     "name": "_clsk",
     "duration": "1 day"
+   },
+   {
+    "name": "CLID",
+    "duration": "1 year"
+   },
+   {
+    "name": "ANONCHK",
+    "duration": "10 minutes"
+   },
+   {
+    "name": "MR",
+    "duration": "7 days"
+   },
+   {
+    "name": "MUID",
+    "duration": "1 year"
+   },
+   {
+    "name": "SM",
+    "duration": "session"
    }
   ],
   "purpose": "records heatmaps and sessions to improve usability",
-  "policyUrl": "https://privacy.microsoft.com/privacystatement"
+  "policyUrl": "https://privacy.microsoft.com/privacystatement",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "plausible",
@@ -266,6 +358,9 @@
   "note": "Cookieless; treated as not needing consent. Review for your own case.",
   "ocdb": [
    "Plausible Analytics"
+  ],
+  "country": [
+   "EE"
   ]
  },
  {
@@ -296,7 +391,10 @@
   "ocdb": [
    "Matomo"
   ],
-  "note": "Matomo Cloud is run by InnoCraft Ltd. Self-hosted Matomo: put your own organisation as provider under \"services\" in consent.config.json."
+  "note": "Matomo Cloud is run by InnoCraft Ltd. Self-hosted Matomo: put your own organisation as provider under \"services\" in consent.config.json.",
+  "country": [
+   "NZ"
+  ]
  },
  {
   "id": "youtube",
@@ -323,6 +421,13 @@
   "policyUrl": "https://policies.google.com/privacy",
   "ocdb": [
    "Youtube"
+  ],
+  "country": [
+   "US"
+  ],
+  "ocdbCookies": [
+   "VISITOR_PRIVACY_METADATA",
+   "__Secure-ROLLOUT_TOKEN"
   ]
  },
  {
@@ -344,6 +449,13 @@
   "policyUrl": "https://vimeo.com/privacy",
   "ocdb": [
    "Vimeo"
+  ],
+  "country": [
+   "US",
+   "IT"
+  ],
+  "ocdbCookies": [
+   "Player"
   ]
  },
  {
@@ -365,8 +477,8 @@
   ],
   "purpose": "shows embedded maps",
   "policyUrl": "https://policies.google.com/privacy",
-  "ocdb": [
-   "Google Maps"
+  "country": [
+   "US"
   ]
  },
  {
@@ -381,7 +493,10 @@
   "fingerprints": [],
   "cookies": [],
   "purpose": "shows embedded maps (sends the visitor IP address to the tile server)",
-  "policyUrl": "https://osmfoundation.org/wiki/Privacy_Policy"
+  "policyUrl": "https://osmfoundation.org/wiki/Privacy_Policy",
+  "country": [
+   "GB"
+  ]
  },
  {
   "id": "spotify",
@@ -397,6 +512,9 @@
   "policyUrl": "https://www.spotify.com/legal/privacy-policy/",
   "ocdb": [
    "Spotify"
+  ],
+  "country": [
+   "SE"
   ]
  },
  {
@@ -410,7 +528,10 @@
   "fingerprints": [],
   "cookies": [],
   "purpose": "plays embedded audio",
-  "policyUrl": "https://soundcloud.com/pages/privacy"
+  "policyUrl": "https://soundcloud.com/pages/privacy",
+  "country": [
+   "DE"
+  ]
  },
  {
   "id": "instagram-embed",
@@ -427,6 +548,14 @@
   "policyUrl": "https://privacycenter.instagram.com/policy",
   "ocdb": [
    "Instagram"
+  ],
+  "country": [
+   "IE",
+   "US"
+  ],
+  "ocdbCookies": [
+   "ig_did",
+   "mid"
   ]
  },
  {
@@ -441,7 +570,10 @@
   "fingerprints": [],
   "cookies": [],
   "purpose": "loads fonts from Google servers, which receive the visitor IP address. Self-hosting the fonts avoids this.",
-  "policyUrl": "https://policies.google.com/privacy"
+  "policyUrl": "https://policies.google.com/privacy",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "recaptcha",
@@ -466,6 +598,9 @@
   "note": "Usually treated as necessary (security); review for your own case.",
   "ocdb": [
    "Google reCAPTCHA"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -481,7 +616,10 @@
   ],
   "cookies": [],
   "purpose": "protects forms from spam and abuse",
-  "policyUrl": "https://www.hcaptcha.com/privacy"
+  "policyUrl": "https://www.hcaptcha.com/privacy",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "turnstile",
@@ -496,7 +634,10 @@
   ],
   "cookies": [],
   "purpose": "protects forms from spam and abuse",
-  "policyUrl": "https://www.cloudflare.com/privacypolicy/"
+  "policyUrl": "https://www.cloudflare.com/privacypolicy/",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "stripe",
@@ -522,6 +663,10 @@
   "policyUrl": "https://stripe.com/privacy",
   "ocdb": [
    "Stripe"
+  ],
+  "country": [
+   "IE",
+   "US"
   ]
  },
  {
@@ -539,6 +684,10 @@
   "policyUrl": "https://www.paypal.com/privacy",
   "ocdb": [
    "PayPal"
+  ],
+  "country": [
+   "LU",
+   "US"
   ]
  },
  {
@@ -559,6 +708,9 @@
   "policyUrl": "https://www.intuit.com/privacy/statement/",
   "ocdb": [
    "Mailchimp"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -590,6 +742,23 @@
   "ocdb": [
    "Hubspot",
    "HubSpot"
+  ],
+  "country": [
+   "IE",
+   "US"
+  ],
+  "ocdbCookies": [
+   "__hssc",
+   "__hssrc",
+   "messagesUtk",
+   "hs-messages-is-open",
+   "hs-messages-hide-welcome-message",
+   "__hs_opt_out",
+   "__hs_do_not_track",
+   "__hs_initial_opt_in",
+   "__hs_cookie_cat_pref",
+   "__hs_gpc_banner_dismiss",
+   "__hs_notify_banner_dismiss"
   ]
  },
  {
@@ -614,6 +783,10 @@
   "policyUrl": "https://www.intercom.com/legal/privacy",
   "ocdb": [
    "Intercom"
+  ],
+  "country": [
+   "IE",
+   "US"
   ]
  },
  {
@@ -637,6 +810,9 @@
   "policyUrl": "https://crisp.chat/en/privacy/",
   "ocdb": [
    "Crisp"
+  ],
+  "country": [
+   "FR"
   ]
  },
  {
@@ -650,7 +826,10 @@
   "fingerprints": [],
   "cookies": [],
   "purpose": "cookieless traffic statistics",
-  "policyUrl": "https://www.cloudflare.com/privacypolicy/"
+  "policyUrl": "https://www.cloudflare.com/privacypolicy/",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "iubenda",
@@ -677,6 +856,9 @@
   "policyUrl": "https://www.iubenda.com/en/privacy-and-cookie-policy-generator/",
   "ocdb": [
    "Iubenda"
+  ],
+  "country": [
+   "IT"
   ]
  },
  {
@@ -699,6 +881,10 @@
   "policyUrl": "https://www.cookiebot.com/en/privacy-policy/",
   "ocdb": [
    "Cookiebot"
+  ],
+  "country": [
+   "DK",
+   "DE"
   ]
  },
  {
@@ -725,6 +911,13 @@
   "policyUrl": "https://www.onetrust.com/privacy/",
   "ocdb": [
    "OneTrust"
+  ],
+  "country": [
+   "US"
+  ],
+  "ocdbCookies": [
+   "OptanonControl",
+   "OneTrustWPCCPAGoogleOptOut"
   ]
  },
  {
@@ -738,7 +931,10 @@
   "fingerprints": [],
   "cookies": [],
   "purpose": "stores your cookie choice",
-  "policyUrl": "https://usercentrics.com/privacy-policy/"
+  "policyUrl": "https://usercentrics.com/privacy-policy/",
+  "country": [
+   "DE"
+  ]
  },
  {
   "id": "cookieyes",
@@ -759,6 +955,19 @@
   "policyUrl": "https://www.cookieyes.com/privacy-policy/",
   "ocdb": [
    "CookieYes"
+  ],
+  "country": [
+   "GB"
+  ],
+  "ocdbCookies": [
+   "cky-consent",
+   "cky-action",
+   "cookieyesID",
+   "cookieyes-necessary",
+   "cookieyes-functional",
+   "cookieyes-analytics",
+   "cookieyes-advertisement",
+   "cookieyes-performance"
   ]
  },
  {
@@ -787,6 +996,17 @@
   "policyUrl": "https://policies.google.com/technologies/ads",
   "ocdb": [
    "Google AdSense"
+  ],
+  "country": [
+   "IE",
+   "US"
+  ],
+  "ocdbCookies": [
+   "__eoi",
+   "__gpi_optout",
+   "__gsas",
+   "ACLK_DATA",
+   "GED_PLAYLIST_ACTIVITY"
   ]
  },
  {
@@ -818,6 +1038,14 @@
   "policyUrl": "https://privacy.microsoft.com/privacystatement",
   "ocdb": [
    "Bing / Microsoft"
+  ],
+  "country": [
+   "US"
+  ],
+  "ocdbCookies": [
+   "MR",
+   "MSPTC",
+   "SRM_B"
   ]
  },
  {
@@ -842,6 +1070,14 @@
   "policyUrl": "https://values.snap.com/privacy/privacy-policy",
   "ocdb": [
    "Snapchat"
+  ],
+  "country": [
+   "US"
+  ],
+  "ocdbCookies": [
+   "_scid_r",
+   "sc_at",
+   "X-AB"
   ]
  },
  {
@@ -864,8 +1100,8 @@
   ],
   "purpose": "measures conversions from Reddit ads and builds audiences",
   "policyUrl": "https://www.reddit.com/policies/privacy-policy",
-  "ocdb": [
-   "Reddit"
+  "country": [
+   "US"
   ]
  },
  {
@@ -888,7 +1124,10 @@
    }
   ],
   "purpose": "retargeting advertising",
-  "policyUrl": "https://www.criteo.com/privacy/"
+  "policyUrl": "https://www.criteo.com/privacy/",
+  "country": [
+   "FR"
+  ]
  },
  {
   "id": "taboola",
@@ -912,6 +1151,10 @@
   "policyUrl": "https://www.taboola.com/policies/privacy-policy",
   "ocdb": [
    "Taboola"
+  ],
+  "country": [
+   "US",
+   "IL"
   ]
  },
  {
@@ -936,6 +1179,9 @@
   "policyUrl": "https://www.outbrain.com/privacy/",
   "ocdb": [
    "Outbrain"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -960,6 +1206,9 @@
   "policyUrl": "https://www.klaviyo.com/legal/privacy",
   "ocdb": [
    "Klaviyo"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -982,7 +1231,10 @@
    }
   ],
   "purpose": "email marketing forms and tracking",
-  "policyUrl": "https://www.brevo.com/legal/privacypolicy/"
+  "policyUrl": "https://www.brevo.com/legal/privacypolicy/",
+  "country": [
+   "FR"
+  ]
  },
  {
   "id": "drift",
@@ -1005,6 +1257,9 @@
   "policyUrl": "https://www.salesloft.com/legal/privacy-notice",
   "ocdb": [
    "Drift"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -1027,6 +1282,9 @@
   "policyUrl": "https://sharethis.com/privacy/",
   "ocdb": [
    "ShareThis"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -1052,6 +1310,9 @@
   "policyUrl": "https://mixpanel.com/legal/privacy-policy",
   "ocdb": [
    "Mixpanel"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -1077,6 +1338,9 @@
   "policyUrl": "https://amplitude.com/privacy",
   "ocdb": [
    "Amplitude"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -1098,7 +1362,10 @@
    }
   ],
   "purpose": "product analytics and session recording",
-  "policyUrl": "https://posthog.com/privacy"
+  "policyUrl": "https://posthog.com/privacy",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "segment",
@@ -1123,7 +1390,10 @@
    }
   ],
   "purpose": "collects analytics events and forwards them to other tools",
-  "policyUrl": "https://www.twilio.com/legal/privacy"
+  "policyUrl": "https://www.twilio.com/legal/privacy",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "heap",
@@ -1151,6 +1421,10 @@
   "policyUrl": "https://www.heap.io/privacy",
   "ocdb": [
    "Heap Analytics"
+  ],
+  "country": [
+   "US",
+   "FR"
   ]
  },
  {
@@ -1172,7 +1446,10 @@
    }
   ],
   "purpose": "session recording and usability analytics",
-  "policyUrl": "https://www.fullstory.com/legal/privacy-policy/"
+  "policyUrl": "https://www.fullstory.com/legal/privacy-policy/",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "mouseflow",
@@ -1196,7 +1473,10 @@
    }
   ],
   "purpose": "heatmaps and session recording",
-  "policyUrl": "https://mouseflow.com/legal/company/privacy-policy/"
+  "policyUrl": "https://mouseflow.com/legal/company/privacy-policy/",
+  "country": [
+   "DK"
+  ]
  },
  {
   "id": "lucky-orange",
@@ -1222,6 +1502,9 @@
   "policyUrl": "https://www.luckyorange.com/privacy",
   "ocdb": [
    "Lucky Orange"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -1247,6 +1530,22 @@
   "policyUrl": "https://www.crazyegg.com/privacy",
   "ocdb": [
    "Crazy Egg"
+  ],
+  "country": [
+   "US"
+  ],
+  "ocdbCookies": [
+   "_ceir",
+   "_CEFT",
+   "_cer.v",
+   "_ce.cch",
+   "_ce.gtld",
+   "ce_need_secure_cookie",
+   "ce_successful_csp_check",
+   "cebs",
+   "cebsp_",
+   "_ce.clock_event",
+   "_ce.irv"
   ]
  },
  {
@@ -1268,7 +1567,11 @@
    }
   ],
   "purpose": "session recording",
-  "policyUrl": "https://help.smartlook.com/docs/privacy-policy"
+  "policyUrl": "https://help.smartlook.com/docs/privacy-policy",
+  "country": [
+   "CZ",
+   "US"
+  ]
  },
  {
   "id": "yandex-metrica",
@@ -1296,6 +1599,9 @@
   "policyUrl": "https://yandex.com/legal/confidential/",
   "ocdb": [
    "Yandex.Metrica"
+  ],
+  "country": [
+   "RU"
   ]
  },
  {
@@ -1320,7 +1626,10 @@
    }
   ],
   "purpose": "A/B testing",
-  "policyUrl": "https://vwo.com/privacy-policy/"
+  "policyUrl": "https://vwo.com/privacy-policy/",
+  "country": [
+   "IN"
+  ]
  },
  {
   "id": "optimizely",
@@ -1341,6 +1650,9 @@
   "policyUrl": "https://www.optimizely.com/legal/privacy-notice/",
   "ocdb": [
    "Optimizely"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -1359,6 +1671,9 @@
   "note": "Cookieless; treated as not needing consent. Review for your own case.",
   "ocdb": [
    "Umami"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -1376,6 +1691,9 @@
   "note": "Cookieless; treated as not needing consent. Review for your own case.",
   "ocdb": [
    "Fathom Analytics"
+  ],
+  "country": [
+   "CA"
   ]
  },
  {
@@ -1395,7 +1713,10 @@
   "cookies": [],
   "purpose": "reports technical errors so they can be fixed",
   "policyUrl": "https://sentry.io/privacy/",
-  "note": "Sets no cookies; error reports can contain IP addresses. Mention it in your privacy policy."
+  "note": "Sets no cookies; error reports can contain IP addresses. Mention it in your privacy policy.",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "lorem-picsum",
@@ -1437,6 +1758,9 @@
   "policyUrl": "https://www.tawk.to/privacy-policy/",
   "ocdb": [
    "Tawk.to"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -1451,7 +1775,10 @@
   "cookies": [],
   "purpose": "live chat",
   "policyUrl": "https://www.tidio.com/privacy-policy/",
-  "note": "Keeps its data in localStorage rather than cookies."
+  "note": "Keeps its data in localStorage rather than cookies.",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "zendesk",
@@ -1475,6 +1802,18 @@
   "policyUrl": "https://www.zendesk.com/company/agreements-and-terms/privacy-notice/",
   "ocdb": [
    "Zendesk"
+  ],
+  "country": [
+   "US"
+  ],
+  "ocdbCookies": [
+   "__zlcprivacy",
+   "ZD-settings",
+   "ZD-suid",
+   "ZD-buid",
+   "ZD-store",
+   "ZD-widgetOpen",
+   "ZD-launcherLabelRemoved"
   ]
  },
  {
@@ -1489,7 +1828,10 @@
   "cookies": [],
   "purpose": "accessibility widget",
   "policyUrl": "https://userway.org/privacy",
-  "note": "Stores the visitor's settings in localStorage."
+  "note": "Stores the visitor's settings in localStorage.",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "x-embed",
@@ -1510,7 +1852,10 @@
    }
   ],
   "purpose": "shows embedded posts",
-  "policyUrl": "https://x.com/en/privacy"
+  "policyUrl": "https://x.com/en/privacy",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "facebook-embed",
@@ -1540,6 +1885,14 @@
   "policyUrl": "https://www.facebook.com/privacy/policy/",
   "ocdb": [
    "Facebook"
+  ],
+  "country": [
+   "IE",
+   "US"
+  ],
+  "ocdbCookies": [
+   "sb",
+   "wd"
   ]
  },
  {
@@ -1563,6 +1916,13 @@
   "policyUrl": "https://www.tiktok.com/legal/privacy-policy-eea",
   "ocdb": [
    "TikTok"
+  ],
+  "country": [
+   "IE",
+   "CN"
+  ],
+  "ocdbCookies": [
+   "msToken"
   ]
  },
  {
@@ -1582,7 +1942,10 @@
    }
   ],
   "purpose": "plays embedded videos",
-  "policyUrl": "https://legal.dailymotion.com/en/privacy-policy/"
+  "policyUrl": "https://legal.dailymotion.com/en/privacy-policy/",
+  "country": [
+   "FR"
+  ]
  },
  {
   "id": "wistia",
@@ -1600,6 +1963,9 @@
   "note": "Stores viewing data in localStorage.",
   "ocdb": [
    "Wistia"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -1622,6 +1988,14 @@
   "policyUrl": "https://www.twitch.tv/p/legal/privacy-notice/",
   "ocdb": [
    "Twitch"
+  ],
+  "country": [
+   "US"
+  ],
+  "ocdbCookies": [
+   "unique_id_durable",
+   "server_session_id",
+   "device_id"
   ]
  },
  {
@@ -1643,7 +2017,10 @@
    }
   ],
   "purpose": "booking calendar",
-  "policyUrl": "https://calendly.com/legal/privacy-notice"
+  "policyUrl": "https://calendly.com/legal/privacy-notice",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "typeform",
@@ -1662,6 +2039,9 @@
   "policyUrl": "https://www.typeform.com/privacy-policy/",
   "ocdb": [
    "Typeform"
+  ],
+  "country": [
+   "ES"
   ]
  },
  {
@@ -1676,7 +2056,10 @@
   "fingerprints": [],
   "cookies": [],
   "purpose": "embedded forms",
-  "policyUrl": "https://www.jotform.com/privacy/"
+  "policyUrl": "https://www.jotform.com/privacy/",
+  "country": [
+   "US"
+  ]
  },
  {
   "id": "disqus",
@@ -1701,6 +2084,9 @@
   "policyUrl": "https://help.disqus.com/en/articles/1717103-disqus-privacy-policy",
   "ocdb": [
    "Disqus"
+  ],
+  "country": [
+   "US"
   ]
  },
  {
@@ -1719,6 +2105,9 @@
   "policyUrl": "https://legal.trustpilot.com/for-reviewers/end-user-privacy-terms",
   "ocdb": [
    "Trustpilot"
+  ],
+  "country": [
+   "DK"
   ]
  }
 ]

@@ -8,7 +8,7 @@ comes from one JSON file per language, so adding a language is a translation job
 1. Copy `i18n/en.json` to a new file named with the language code, for example `el.json`
    (Greek) or `it.json` (Italian). Use the same two-letter code the banner library expects.
 2. Translate the **values**. Do not change the keys. Keep placeholders such as `{name}`, `{address}`,
-   `{email}` and `{date}` exactly as they are.
+   `{email}` and `{categories}` exactly as they are.
 3. Set `"language"` inside the file to the same code.
 4. Tell consent-scan to use it in `consent.config.json`:
 
@@ -41,7 +41,11 @@ If you do not want to change this package, put the file in your project and poin
 { "languages": ["en", "el"], "i18nDir": "consent-i18n" }
 ```
 
-`consent-i18n/el.json` is read first; built-in files are the fallback.
+The file can be complete or hold only the texts you want to change: every other text comes from the built-in file of
+that language. A language that is not built in falls back to English, and `consent-scan generate` lists the texts that are missing.
+
+`{categories}` in `banner.description` becomes the categories the site uses, by their translated names.
+`banner.onlyNecessary` is shown instead when the site uses nothing that needs consent.
 
 ## Contributing a language
 
@@ -51,5 +55,6 @@ The tests check that every language file has exactly the same keys as `en.json`.
 
 ## What is not translated
 
+Country names come from Node (`Intl`), so they need no translation.
 Service names, provider names and cookie names stay as the providers write them. Cookie durations
 taken from the Open Cookie Database are only translated when they have the simple shape "2 years".

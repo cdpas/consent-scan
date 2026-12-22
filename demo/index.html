@@ -97,7 +97,7 @@ npx consent-scan init</code></pre>
           <article>
             <span class="num">2</span>
             <h3>The cookie policy table</h3>
-            <p>An HTML and Markdown section for your policy page: each service, who runs it, why, which cookies and for how long, with a link to the provider's privacy policy. One file per language.</p>
+            <p>An HTML and Markdown section for your policy page: each service, who runs it, in which country, why, which cookies and for how long, with a link to the provider's privacy policy. One file per language.</p>
           </article>
           <article>
             <span class="num">3</span>
@@ -213,9 +213,9 @@ npx consent-scan migrate --fix    # change scripts and iframes, then review with
           <li><strong>Embeds</strong> (YouTube, Maps, Vimeo, Spotify...) load only after "embedded media" is accepted.</li>
           <li><strong>English and Italian</strong> built in; new languages need only a JSON file.</li>
           <li><strong>Optional consent log</strong>: an anonymous record of each choice to a Cloudflare Worker or Node endpoint (templates included).</li>
-          <li><strong>Migration finder</strong>: <code>consent-scan migrate</code> lists every script and embed in your source that loads before consent, and <code>--fix</code> changes the simple ones.</li>
+          <li><strong>Migration finder</strong>: <code>consent-scan migrate</code> lists every script and embed in your source that loads before consent, and <code>--fix</code> changes the simple ones. It also lists form services, Tag Manager containers and browser storage to check for your policy.</li>
           <li><strong>Works alongside iubenda or Cookiebot</strong> while you migrate: their auto-blocking is recognised.</li>
-          <li><strong>Your colours</strong>: theme the banner with CSS variables in <code>consent.config.json</code>.</li>
+          <li><strong>Your colours and words</strong>: theme the banner with CSS variables, link it to your privacy page and change single texts in <code>consent.config.json</code> and one small file.</li>
           <li><strong>No runtime dependencies</strong> in the tool itself; TypeScript, tested on Node 20, 22 and 24.</li>
         </ul>
       </section>

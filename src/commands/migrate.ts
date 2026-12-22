@@ -2,16 +2,37 @@
 import { CONFIG_FILE, findBuildDir, loadConfig } from "../config.js";
 import { migrate } from "../migrate.js";
 import { groupBy } from "../text.js";
+import type { Note } from "../migrate.js";
 import type { Out } from "../types.js";
 import { listOption } from "./args.js";
+
+const where = (l: Note[]) => `${l[0]!.file}:${l[0]!.line}${l.length > 1 ? ` and ${l.length - 1} more place(s)` : ""}`;
+
+/** What the owner has to check: nothing here is a place to change by itself. */
+function printNotes(notes: Note[], out: Out): void {
+  const byName = (kind: Note["kind"]) => [...groupBy(notes.filter((n) => n.kind === kind), (n) => n.name)];
+  const forms = byName("form"), containers = byName("tag-manager"), storage = byName("storage");
+  if (forms.length) {
+    out.log("\nForms: these services receive what visitors type. Name them in your privacy policy (who they are, what for, how long); the cookie policy does not list them:");
+    for (const [name, l] of forms) out.log(`  ${name}  ${where(l)}`);
+  }
+  if (containers.length) {
+    out.log(`\nGoogle Tag Manager: what is inside a container is not in your code, so nothing here can see it. Open it at tagmanager.google.com, look at Tags, add each service under "services" in ${CONFIG_FILE} with "include": true, and give "gtm" the category of its strictest tag:`);
+    for (const [name, l] of containers) out.log(`  ${name}  ${where(l)}`);
+  }
+  if (storage.length) {
+    out.log("\nBrowser storage: this code saves or reads data on the visitor's device without waiting for consent. Fine for what the visitor asked for (cart, language, theme). For statistics or marketing, put it inside consentScan.whenAllowed(\"...\", () => { ... }):");
+    for (const [name, l] of storage) out.log(`  ${name || "(name set in code)"}  ${where(l)}`);
+  }
+}
 
 export function migrateCommand(args: string[], cwd: string, out: Out): number {
   const cfg = loadConfig(cwd);
   const paths = listOption(args, "--src");
   const fix = args.includes("--fix");
-  const { findings, fixedFiles, skipped } = migrate(cwd, cfg, { paths, buildDir: findBuildDir(cfg, cwd) || undefined, fix });
+  const { findings, notes, fixedFiles, skipped } = migrate(cwd, cfg, { paths, buildDir: findBuildDir(cfg, cwd) || undefined, fix });
   if (args.includes("--json")) {
-    out.log(JSON.stringify({ fixedFiles, skipped, findings: findings.map(({ start, end, starts, package: _, defines, ...f }) => f) }, null, 2));
+    out.log(JSON.stringify({ fixedFiles, skipped, findings: findings.map(({ start, end, starts, package: _, defines, ...f }) => f), notes }, null, 2));
     return 0;
   }
   if (fixedFiles.length) out.log(`Changed ${fixedFiles.length} file(s): ${fixedFiles.join(", ")}\n`);
@@ -30,6 +51,7 @@ export function migrateCommand(args: string[], cwd: string, out: Out): number {
   const auto = findings.filter((f) => f.fixable).length;
   if (!findings.length) out.log(fixedFiles.length ? "Nothing left to change by hand." : "Nothing found: no script, embed or tracker code in the source files loads a service before consent.");
   else out.log(`\n${findings.length} place(s) to change${auto ? `, ${auto} of them with "npx consent-scan migrate --fix"` : ""}${fixedFiles.length && !auto ? " (by hand)" : ""}.`);
-  if (findings.length || fixedFiles.length) out.log(`Then build, run "npm run consent:build" and "consent-scan check". Guide: https://github.com/cdpas/consent-scan/blob/main/docs/migration.md`);
+  printNotes(notes, out);
+  if (findings.length || fixedFiles.length) out.log(`${notes.length ? "\n" : ""}Then build, run "npm run consent:build" and "consent-scan check". Guide: https://github.com/cdpas/consent-scan/blob/main/docs/migration.md`);
   return 0;
 }

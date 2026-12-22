@@ -12,12 +12,13 @@ import { findInCss } from "./migrate/css.js";
 import { CODE, MARKUP, STYLES, readText, sourceFiles } from "./migrate/files.js";
 import { applyFixes } from "./migrate/fix.js";
 import { findInMarkup } from "./migrate/markup.js";
+import { notesInFile } from "./migrate/notes.js";
 import { keepSharedScripts } from "./migrate/shared.js";
-import type { Finding, MigrateOptions } from "./migrate/types.js";
+import type { Finding, MigrateOptions, Note } from "./migrate/types.js";
 import { groupBy, slashes } from "./text.js";
 import type { Config } from "./types.js";
 
-export type { Finding, FindingKind, MigrateOptions } from "./migrate/types.js";
+export type { Finding, FindingKind, MigrateOptions, Note } from "./migrate/types.js";
 
 const byPlace = (a: Finding, b: Finding) => a.line - b.line || a.col - b.col;
 
@@ -43,6 +44,8 @@ function mergePackages(findings: Finding[]): Finding[] {
 
 export interface MigrateResult {
   findings: Finding[];
+  /** Form services, tag managers and browser storage: for the policy, not places to change. */
+  notes: Note[];
   fixedFiles: string[];
   /** Files that were not read or not changed, and why. */
   skipped: { file: string; reason: string }[];
@@ -83,5 +86,6 @@ export function migrate(cwd: string, cfg: Config, opts: MigrateOptions & { fix?:
     }
     if (fixedFiles.length) all = find();
   }
-  return { findings: mergePackages(all).sort((a, b) => a.file.localeCompare(b.file) || byPlace(a, b)), fixedFiles, skipped };
+  const notes = [...texts].flatMap(([rel, text]) => notesInFile(rel, text));
+  return { findings: mergePackages(all).sort((a, b) => a.file.localeCompare(b.file) || byPlace(a, b)), notes, fixedFiles, skipped };
 }

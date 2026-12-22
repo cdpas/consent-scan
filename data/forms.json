@@ -1,0 +1,21 @@
+[
+ { "name": "Formspree", "match": ["formspree.io", "@formspree/react", "@formspree/ajax"] },
+ { "name": "EmailJS", "match": ["api.emailjs.com", "@emailjs/browser", "@emailjs/nodejs", "emailjs-com"] },
+ { "name": "Netlify Forms", "match": ["data-netlify=", "netlify-honeypot="] },
+ { "name": "Web3Forms", "match": ["web3forms.com", "@web3forms/react"] },
+ { "name": "Formspark", "match": ["submit-form.com", "@formspark/use-formspark"] },
+ { "name": "FormSubmit", "match": ["formsubmit.co"] },
+ { "name": "Getform", "match": ["getform.io"] },
+ { "name": "Basin", "match": ["usebasin.com"] },
+ { "name": "Formcarry", "match": ["formcarry.com"] },
+ { "name": "FormBold", "match": ["formbold.com"] },
+ { "name": "Static Forms", "match": ["api.staticforms.xyz"] },
+ { "name": "Google Forms", "match": ["docs.google.com/forms", "forms.gle"] },
+ { "name": "Mailchimp", "match": ["list-manage.com/subscribe"] },
+ { "name": "HubSpot Forms", "match": ["api.hsforms.com", "forms.hsforms.com", "js.hsforms.net"] },
+ { "name": "Brevo", "match": ["sibforms.com", "api.brevo.com", "api.sendinblue.com"] },
+ { "name": "Kit (ConvertKit)", "match": ["app.convertkit.com/forms", "app.kit.com/forms", "api.convertkit.com"] },
+ { "name": "Klaviyo", "match": ["manage.kmail-lists.com"] },
+ { "name": "MailerLite", "match": ["assets.mailerlite.com/jsonp", "connect.mailerlite.com"] },
+ { "name": "Buttondown", "match": ["buttondown.email/api", "buttondown.com/api"] }
+]

@@ -5,7 +5,7 @@ import config from "./banner.config.js";
 const MODE = true;
 const FLOATING_BUTTON = true;
 const LOG_ENDPOINT = "";
-const BANNER_VERSION = "8ac8d2bd4b77";
+const BANNER_VERSION = "45a5d2235dbb";
 const w = window;
 
 // Our own texts, in the language the banner shows: the browser's, or else the first one.

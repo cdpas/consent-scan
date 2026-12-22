@@ -41,7 +41,7 @@ export default {
       "en": {
         "consentModal": {
           "title": "We use cookies",
-          "description": "This site uses cookies and similar technologies. Necessary ones keep the site working. Others are only used if you agree. You can change your choice at any time.",
+          "description": "This site uses cookies and similar technologies. Necessary ones keep the site working. Others are only used if you agree: Analytics and Embedded media. You can change your choice at any time. <a href=\"/cookies\">Cookie policy</a>",
           "acceptAllBtn": "Accept all",
           "acceptNecessaryBtn": "Reject all",
           "showPreferencesBtn": "Choose"

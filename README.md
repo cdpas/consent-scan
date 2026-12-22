@@ -146,7 +146,8 @@ npx consent-scan migrate --fix    # change scripts and iframes, then review with
 ```
 
 What it cannot change by itself (packages like `react-ga4`, scripts added from JavaScript, `<noscript>`
-pixels, Google Fonts) is listed with what to do. Step by step, including leaving iubenda or Cookiebot:
+pixels, Google Fonts) is listed with what to do. After that come the things to check for your privacy policy: form services
+(Formspree, EmailJS, ...), Google Tag Manager containers, and code that saves data in the browser before consent. Step by step, including leaving iubenda or Cookiebot:
 [docs/migration.md](docs/migration.md).
 
 ## 3. Put the findings into your cookie policy page
@@ -159,8 +160,8 @@ pixels, Google Fonts) is listed with what to do. Step by step, including leaving
 | `consent/policy.en.md`   | your page is Markdown/MDX |
 
 It contains the intro, who the controller is (from `consent.config.json`), and a table with
-category, service, provider, purpose, and cookie names with their durations, plus a link to each
-provider's privacy policy. It is regenerated every time, so do not edit it by hand: change
+category, service, provider, country, purpose, and cookie names with their durations, plus a link to each
+provider's privacy policy. `consent/theme.css` styles the table and lets it scroll on phones; your own CSS wins. It is regenerated every time, so do not edit it by hand: change
 `consent.config.json` instead (see "Adjust the results" below).
 
 Include it in your policy page:
@@ -282,6 +283,14 @@ button and sets `src` once "embedded-media" is accepted (also for iframes added 
 <iframe data-src="https://www.google.com/maps/embed?..." width="600" height="450"></iframe>
 ```
 
+**Text:** the banner names the categories your site uses. Set `policyUrl` and it also links to your privacy or cookie page:
+
+```json
+{ "policyUrl": "/privacy/" }
+```
+
+With several languages: `"policyUrl": { "en": "/privacy/", "it": "/it/privacy/" }`. To change single texts, see [Languages](#languages).
+
 **Colours:** put vanilla-cookieconsent CSS variables under `theme` in `consent.config.json`:
 
 ```json
@@ -349,6 +358,8 @@ npm run consent:build      # regenerates the cookie table and policy with the ne
 git add consent && git commit -m "Update cookie database"
 ```
 
+- The database groups cookies by company. For Meta, LinkedIn, Google and others consent-scan takes only the cookies that the service sets on other sites, not the login cookies of facebook.com or linkedin.com.
+- "None known" in the table means what it says: no cookie of that service is on record. `consent-scan runtime` shows what a browser really receives.
 - The copy lives in `consent/` and is committed, so builds and CI never need the network and give the same result every time.
 - `check` does not download anything. After an update it tells you `consent/ is out of date` until you run `consent:build`, so a refresh can never change your policy unnoticed.
 - Offline or behind a proxy: download the CSV yourself and run `npx consent-scan update-db --file open-cookie-database.csv`.
@@ -451,12 +462,12 @@ Categories are defaults. Override any of them in `consent.config.json` (`service
 {
   "ignore": ["cdn.my-own-cdn.com"],
   "hosts": {
-    "cdn.some-widget.io": { "name": "Some Widget", "category": "preferences", "provider": "Widget Inc.", "purpose": "shows the chat box" }
+    "cdn.some-widget.io": { "name": "Some Widget", "category": "preferences", "provider": "Widget Inc.", "country": "US", "purpose": "shows the chat box" }
   },
   "services": {
     "google-fonts": { "enabled": false },
     "stripe": { "purpose": "processes card payments at checkout" },
-    "matomo": { "provider": "Your company (self-hosted)" }
+    "matomo": { "provider": "Your company (self-hosted)", "country": "GR" }
   }
 }
 ```
@@ -464,6 +475,7 @@ Categories are defaults. Override any of them in `consent.config.json` (`service
 - **Unknown host** (not in the built-in database): add it under `hosts` with a category, or under `ignore`.
 - **Not applicable / self-hosted**: `"enabled": false` for a built-in service.
 - **Change category or wording**: `category` / `purpose` / `provider` under `services` (for example your own company for self-hosted Matomo).
+- **Country**: where the provider and its parent company are based, as a two-letter code or a list (`["IE", "US"]`); the policy shows the name in its language. It is not a promise about where the data is stored: the provider's own policy says that.
 - Your edits survive: the tool never rewrites `consent.config.json` after `init`.
 
 ## Consent log (optional)
@@ -523,6 +535,14 @@ and you get one policy file per language (`policy.en.html`, `policy.it.html`):
 ```json
 { "languages": ["en", "it"] }
 ```
+
+To change single texts, put a file with only those in your project, for example `consent-texts/en.json`, and set `"i18nDir": "consent-texts"`:
+
+```json
+{ "banner": { "description": "We measure visits and show videos, only if you agree: {categories}." } }
+```
+
+All other texts stay as they are. The keys are in [`i18n/en.json`](i18n/en.json); a banner text can hold links and `<strong>`.
 
 Adding another language needs no code: [docs/adding-a-language.md](docs/adding-a-language.md).
 

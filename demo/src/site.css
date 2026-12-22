@@ -24,7 +24,7 @@ h1 { font-size: 50px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 18
   box-shadow: 0 1px 0 #ece9f5, 0 20px 40px -24px rgba(29, 27, 47, .25); font-size: 14px; margin: 22px 0; }
 .doc th { text-align: left; background: #f6f4ff; color: #3b2fc9; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; padding: 14px 16px; }
 .doc td { padding: 14px 16px; border-top: 1px solid #f0edf8; vertical-align: top; line-height: 1.5; }
-.doc td:nth-child(5) { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; color: #57536e; }
+.doc td:nth-child(6) { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; color: #57536e; }
 .doc a { color: #5b4cf0; }
 @media (max-width: 760px) {
   .nav { padding: 18px 20px; flex-wrap: wrap; gap: 8px; }
@@ -33,5 +33,4 @@ h1 { font-size: 50px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 18
   h1 { font-size: 36px; }
   .media .consent-scan-embed { padding: 24px; }
   .doc { padding: 10px 20px 60px; }
-  .doc table { display: block; overflow-x: auto; }
 }

@@ -29,6 +29,15 @@ export interface Finding {
   end?: number;
 }
 
+/** Something to check that is not a place to change: see notes.ts. */
+export interface Note {
+  kind: "form" | "tag-manager" | "storage";
+  /** The form service, the container id, or the storage key ("" when the code computes it). */
+  name: string;
+  file: string;
+  line: number;
+}
+
 export interface MigrateOptions {
   /** Folders or files to read, relative to cwd. Default: the project (cwd). */
   paths?: string[];

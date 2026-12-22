@@ -5,6 +5,7 @@
     "en",
     "it"
   ],
+  "policyUrl": "#/cookies",
   "controller": {
     "name": "Brightloom Studio",
     "address": "12 Harbour Lane, Lisbon",

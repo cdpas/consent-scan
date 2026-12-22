@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync, cpSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, cpSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PKG_ROOT } from "../src/paths.js";
@@ -87,13 +87,13 @@ test("every bundled language file has the same keys as en.json", async () => {
 
 test("Open Cookie Database: CSV parsing, filtering, enrichment and stale detection", async () => {
   const csv = 'ID,Platform,Category,Cookie / Data Key name,Domain,Description,Retention period,Data Controller,User Privacy & GDPR Rights Portals,Wildcard match\n' +
-    '1,Google Analytics,Analytics,_ga,,"Distinguishes users, with a comma",2 years,Google,https://x,0\n' +
-    '2,Google Analytics,Analytics,_gid,,Second,1 day,Google,https://x,0\n' +
-    '3,Google Analytics,Analytics,_gat_,,Wild,1 minute,Google,https://x,1\n' +
+    '1,Stripe,Analytics,_ga,,"Distinguishes users, with a comma",2 years,Google,https://x,0\n' +
+    '2,Stripe,Analytics,_gid,,Second,1 day,Google,https://x,0\n' +
+    '3,Stripe,Analytics,_gat_,,Wild,1 minute,Google,https://x,1\n' +
     '4,Some Other Platform,Marketing,zzz,,Not ours,1 day,X,https://x,0\n';
   const db = buildDb(csv, "test", "2026-01-01");
-  assert.deepEqual(Object.keys(db.platforms), ["Google Analytics"]);
-  assert.equal(db.platforms["Google Analytics"]?.[0]?.description, "Distinguishes users, with a comma");
+  assert.deepEqual(Object.keys(db.platforms), ["Stripe"]);
+  assert.equal(db.platforms["Stripe"]?.[0]?.description, "Distinguishes users, with a comma");
 
   const d = mkdtempSync(join(tmpdir(), "cs-"));
   writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site" }));
@@ -197,16 +197,17 @@ test("a tag waiting for the wrong category is reported", () => {
 
 test("policy shows at most maxCookiesPerService cookies, banner autoClear keeps all", async () => {
   const csv = "ID,Platform,Category,Cookie / Data Key name,Domain,Description,Retention period,Data Controller,User Privacy & GDPR Rights Portals,Wildcard match\n" +
-    Array.from({ length: 5 }, (_, i) => `${i},Google Analytics,Analytics,_c${i},,d,1 day,Google,https://x,0`).join("\n") + "\n";
+    Array.from({ length: 5 }, (_, i) => `${i},Hotjar,Analytics,_c${i},,d,1 day,Google,https://x,0`).join("\n") + "\n";
   const d = mkdtempSync(join(tmpdir(), "cs-"));
   writeFileSync(join(d, "consent.config.json"), JSON.stringify({ siteUrl: "https://mysite.test", buildDir: "site", maxCookiesPerService: 2 }));
   writeFileSync(join(d, "db.csv"), csv);
-  cpSync(fx("blocked"), join(d, "site"), { recursive: true });
+  mkdirSync(join(d, "site"));
+  writeFileSync(join(d, "site", "index.html"), '<head></head><script type="text/plain" data-category="analytics" src="https://static.hotjar.com/c/hotjar-1.js"></script>');
   await main(["update-db", "--file", join(d, "db.csv")], d, quiet);
   await main(["generate"], d, quiet);
   const md = readFileSync(join(d, "consent", "policy.en.md"), "utf8");
   // the service's own cookies come first, database entries after (7 in all, 2 shown)
-  assert.match(md, /_ga \(2 years\), _ga_\* \(2 years\), and 5 more/);
+  assert.match(md, /_hjSessionUser_\* \([^)]+\), _hjSession_\* \([^)]+\), and 5 more/);
   const banner = readFileSync(join(d, "consent", "banner.config.js"), "utf8");
   for (let i = 0; i < 5; i++) assert.match(banner, new RegExp(`"_c${i}"`));
 });

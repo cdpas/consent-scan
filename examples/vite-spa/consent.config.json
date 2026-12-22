@@ -3,6 +3,7 @@
   "buildDir": "dist",
   "languages": ["en"],
   "outDir": "consent",
+  "policyUrl": "#/cookies",
   "controller": { "name": "Example Ltd", "address": "1 Main St, Athens", "email": "privacy@spa-example.test" },
   "ignore": [],
   "hosts": {},
