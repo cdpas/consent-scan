@@ -1,6 +1,6 @@
 /** What the browser scenarios mean: pure functions, testable without a browser. */
 import { SERVICES, serviceForUrl } from "../classify.js";
-import { hostOf, isOwnHost } from "../scan.js";
+import { hostOf, isIgnored, isOwnHost } from "../scan.js";
 import { globRegExp } from "../text.js";
 import type { Category, Config } from "../types.js";
 
@@ -8,7 +8,7 @@ import type { Category, Config } from "../types.js";
 export type Rules = Partial<Pick<Config, "hosts" | "services" | "ignore">> & { necessaryStorage?: string[] };
 
 /** What the browser did in one scenario (nothing chosen, accepted all, rejected all). */
-export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[]; storage?: string[]; waitingCategories?: string[]; missing?: string[]; /** The same page after the visitor took the consent back. */ withdrawn?: Observation }
+export interface Observation { requests: string[]; cookies: string[]; links?: string[]; bannerMissing?: boolean; images?: string[]; storage?: string[]; waitingCategories?: string[]; missing?: string[]; notFound?: boolean; /** The same page after the visitor took the consent back. */ withdrawn?: Observation }
 
 export interface HostInfoRt { host: string; service?: string; category?: Category; url?: string }
 export interface RuntimeFindings {
@@ -65,7 +65,7 @@ export function thirdParties(requests: string[], firstParty: string[], rules: Ru
   for (const url of requests) {
     const host = hostOf(url);
     if (!host || host === "127.0.0.1" || host === "localhost" || (!rules.hosts?.[host] && firstParty.some((f) => isOwnHost(host, f)))) continue;
-    if (rules.ignore?.some((i) => url.includes(i))) continue;
+    if (isIgnored(url, rules.ignore)) continue;
     const s = serviceOf(url, rules);
     if (s && rules.services?.[s.service]?.enabled === false) continue;
     const key = host + "|" + (s?.service ?? "");
@@ -95,14 +95,14 @@ export function analyze(before: Observation, accepted: Observation, rejected: Ob
     beforeConsent: needsConsent(b),
     afterReject: needsConsent(r),
     afterWithdrawal: needsConsent(thirdParties(accepted.withdrawn?.requests ?? [], firstParty, rules)),
-    leftAfterWithdrawal: unique([...(accepted.withdrawn?.cookies ?? []).filter((c) => !necessary(c)), ...(accepted.withdrawn?.storage ?? []).filter((k) => tracker(key(k)))]),
+    leftAfterWithdrawal: unique([...(accepted.withdrawn?.cookies ?? []).filter((c) => !necessary(c) && !before.cookies.includes(c)), ...(accepted.withdrawn?.storage ?? []).filter((k) => tracker(key(k)) && !before.storage?.includes(k))]),
     unknownBeforeConsent: unknown(b),
     unknownAfterReject: unknown(r),
     unknownAfterAccept: unknown(a),
     turnedOff: unique(before.requests.flatMap((u) => { const s = isOwnHost(hostOf(u), firstParty[0] ?? "") ? undefined : serviceOf(u, rules)?.service; return s && rules.services?.[s]?.enabled === false ? [s] : []; })),
     unknownCookies: unique(accepted.cookies.filter((c) => !known(c))),
     cookiesBeforeConsent: unique(before.cookies.filter((c) => !necessary(c))),
-    cookiesAfterReject: unique(rejected.cookies.filter((c) => !necessary(c))),
+    cookiesAfterReject: unique(rejected.cookies.filter((c) => !necessary(c) && !before.cookies.includes(c))),
     servicesAfterAccept: unique(a.flatMap((h) => (h.service ? [h.service] : []))),
     trackerStorage: unique([...(before.storage ?? []), ...(rejected.storage ?? [])].filter((k) => tracker(key(k)))),
     storageToReview: unique((before.storage ?? []).filter((k) => !tracker(key(k)) && !okStorage.some((re) => re.test(key(k))))),

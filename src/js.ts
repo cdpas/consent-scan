@@ -80,6 +80,8 @@ function endOfTemplate(s: string, i: number): number {
 type Range = readonly [from: number, to: number];
 const inside = (i: number, ranges: Range[]): boolean => ranges.some(([a, b]) => i >= a && i < b);
 const NAME = /(?<![\w$.])[A-Za-z_$][\w$]*/g;
+/** if (consentScan.allowed("analytics")) { ... } */
+const IF_ALLOWED = /\bif\s*\(\s*(?:window\s*\.\s*)?consentScan\s*(?:\?\s*)?\.\s*allowed\s*(?:\?\s*\.\s*)?\(\s*["'`]([\w-]+)["'`]\s*\)\s*\)\s*\{/g;
 /** consentScan.whenAllowed(...), also after `const cs = consentScan` or `const { whenAllowed } = consentScan`. */
 const WAITS = /(?<![\w$])whenAllowed\s*(?:\?\s*\.\s*)?\(/g;
 
@@ -95,17 +97,45 @@ function functionRange(code: string, name: string): Range | undefined {
   return end < 0 ? undefined : [m.index, end];
 }
 
+/** Functions that are called where they are written, with the ranges of their body and arguments. */
+function calledAtOnce(code: string): { params: string[]; body: Range; args: Range[] }[] {
+  return [...code.matchAll(/(?:\bfunction\s*[\w$]*\s*\(([^()]*)\)|\(([^()]*)\)\s*=>)\s*\{/g)].flatMap((m) => {
+    const start = m.index + m[0].length - 1;
+    const end = closingBracket(code, start);
+    const call = end < 0 ? null : /^\s*\)?\s*\(/.exec(code.slice(end));
+    if (!call) return [];
+    const open = end + call[0].length - 1;
+    const close = closingBracket(code, open);
+    if (close < 0) return [];
+    const args: Range[] = [];
+    for (let i = open + 1, from = i, depth = 0; i < close; i++) {
+      const c = code[i]!;
+      if (/["'`]/.test(c)) i = endOfText(code, i);
+      else if (/[([{]/.test(c)) depth++;
+      else if (/[)\]}]/.test(c)) depth--;
+      if ((c === "," && depth === 0) || i >= close - 1) { args.push([from, c === "," && depth === 0 ? i : close - 1]); from = i + 1; }
+    }
+    return [{ params: (m[1] ?? m[2] ?? "").split(",").map((p) => p.trim()), body: [start, end] as Range, args }];
+  });
+}
+
 /**
  * Splits code into what runs at once (`rest`, with the other parts blanked out) and what waits: each
- * consentScan.whenAllowed("category", ...) call, with the functions that are used only there.
+ * consentScan.whenAllowed("category", ...) call and if (consentScan.allowed("category")) block, with the functions that are used only there.
  */
 export function splitWaiting(js: string): { rest: string; waiting: { text: string; category: string }[] } {
-  if (!js.includes("whenAllowed")) return { rest: js, waiting: [] };
+  if (!/whenAllowed|consentScan/.test(js)) return { rest: js, waiting: [] };
   const { code, names } = readCode(js);
-  const calls = [...code.matchAll(WAITS)].flatMap((m) => {
+  const calls: { range: Range; category: string }[] = [...code.matchAll(WAITS)].flatMap((m) => {
     const end = closingBracket(code, m.index + m[0].length - 1);
-    return end < 0 ? [] : [{ range: [m.index, end] as Range, category: /^\s*["'`]([\w-]+)["'`]/.exec(code.slice(m.index + m[0].length, end))?.[1] ?? "" }];
+    // whenAllowed("analytics", load()): load runs at once, and nothing waits.
+    if (end < 0 || /^\s*["'`][^"'`]*["'`]\s*,\s*[\w$.]+\s*\([^()]*\)\s*\)$/.test(code.slice(m.index + m[0].length, end))) return [];
+    return [{ range: [m.index, end] as Range, category: /^\s*["'`]([\w-]+)["'`]/.exec(code.slice(m.index + m[0].length, end))?.[1] ?? "" }];
   });
+  for (const m of code.matchAll(IF_ALLOWED)) {
+    const end = closingBracket(code, m.index + m[0].length - 1);
+    if (end > 0) calls.push({ range: [m.index, end], category: m[1]! });
+  }
   if (!calls.length) return { rest: js, waiting: [] };
   const ranges: Range[] = calls.map((c) => c.range);
   const parts = calls.map((c) => ({ category: c.category, ranges: [c.range] }));
@@ -121,6 +151,15 @@ export function splitWaiting(js: string): { rest: string; waiting: { text: strin
       ranges.push(f);
     }
   }
+  // (function (w, src) { ... })(window, "https://...") : the text belongs to where its parameter is used.
+  for (const { params, body, args } of calledAtOnce(code)) args.forEach((arg, i) => {
+    const name = params[i];
+    if (!name || !/^\s*["'`]/.test(code.slice(...arg))) return;
+    const uses = [...names.slice(...body).matchAll(new RegExp(`(?<![\\w$.])${escapeRegExp(name)}(?![\\w$])`, "g"))].map((m) => m.index + body[0]);
+    if (inside(arg[0], ranges) || !uses.length || !uses.every((u) => inside(u, ranges))) return;
+    for (const part of parts) if (uses.some((u) => inside(u, part.ranges))) part.ranges.push(arg);
+    ranges.push(arg);
+  });
   const rest = ranges.reduce((s, [a, b]) => s.slice(0, a) + blank(s.slice(a, b)) + s.slice(b), js);
   return { rest, waiting: parts.map((p) => ({ category: p.category, text: p.ranges.map(([a, b]) => js.slice(a, b)).join("\n") })) };
 }

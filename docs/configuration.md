@@ -16,7 +16,7 @@
 }
 ```
 
-- **Unknown host** (not in the built-in database): add it under `hosts` with a category, or under `ignore`.
+- **Unknown host** (not in the built-in database): add it under `hosts` with a category, or under `ignore`: a host (its subdomains count too) or the start of an address, like `cdn.example.com/fonts/`.
 - **Not that service**: `"enabled": false` when a match is wrong. It hides the service from the check, the banner and the policy, so never use it
   for something your site really loads. The check prints a warning when it does.
 - **Needs your decision**: Google reCAPTCHA and Sentry are often called necessary, but not everybody agrees (in 2023 France's CNIL
@@ -24,6 +24,7 @@
   `check` fails until you set their category yourself: `"recaptcha": { "category": "necessary" }`, or `"preferences"` and load it after consent.
 - **Change category or wording**: `category` / `purpose` / `provider` under `services` (for example your own company for self-hosted Matomo).
 - **Country**: where the provider and its parent company are based, as a two-letter code or a list (`["IE", "US"]`); the policy shows the name in its language. It is not a promise about where the data is stored: the provider's own policy says that.
+- **Typing mistakes** stop the command: an unknown key, category or service id is named. Keys that start with `$` or `_` are yours, for notes.
 - Your edits survive: the tool never rewrites `consent.config.json` after `init`.
 
 ## Known services

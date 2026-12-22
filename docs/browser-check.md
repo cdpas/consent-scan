@@ -13,12 +13,15 @@ It serves the build folder itself (no deployed site needed), opens up to 6 pages
 
 - a service, an unknown host or a cookie that needs consent appears before a choice, or after "reject all",
 - something is still contacted, or a tracker's cookie or storage entry is still there, after the visitor withdraws,
-- a tag or embed waits for a category that the banner does not have, so nobody could ever allow it.
+- a service or host loads after "accept all" that the banner and the policy do not list,
+- a tag, an embed or your code waits for a category that the banner does not have, so nobody could ever allow it,
+- something waits on a page without the banner (without anything waiting, it is a warning).
 
 It takes 10 to 40 seconds. Timers of up to a minute run after two seconds, so late trackers are seen too; `runtime.wait` (3000) is how long each page is watched.
 A picture from an unknown host counts as a tracker when its address carries data of the visit; with `"imageHosts": "fail"` every unknown one does.
 
 A service that your own JavaScript starts passes without `"include": true` when the browser opened **every** page, saw it load after "accept all" and never before.
+A service that no page loaded, for example unused code of a library, becomes a note. What starts only by a click is not seen: put it inside `whenAllowed`.
 On a larger site, raise `runtime.maxPages` or use `"include": true`.
 
 Without `playwright-core` or Chrome, `check` reads the files only and says so. `check --no-browser` or `"runtime": { "check": false }` skips the browser,

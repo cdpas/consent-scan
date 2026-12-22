@@ -24,7 +24,9 @@ export async function runtime(args: string[], cwd: string, out: Out): Promise<nu
     allowNetwork: live, pages: listOption(args, "--pages"), ...(url ? { url } : {}), ...(max ? { maxPages: Number(max) } : {}),
     log: (s) => out.log(s)
   });
-  const bad = reportProblems(pages, join(cwd, cfg.outDir, "banner.config.js"), out);
+  let bad = reportProblems(pages, join(cwd, cfg.outDir, "banner.config.js"), out) + reportPagesWithoutBanner(pages, out);
+  // With --live, third-party scripts load their own helpers too: those are listed below, not counted.
+  if (dir && !live && pages.some((p) => p.banner)) bad += reportUnlisted(pages, new Set(classify(scanDir(dir), cfg).services.map((s) => s.service.id)), out);
   reportSummary(pages, dir, cfg, out);
   if (!live) out.log("Note: third-party requests were recorded and blocked (no test hits in your analytics). Tags that third-party scripts load themselves are not seen; use --live for that on a staging copy.");
   const except = pages.some((p) => p.findings.turnedOff.length) ? ", apart from the services turned off in the config" : "";
@@ -38,6 +40,27 @@ export const tested = (pages: PageResult[], total: number): string => `${pages.l
 /** Prints every problem and returns how many there are. */
 export function reportProblems(pages: PageResult[], bannerFile: string, out: Out): number {
   return pages.reduce((n, p) => n + reportPage(p, out), 0) + reportMissingCategories(pages, bannerFile, out);
+}
+
+/** What loads after "accept all" must be in the banner and the policy, or nobody agreed to it. */
+export function reportUnlisted(pages: PageResult[], listed: Set<string>, out: Out): number {
+  const all = (pick: (f: RuntimeFindings) => string[]) => [...new Set(pages.flatMap((p) => pick(p.findings)))];
+  const services = all((f) => f.servicesAfterAccept).filter((s) => !listed.has(s));
+  const hosts = all((f) => f.unknownAfterAccept).filter((h) => !all((f) => [...f.unknownBeforeConsent, ...f.unknownAfterReject]).includes(h));
+  for (const s of services) out.error(`runtime: ${s} loads after "accept all", but the banner and the policy do not list it. ${s.startsWith("host:") ? `Add "include": true to "${s.slice(5)}" under "hosts"` : `Add "${s}": {"include": true} under "services"`} in ${CONFIG_FILE}, check that it waits for the category it has there, and run consent:build.`);
+  for (const h of hosts) out.error(`runtime: unknown host ${h} is contacted after "accept all", but the banner and the policy do not list it. Add it under "hosts" in ${CONFIG_FILE} with a category, a purpose and "include": true.`);
+  return services.length + hosts.length;
+}
+
+/** Pages where visitors have no banner although other pages do. */
+export function reportPagesWithoutBanner(pages: PageResult[], out: Out): number {
+  const without = pages.filter((p) => !p.banner);
+  if (without.length === pages.length) return 0;
+  const stuck = without.filter((p) => p.waitingCategories.length);
+  for (const p of stuck) out.error(`runtime: ${p.path}: something waits for consent, but this page has no banner, so it can never start for visitors who come here first. Load the banner on this page too.`);
+  const rest = without.filter((p) => !stuck.includes(p)).map((p) => p.path);
+  if (rest.length) out.log(`runtime warning: no banner on ${rest.join(", ")}. Visitors cannot choose or change their choice there.`);
+  return stuck.length;
 }
 
 /** The site's own files did not load: the page is not running as it does online. */
@@ -93,7 +116,7 @@ function reportSummary(pages: PageResult[], dir: string, cfg: Config, out: Out):
     out.log(anyTracking
       ? `No consent banner found (looked for ${cfg.runtime.acceptSelector}). Everything below loads without any choice.`
       : `No consent banner found, and none seems needed: no third-party services and no non-necessary cookies were seen on ${pages.length} page(s).`);
-  } else if (noBanner.length) out.log(`No consent banner on: ${noBanner.join(", ")}`);
+  }
   out.log(`After "accept all": services seen: ${services.join(", ") || "none"}`);
   const build = dir ? classify(scanDir(dir), cfg) : undefined;
   const inBuild = new Set(build?.services.map((s) => s.service.id));

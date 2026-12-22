@@ -43,8 +43,11 @@ window.consentScan.whenAllowed("analytics", function () {
 });
 ```
 
+Two more helpers: `consentScan.allowed("analytics")` says whether a category is allowed right now (use it in an `if`; it does not wait for a later choice), and
+`consentScan.showPreferences()` opens the settings.
+
 `check` reads which part of a script is inside `consentScan.whenAllowed(...)`, with the functions used only there. The rest of the script counts as
-running at once. It fails when the category differs from the service's category in the policy (for example a marketing tag released by analytics consent).
+running at once. Pass a function, not a call: `whenAllowed("analytics", load())` runs `load` at once. It fails when the category differs from the service's category in the policy (for example a marketing tag released by analytics consent).
 
 When a visitor withdraws a category, `init.js` reloads the page: scripts that already run cannot be stopped, the reload starts the page without them. Their cookies are cleared first, and so are entries in the browser's
 storage (`localStorage`, `sessionStorage`) with the name of one of these cookies. Data under other names stays: add the name to `cookies` of a host under `hosts`, or clear it in your own code.

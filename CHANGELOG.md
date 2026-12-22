@@ -9,16 +9,27 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **`check` also opens the pages in a browser** when `playwright-core` and Chrome are there: before a choice, after accept, after reject and after withdrawing. `--no-browser` or `"runtime": { "check": false }` turns it off, `--browser` requires it.
 - The browser scan scrolls down each page, so it sees lazy embeds, and tests **withdrawing consent**: nothing may be contacted and no tracker cookie or storage may stay. It is faster: the scenarios run side by side.
 - It looks like a normal Chrome, runs late timers early and counts pictures that report the visit, so trackers that hide from tests are seen.
-- `check` fails when trackers wait for consent and no page shows the banner.
+- `check` fails when trackers wait for consent and no page shows the banner, or a page where something waits has none.
+- **What loads after "accept all" must be in the banner and the policy.** `check` and `runtime` fail for a service or host that they do not list.
+- **Mistakes in `consent.config.json` stop the command**: a key that is not a setting, an unknown category, a service id that does not exist. Keys that start with `$` or `_` are yours.
+- **`ignore` is a host (with its subdomains) or the start of an address.** It used to match any text in the address, also in the data after `?`.
+- `consentScan.whenAllowed("analytics", load())` counts as not waiting: `load` runs at once. So does a category that the banner does not have, for example because of a typing mistake.
+- The Cloudflare Worker log needs `ALLOWED_ORIGINS`.
 
 ### Added
 - A service that your own JavaScript starts passes without `"include": true` when the browser opened every page and saw it wait.
 - Sites with AdSense or Google Ad Manager get a note about the certified consent tool that Google asks for, and a guide: [docs/ads.md](docs/ads.md).
 - Google Ad Manager: 84 known services.
+- `check` names the hosts of pictures that only the browser sees, and warns when `policyUrl` leads nowhere.
+- Code in an `if (consentScan.allowed("analytics"))` block counts as waiting. `consentScan.waitingFor()` lists the categories that code still waits for.
 - `runtime.necessaryStorage` also covers cookies of your own.
 
 ### Fixed
 - **Withdrawing on a subdomain** (`shop.example.com`) left Google Analytics cookies of the main domain. They are cleared now, also when a tracker writes them again while the page closes. Run `npm run consent:build` to get it.
+- **False alarm for the usual Meta Pixel snippet** when only its loader is inside `whenAllowed` and the address is an argument of the function around it.
+- No failure for a service whose address is only in unused code of a library (Firebase, `react-youtube`): when the browser opened every page and never saw it, it is a note.
+- Found now: scripts in `onerror`, `<base href>` on another host, `<input type="image">`, pictures in an SVG, `.cjs` files, repeating timers, the Tag Manager snippet with an address on your own domain.
+- A broken link no longer counts as a tested page, and a cookie set before the choice is reported once.
 - An address split over two texts (Pardot's snippet) is found. An SVG namespace no longer counts as a host.
 - A tracker on your own subdomain can be listed under `hosts`.
 - The Node log template needs `ALLOWED_ORIGINS` and limits how much one address can send.

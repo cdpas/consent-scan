@@ -8,7 +8,7 @@ import { slashes } from "./text.js";
 import type { Resource } from "./types.js";
 
 const PAGES = [".html", ".htm"];
-export const TAG_RE = /<(script|iframe|img|link|source|embed|object|video|audio)(?=[\s/>])/gi;
+export const TAG_RE = /<(script|iframe|img|link|source|embed|object|video|audio|input|image)(?=[\s/>])/gi;
 const PICTURE = /\.(?:png|jpe?g|gif|webp|avif|svg|ico)(?:[?#]|$)/i;
 const LINK_RELS = new Set(["stylesheet", "preload", "prefetch", "preconnect", "dns-prefetch", "modulepreload"]);
 /** Class names of lazy-loading libraries: they load a data-src by themselves, without asking for consent. */
@@ -29,6 +29,8 @@ export function walk(dir: string, extensions = PAGES): string[] {
 
 /** The addresses a tag loads: the main one first, then the images of srcset and poster. */
 export function tagUrls(tag: string, a: Record<string, string>): string[] {
+  if (tag === "input" && (a["type"] || "").trim().toLowerCase() !== "image") return [];
+  if (tag === "image") return [a["href"] || a["xlink:href"]].filter((u): u is string => !!u); // in an SVG
   if (tag === "link") return LINK_RELS.has((a["rel"] || "").toLowerCase().trim().split(/\s+/)[0] ?? "") && a["href"] ? [a["href"]] : [];
   const srcset = [a["srcset"], a["data-srcset"]].filter(Boolean).flatMap((s) => s!.split(/,\s+|\s+[\d.]+[wx]\s*,?\s*/)).map((u) => u.trim());
   const src = /^\s*(?:about:blank|data:)/i.test(a["src"] || "") ? "" : a["src"]; // a placeholder of a lazy-loading library
@@ -69,6 +71,8 @@ export function scanHtml(html: string, file = ""): Resource[] {
   const found: Resource[] = [];
   html = blankHtmlComments(html); // commented-out markup loads nothing
   const lower = html.toLowerCase();
+  const base = decodeEntities(/<base\s[^>]*?href\s*=\s*["']?((?:https?:)?\/\/[^"'\s>]+)/i.exec(html)?.[1] ?? "").replace(/^\/\//, "https://");
+  const fromBase = (url: string) => (base && URL.canParse(url, base) ? new URL(url, base).href : url);
   const re = new RegExp(TAG_RE.source, "gi");
   for (let m = re.exec(html); m; m = re.exec(html)) {
     const tag = m[1]!.toLowerCase();
@@ -94,11 +98,11 @@ export function scanHtml(html: string, file = ""): Resource[] {
     }
     // A page written inside the tag: <iframe srcdoc="..."> wins over src.
     if (tag === "iframe" && attrs["srcdoc"]) { found.push(...scanHtml(decodeEntities(attrs["srcdoc"]), file)); continue; }
-    tagUrls(tag, attrs).forEach((url, i) => found.push(toResource(file, i ? "img" : tag, decodeEntities(url), "", attrs)));
+    tagUrls(tag, attrs).forEach((url, i) => found.push(toResource(file, i || tag === "input" || tag === "image" ? "img" : tag, fromBase(decodeEntities(url)), "", attrs)));
   }
   for (const m of html.matchAll(/<[a-z][^<>]*?\sstyle\s*=\s*(?:"([^"]*url\([^"]*)"|'([^']*url\([^']*)')/gi)) found.push(...scanCss(decodeEntities(m[1] ?? m[2]!), file));
   // Runs without a click. Other event attributes run when the visitor does something.
-  for (const m of html.matchAll(/<[a-z][^<>]*?\sonload\s*=\s*(?:"([^"]+)"|'([^']+)')/gi)) found.push(...scriptResources(file, decodeEntities(m[1] ?? m[2]!), {}));
+  for (const m of html.matchAll(/<[a-z][^<>]*?\s(?:onload|onerror)\s*=\s*(?:"([^"]+)"|'([^']+)')/gi)) found.push(...scriptResources(file, decodeEntities(m[1] ?? m[2]!), {}));
   for (const m of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style/gi)) found.push(...scanCss(m[1]!, file));
   return found;
 }
@@ -110,7 +114,14 @@ export function scanCss(css: string, file = ""): Resource[] {
 
 export function scanDir(dir: string): Resource[] {
   const read = (files: string[], scan: typeof scanHtml) => files.flatMap((f) => scan(readFileSync(f, "utf8"), slashes(relative(dir, f))));
-  return [...read(walk(dir), scanHtml), ...read(walk(dir, [".css"]), scanCss), ...read(walk(dir, [".js", ".mjs"]), scanJs)];
+  return [...read(walk(dir), scanHtml), ...read(walk(dir, [".css"]), scanCss), ...read(walk(dir, [".js", ".mjs", ".cjs"]), scanJs)];
+}
+
+/** The owner's "ignore" list: a host (with its subdomains), or the start of an address. */
+export function isIgnored(url: string, ignore: string[] = []): boolean {
+  const plain = (s: string) => s.trim().replace(/^(?:https?:)?\/\//i, "").toLowerCase();
+  const address = plain(url), host = hostOf(url);
+  return ignore.map(plain).some((i) => i !== "" && (i.includes("/") ? address.startsWith(i) : !!host && isOwnHost(host, i)));
 }
 
 export function hostOf(url: string): string {

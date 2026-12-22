@@ -8,7 +8,7 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
-    const cors = { "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0] || "*", "Vary": "Origin" };
+    const cors = { "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0] || "null", "Vary": "Origin" };
 
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type" } });
@@ -22,7 +22,7 @@ export default {
     }
 
     if (request.method !== "POST" || url.pathname !== "/log") return new Response("Not found", { status: 404 });
-    if (allowed.length && !allowed.includes(origin)) return new Response("Forbidden", { status: 403 });
+    if (!allowed.includes(origin)) return new Response(allowed.length ? "Forbidden" : "Set ALLOWED_ORIGINS in wrangler.toml", { status: 403 });
 
     const text = await request.text();
     if (text.length > MAX_BODY) return new Response("Too large", { status: 413, headers: cors });

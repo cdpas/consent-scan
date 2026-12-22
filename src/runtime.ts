@@ -50,7 +50,6 @@ export async function launch(pw: any, args: string[] = []): Promise<any> {
   throw new NoBrowser("No browser found: " + (last instanceof Error ? last.message.split("\n")[0] : String(last)));
 }
 
-/** Runs one page through the three scenarios. External requests are recorded and blocked unless allowNetwork. */
 /** Some trackers stay away from browsers without a window: say what a normal Chrome says. */
 async function normalUserAgent(browser: any): Promise<string> {
   const page = await browser.newPage();
@@ -59,6 +58,7 @@ async function normalUserAgent(browser: any): Promise<string> {
   return ua.replace("HeadlessChrome", "Chrome");
 }
 
+/** Opens one page and makes one choice. External requests are recorded and blocked unless allowNetwork. */
 async function observe(browser: any, userAgent: string, base: string, path: string, action: "none" | "accept" | "reject", cfg: Config, opt: RuntimeOptions, firstParty: string[] = [], withdraw = false): Promise<Observation> {
   const ctx = await browser.newContext({ userAgent, viewport: { width: 1280, height: 800 }, serviceWorkers: "block" }); // a service worker would hide requests from us
   // Banner libraries hide the banner from automated browsers by default; present as a normal one.
@@ -67,6 +67,8 @@ async function observe(browser: any, userAgent: string, base: string, path: stri
   await ctx.addInitScript((max: number) => {
     const real = globalThis.setTimeout;
     (globalThis as any).setTimeout = (f: any, ms?: number, ...rest: any[]) => real(f, ms !== undefined && ms > max && ms <= 60000 ? max : ms, ...rest);
+    const repeat = globalThis.setInterval;
+    (globalThis as any).setInterval = (f: any, ms?: number, ...rest: any[]) => repeat(f, ms !== undefined && ms > max && ms <= 60000 ? max : ms, ...rest);
   }, LATE);
   const page = await ctx.newPage();
   const requests: string[] = [];
@@ -98,7 +100,8 @@ async function observe(browser: any, userAgent: string, base: string, path: stri
   page.on("response", (r: any) => {
     if (r.status() >= 400 && hostOf(r.url()) === siteHost && ["script", "stylesheet"].includes(r.request().resourceType())) missing.push(new URL(r.url()).pathname);
   });
-  await page.goto(base + path, { waitUntil: "load" }).catch(() => undefined);
+  const answer = await page.goto(base + path, { waitUntil: "load" }).catch(() => undefined);
+  const notFound = answer?.status() === 404;
   await page.waitForTimeout(1500);
   if (action !== "none") {
     const sel = action === "accept" ? cfg.runtime.acceptSelector : cfg.runtime.rejectSelector;
@@ -127,6 +130,7 @@ async function observe(browser: any, userAgent: string, base: string, path: stri
   const cookies = await cookieNames();
   const storage = await storageKeys();
   // Categories that tags and embeds on the page wait for (they must exist in the banner, or nobody can allow them).
+  const inCode: string[] = await page.evaluate(() => (globalThis as any).consentScan?.waitingFor?.() ?? []).catch(() => []);
   const waitingCategories: string[] = await page.$$eval('iframe[data-src]:not([src]), script[type="text/plain"][data-category]',
     (els: any[]) => els.map((e) => e.getAttribute("data-category") || "embedded-media")).catch(() => []);
   // Same-site links, to find more pages (single-page apps have only one HTML file).
@@ -134,7 +138,7 @@ async function observe(browser: any, userAgent: string, base: string, path: stri
   const withdrawn = withdraw ? await takeBack(page, requests, use, async () => ({ cookies: await cookieNames(), storage: await storageKeys() })) : undefined;
   await ctx.close();
   const ownLinks = links.filter((l) => hostOf(l) === siteHost).map((l) => l.replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0] || "/");
-  return { requests, cookies, storage, links: [...new Set(ownLinks)], images: [...new Set(images)], waitingCategories: [...new Set(waitingCategories)], missing: [...new Set(missing)], ...(withdrawn ? { requests: withdrawn.before, withdrawn: withdrawn.after } : {}) };
+  return { requests, cookies, storage, links: [...new Set(ownLinks)], images: [...new Set(images)], waitingCategories: [...new Set([...waitingCategories, ...inCode])], missing: [...new Set(missing)], notFound, ...(withdrawn ? { requests: withdrawn.before, withdrawn: withdrawn.after } : {}) };
 }
 
 /** Rejects everything in the settings of our own banner and looks again. Other banners: undefined. */
@@ -168,7 +172,7 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
     const queue = fixed.length ? [...fixed] : opt.url ? [new URL(opt.url).pathname || "/"] : pagePaths(buildDir, Infinity);
     const done = new Set<string>();
     const out: PageResult[] = [];
-    let withdrawalTested = false;
+    let withdrawalTested = false, gone = 0;
     /** The next address that was not seen yet. */
     const next = (): string | undefined => {
       while (queue.length && done.size < (fixed.length || max)) {
@@ -182,6 +186,7 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
       opt.log?.(`  ${p}`);
       const look = (action: "none" | "accept" | "reject") => observe(browser, userAgent, srv.url, p, action, cfg, opt, firstParty, action === "accept" && !withdrawalTested);
       const [before, accepted, afterReject] = await Promise.all([look("none"), look("accept"), look("reject")]);
+      if (before.notFound && out.length) { gone++; return; } // a broken link is not a page of the site
       const banner = !accepted.bannerMissing;
       withdrawalTested ||= !!accepted.withdrawn; // it is the same banner on every page
       // No banner: what loads without any choice is all there is.
@@ -193,7 +198,7 @@ export async function runtimeScan(buildDir: string, cfg: Config, opt: RuntimeOpt
       const second = done.size > 1 ? next() : undefined; // two at a time, after the first page (it gives the links and tests withdrawing)
       await Promise.all([visit(p), ...(second === undefined ? [] : [visit(second)])]);
     }
-    return { pages: out, total: new Set([...done, ...(fixed.length && !opt.url ? pagePaths(buildDir, Infinity) : queue).map(samePage)]).size };
+    return { pages: out, total: new Set([...done, ...(fixed.length && !opt.url ? pagePaths(buildDir, Infinity) : queue).map(samePage)]).size - gone };
   } finally {
     await browser.close();
     srv.close();

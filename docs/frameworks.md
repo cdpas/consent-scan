@@ -22,7 +22,7 @@ check the deployed site too with `npx consent-scan runtime --url https://your-si
 
 ## Nuxt (SPA or static generate)
 
-Working example: [`examples/nuxt`](../examples/nuxt). Three pieces:
+Working example: [`examples/nuxt`](https://github.com/cdpas/consent-scan/tree/main/examples/nuxt). Three pieces:
 
 ```ts
 // nuxt.config.ts: the generated head snippet must be the first script in <head>
@@ -50,7 +50,7 @@ Use `"buildDir": ".output/public"` and run the check after `nuxt generate` (`"po
 
 ## Vite, React, Vue, Svelte
 
-Working example: [`examples/vite-spa`](../examples/vite-spa). Put `consent/head.html`'s script first in `index.html`,
+Working example: [`examples/vite-spa`](https://github.com/cdpas/consent-scan/tree/main/examples/vite-spa). Put `consent/head.html`'s script first in `index.html`,
 `import "../consent/init.js"` (plus the two CSS files) in your entry file, and render `consent/policy.en.html` on your policy route.
 
 ## Services in the JavaScript of an app
@@ -86,7 +86,7 @@ Copy `cookieconsent.css` and `cookieconsent.esm.js` from `node_modules/vanilla-c
 
 ## Examples
 
-Two small, working projects are in [`examples/`](../examples): [`astro/`](../examples/astro) and [`vite-spa/`](../examples/vite-spa).
+Two small, working projects are in [`examples/`](https://github.com/cdpas/consent-scan/tree/main/examples): [`astro/`](https://github.com/cdpas/consent-scan/tree/main/examples/astro) and [`vite-spa/`](https://github.com/cdpas/consent-scan/tree/main/examples/vite-spa).
 Each has the `package.json` scripts, a layout or `index.html` with a blocked script, the banner
 set-up, and a cookie-policy page that shows the generated table. Both were built and checked end to end.
 

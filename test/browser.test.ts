@@ -182,3 +182,52 @@ test("browser: no banner on any page fails, and one good page does not clear the
     assert.match(lines.join("\n"), /did not open every page/);
   } finally { writeFileSync(index, page); writeFileSync(config, before); rmSync(join(site, "other.html"), { force: true }); }
 });
+
+const HIDDEN = "https://static.hotjar.com/c/hotjar-1.js"; // written in pieces, so that the files do not show it
+const hidden = `[${HIDDEN.split("hotjar").map((s) => JSON.stringify(s)).join(",")}].join("hot"+"jar")`;
+const wait = (category: string, src: string) => app(`window.consentScan.whenAllowed("${category}",()=>{const s=document.createElement("script");s.src=${src};document.head.append(s)})`);
+
+test("browser: what loads after consent must be in the banner and the policy", { skip }, async () => {
+  const known = await checkPage(wait("analytics", hidden));
+  assert.equal(known.code, 1, known.text);
+  assert.match(known.text, /hotjar loads after "accept all", but the banner and the policy do not list it/);
+  const unknown = await checkPage(wait("analytics", PIECES));
+  assert.equal(unknown.code, 1, unknown.text);
+  assert.match(unknown.text, /unknown host px\.quietmetrics\.example is contacted after "accept all"/);
+  const typo = await checkPage(wait("analitycs", PIECES));
+  assert.equal(typo.code, 1, typo.text);
+  assert.match(typo.text, /waits for "analitycs" consent, but the banner has no "analitycs" category/);
+});
+
+test("browser: pictures only the browser sees are named, repeating timers run early", { skip }, async () => {
+  const picture = await checkPage(app(`new Image().src=["https:/","sync.quiet"+"metrics.example","match"].join("/")+"?uid=8437"`));
+  assert.match(picture.text, /also loaded images from sync\.quietmetrics\.example/);
+  const timer = await checkPage(app(`const t=setInterval(()=>{clearInterval(t);${add}},8000)`));
+  assert.match(timer.text, /px\.quietmetrics\.example contacted BEFORE consent/);
+});
+
+test("browser: a page without the banner fails when something waits there; unused code and broken links do not", { skip }, async () => {
+  const index = join(site, "index.html"), config = join(root, "consent.config.json"), other = join(site, "other.html");
+  const [page, before] = [readFileSync(index, "utf8"), readFileSync(config, "utf8")];
+  const cfg = JSON.parse(before);
+  const run = async () => {
+    const lines: string[] = [];
+    const out = { log: (s: string) => lines.push(s), error: (s: string) => lines.push(s) };
+    return { code: await main(["check", "--browser"], root, out), text: lines.join("\n") };
+  };
+  writeFileSync(config, JSON.stringify({ ...cfg, runtime: { wait: 800 }, services: { ...cfg.services, youtube: { category: "embedded-media" } } }));
+  try {
+    writeFileSync(other, `<h1>Other</h1><iframe data-src="https://www.youtube.com/embed/y"></iframe>`);
+    const stuck = await run();
+    assert.equal(stuck.code, 1, stuck.text);
+    assert.match(stuck.text, /\/other\.html: something waits for consent, but this page has no banner/);
+    rmSync(other);
+    writeFileSync(join(site, "404.html"), "<h1>Not found</h1>");
+    app(`window.embed=()=>{${frame}}`);
+    writeFileSync(index, page.replace("</body>", '<a href="/gone">gone</a><a href="/gone.html">gone</a><script type="module" src="/app.js"></script></body>'));
+    const unused = await run();
+    assert.equal(unused.code, 0, unused.text);
+    assert.match(unused.text, /youtube is in your JavaScript, but no page loaded it/);
+    assert.match(unused.text, /2 page\(s\)/); // the index and the video page, not /gone
+  } finally { writeFileSync(index, page); writeFileSync(config, before); rmSync(other, { force: true }); rmSync(join(site, "404.html"), { force: true }); }
+});

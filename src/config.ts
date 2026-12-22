@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { CATEGORIES, SERVICES } from "./classify.js";
 import { PHP_LOG_FILE } from "./php-log.js";
 import type { Config, ConsentLog } from "./types.js";
 
@@ -38,11 +39,28 @@ function consentLog(log: Partial<ConsentLog>): ConsentLog {
 /** The "controller" of a new config: the policy must not go online with it. */
 export const isExampleController = (c: Config["controller"]): boolean => c?.name === DEFAULT_CONFIG.controller.name || c?.email === DEFAULT_CONFIG.controller.email;
 
+/** Names that nothing reads: a typing mistake there would silently change what is checked. Keys that start with "$" or "_" are yours. */
+function configMistakes(user: Partial<Config>): string[] {
+  const unknown = (o: object | undefined, known: string[], where: string) => Object.keys(o ?? {}).filter((k) => !/^[$_]/.test(k) && !known.includes(k)).map((k) => `"${k}"${where} is not a setting (${known.join(", ")}).`);
+  const categories = (where: string, o: Record<string, { category?: string }> = {}, required: boolean) => Object.entries(o)
+    .filter(([k, v]) => !/^[$_]/.test(k) && (v?.category === undefined ? required : !(CATEGORIES as string[]).includes(v.category)))
+    .map(([k, v]) => `"${k}" under "${where}" has ${v?.category === undefined ? "no category" : `the category "${v.category}"`}. Use one of: ${CATEGORIES.join(", ")}.`);
+  return [
+    ...unknown(user, [...Object.keys(DEFAULT_CONFIG), "consentLog"], ""),
+    ...unknown(user.runtime, Object.keys(DEFAULT_CONFIG.runtime), ' under "runtime"'),
+    ...unknown(user.consentLog, ["endpoint", "php", "keepMonths", "ipHeader"], ' under "consentLog"'),
+    ...Object.keys(user.services ?? {}).filter((id) => !/^[$_]/.test(id) && !SERVICES.some((s) => s.id === id)).map((id) => `"${id}" under "services" is not a known service. Ids: https://github.com/cdpas/consent-scan/blob/main/data/services.json. Other companies go under "hosts".`),
+    ...categories("hosts", user.hosts, true), ...categories("services", user.services, false),
+  ];
+}
+
 export function loadConfig(cwd = process.cwd()): Config {
   const p = join(cwd, CONFIG_FILE);
   if (!existsSync(p)) return { ...DEFAULT_CONFIG };
   let user: Partial<Config>;
   try { user = JSON.parse(readFileSync(p, "utf8")); } catch (e) { throw new Error(`${CONFIG_FILE} is not valid JSON: ${(e as Error).message}`); }
+  const mistakes = configMistakes(user);
+  if (mistakes.length) throw new Error(`${CONFIG_FILE}: ${mistakes.join(" ")}`);
   return {
     ...DEFAULT_CONFIG, ...user,
     runtime: { ...DEFAULT_CONFIG.runtime, ...(user.runtime ?? {}) },

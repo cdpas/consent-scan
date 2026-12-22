@@ -84,7 +84,11 @@ export default function consentScan(options: ConsentScanAstroOptions = {}): Astr
           log: (m: string) => { logger.info(m); },
           error: (m: string) => { if (check === "error") logger.error(m); else logger.warn(m); },
         });
-        if (code !== 0 && check === "error") throw new Error("consent-scan check failed (see above). Set check: \"warn\" in consentScan() to report without stopping the build.");
+        if (code !== 0 && check === "error") {
+          const e = new Error("consent-scan check failed (see above). Set check: \"warn\" in consentScan() to report without stopping the build.");
+          e.stack = e.message; // the lines of our code say nothing about the site
+          throw e;
+        }
       },
     },
   };

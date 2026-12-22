@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDataOnly, withoutNavigation } from "./js.js";
 import { PKG_ROOT } from "./paths.js";
-import { hostOf, isOwnHost } from "./scan.js";
+import { hostOf, isIgnored, isOwnHost } from "./scan.js";
 import { escapeRegExp } from "./text.js";
 import type { Category, Config, Detected, HostInfo, Resource, Result, Service, ServiceOverride } from "./types.js";
 
@@ -43,6 +43,7 @@ function matchServices(res: Resource): { svc: Service; loads: boolean }[] {
     return svc ? [{ svc, loads: true }] : [];
   }
   const loading = new Set(isDataOnly(res.inline) ? [] : addressesIn(withoutNavigation(res.inline)));
+  if (OWN_GTM.test(res.inline)) loading.add(SERVICES.find((s) => s.id === "gtm")!);
   return [
     ...SERVICES.filter((svc) => loading.has(svc)).map((svc) => ({ svc, loads: true })),
     ...FINGERPRINTS.filter(({ svc, res: l }) => !loading.has(svc) && l.some((f) => f.test(res.inline))).map(({ svc }) => ({ svc, loads: false })),
@@ -57,6 +58,9 @@ function detected(svc: Service, o: ServiceOverride = {}): Detected {
   const service = o.provider || o.country ? { ...svc, provider: o.provider || svc.provider, country: countries(o.country) ?? (o.provider ? [] : svc.country) } : svc;
   return { service, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] };
 }
+
+/** The Tag Manager snippet with any address in it, for example one on your own domain. */
+const OWN_GTM = /gtm\.start[\s\S]*\.src\s*=/;
 
 /** Google's tag served from another address (your own domain, a tag server) still has its id: /metrics/js?id=G-... */
 function googleTag(url: string): Service | undefined {
@@ -84,9 +88,9 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
     const host = hostOf(r.url);
     const external = !!host && (!isOwnHost(host, siteHost) || !!config.hosts?.[host]); // your own subdomain can hold a tracker: say so in "hosts"
     const matches = matchServices(r);
-    if (!matches.length && external && r.mentioned && !r.blocked && !serviceForUrl(r.url) && !config.hosts?.[host] && !DOCS.test(host) && !ignore.some((i) => r.url.includes(i) || host === i)) mentioned.add(host);
+    if (!matches.length && external && r.mentioned && !r.blocked && !serviceForUrl(r.url) && !config.hosts?.[host] && !DOCS.test(host) && !isIgnored(r.url, ignore)) mentioned.add(host);
     if (!matches.length && (!external || r.mentioned || (r.fromCode && serviceForUrl(r.url)))) continue;
-    if (ignore.some((i) => r.url.includes(i) || host === i)) continue;
+    if (isIgnored(r.url, ignore)) continue;
     for (const { svc, loads } of matches) {
       const o = config.services?.[svc.id] ?? {};
       if (o.enabled === false) {

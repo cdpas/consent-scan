@@ -143,3 +143,66 @@ test("an address in two texts, a namespace, and a tracker on the site's own subd
   const own = page('<script src="https://metrics.mysite.test/a.js"></script>', { hosts: { "metrics.mysite.test": { category: "analytics" } } });
   assert.deepEqual(open(own), ["host:metrics.mysite.test"]);
 });
+
+test("the usual pixel snippet waits when only its loader is inside whenAllowed", () => {
+  const PIXEL = "https://connect.facebook.net/en_US/fbevents.js";
+  const snippet = (load: string) => `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};n.queue=[];window.idle(function(){${load}})}(window,document,"script","${PIXEL}");`;
+  const add = "t=b.createElement(e);t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)";
+  assert.deepEqual(open(inline(snippet(`consentScan.whenAllowed("marketing",function(){${add}})`))), []);
+  assert.deepEqual(open(inline(snippet(add))), ["meta-pixel"]);
+  assert.deepEqual(open(inline(snippet(`consentScan.whenAllowed("marketing",function(){${add}});b.createElement(e).src=v`))), ["meta-pixel"]);
+});
+
+test("whenAllowed with a call instead of a function waits for nothing, allowed() in an if does", () => {
+  const start = `function go(){${load(GA)}}`;
+  assert.deepEqual(open(inline(`${start}consentScan.whenAllowed("analytics", go())`)), ["ga4"]);
+  assert.deepEqual(open(inline(`${start}consentScan.whenAllowed("analytics", go)`)), []);
+  assert.deepEqual(open(inline(`if(consentScan.allowed("analytics")){${load(GA)}}`)), []);
+  assert.deepEqual(open(inline(`if(!consentScan.allowed("analytics")){${load(GA)}}`)), ["ga4"]);
+  assert.deepEqual(open(inline(`if(consentScan.allowed("analytics")){}else{${load(GA)}}`)), ["ga4"]);
+});
+
+test("the Tag Manager snippet with an address on the own domain", () => {
+  const gtm = `(function(w,d,s,l){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement(s);j.src='https://metrics.mysite.test/kwz.js?st=1';d.head.append(j)})(window,document,'script','dataLayer')`;
+  assert.deepEqual(open(inline(gtm)), ["gtm"]);
+  assert.deepEqual(open(inline(`consentScan.whenAllowed("marketing",()=>{${gtm}})`)), []);
+});
+
+test("rare ways to load: onerror, <base>, <input type=image>, a picture in an SVG", () => {
+  for (const html of [
+    `<img src="/none.png" onerror='${load(UNKNOWN)}'>`, `<base href="https://cdn.leadtracker.example/"><script src="t.js"></script>`,
+    `<input type="image" src="https://cdn.leadtracker.example/collect?u=1">`, `<svg><image href="https://cdn.leadtracker.example/collect?u=1"/></svg>`,
+  ]) assert.deepEqual(hosts(page(html)), ["cdn.leadtracker.example"], html);
+  assert.deepEqual(hosts(page(`<base href="/shop/"><script src="t.js"></script><input src="https://cdn.leadtracker.example/collect">`)), []);
+});
+
+test("ignore is a host or the start of an address, not any text in it", () => {
+  const tag = (url: string, ...ignore: string[]) => hosts(page(`<script src="${url}"></script>`, { ignore }));
+  assert.deepEqual(tag("https://cdn.leadtracker.example/t.js?site=api.partner.com", "api.partner.com"), ["cdn.leadtracker.example"]);
+  assert.deepEqual(tag("https://notpartner.com/t.js", "partner.com"), ["notpartner.com"]);
+  for (const i of ["cdn.leadtracker.example", "leadtracker.example", "https://cdn.leadtracker.example/", "cdn.leadtracker.example/t"]) assert.deepEqual(tag(UNKNOWN, i), [], i);
+});
+
+test("a mistake in the config stops the command and is named", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "cs-config-"));
+  mkdirSync(join(dir, "dist"));
+  writeFileSync(join(dir, "dist/index.html"), "<h1>x</h1>");
+  try {
+    for (const [cfg, text] of [
+      [{ servces: {} }, /"servces" is not a setting/], [{ runtime: { maxpages: 3 } }, /"maxpages" under "runtime" is not a setting/],
+      [{ services: { "ga-4": {} } }, /"ga-4" under "services" is not a known service/], [{ services: { ga4: { category: "statistics" } } }, /category "statistics"\. Use one of: necessary/],
+      [{ hosts: { "a.example": {} } }, /"a\.example" under "hosts" has no category/],
+    ] as const) {
+      writeFileSync(join(dir, "consent.config.json"), JSON.stringify(cfg));
+      const lines: string[] = [];
+      const out = { log: (s: string) => lines.push(s), error: (s: string) => lines.push(s) };
+      const code = await main(["check", "--no-browser"], dir, out).catch((e: Error) => { lines.push(e.message); return 1; });
+      assert.equal(code, 1);
+      assert.match(lines.join("\n"), text);
+    }
+    writeFileSync(join(dir, "consent.config.json"), JSON.stringify({ $schema: "x", _note: "mine", services: { ga4: {} }, policyUrl: "/cookies" }));
+    const lines: string[] = [];
+    await main(["check", "--no-browser"], dir, { log: (s) => lines.push(s), error: (s) => lines.push(s) });
+    assert.match(lines.join("\n"), /"policyUrl".*no such page/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

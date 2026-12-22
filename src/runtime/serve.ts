@@ -6,6 +6,8 @@ const MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js
 
 /** Tiny static server for the build folder, so no deployed site is needed. */
 export function serve(dir: string): Promise<{ url: string; close: () => void }> {
+  const text = (name: string) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : undefined);
+  const hasErrorPage = text("404.html") !== undefined && text("404.html") !== text("index.html"); // then it is not a single-page app (some have a copy of the shell as 404.html)
   return new Promise((resolve) => {
     const server = createServer((req, res) => {
       let p: string;
@@ -16,7 +18,7 @@ export function serve(dir: string): Promise<{ url: string; close: () => void }> 
       if (!existsSync(f)) { const h = f + ".html"; if (existsSync(h)) f = h; }
       if (!existsSync(f) && !extname(p)) {
         // Single-page apps: unknown routes get the app shell, like a static host with a fallback.
-        for (const shell of ["200.html", "index.html"]) if (existsSync(join(dir, shell))) { f = join(dir, shell); break; }
+        for (const shell of hasErrorPage ? ["200.html"] : ["200.html", "index.html"]) if (existsSync(join(dir, shell))) { f = join(dir, shell); break; }
       }
       if (!existsSync(f)) { res.writeHead(404); res.end("not found"); return; }
       res.writeHead(200, { "content-type": MIME[extname(f).toLowerCase()] || "application/octet-stream" });
