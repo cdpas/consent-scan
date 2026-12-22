@@ -56,7 +56,7 @@ test("php log: saves a choice next to the web root and deletes old months", { sk
 
 test("php log: refuses other sites and anything the banner does not send", { skip }, async () => {
   const before = saved().length;
-  for (const Origin of ["https://evil.test", "null", `${base}.evil.test`, base.replace("http://", "")]) assert.equal(await post(record, { Origin }), 403, Origin);
+  for (const Origin of ["https://evil.test", "null", `${base}.evil.test`, "http://", "", base.replace("http://", "")]) assert.equal(await post(record, { Origin }), 403, Origin);
   assert.equal(await post(record, { Origin: "https://evil.test", "Sec-Fetch-Site": "cross-site" }), 403);
   const wrong: Record<string, unknown[]> = {
     consentId: ["", "../../x", "abcdefgh", [record.consentId], `${record.consentId}\n`], action: ["x", {}, null], acceptType: ["<b>"], accepted: ["all", [["a"]], ["<?php"], Array(11).fill("a")],
@@ -92,6 +92,9 @@ test("php log: limits the whole site per day, and starts again the next day", { 
   assert.equal(await post(record), 429);
   edit((l) => { l.day = "2020-01-01"; });
   assert.equal(await post(record), 204);
-  writeFileSync(join(dir, "consent-log", "limits.php"), "broken");
-  assert.equal(await post(record), 204, "a damaged file does not stop the log");
+  const [first, json] = read("limits.php").split("\n");
+  for (const damaged of ["", "broken", `${first}\n5`, `${first}\n${JSON.stringify({ day: JSON.parse(json!).day, key: 5, visitors: "x" })}`, json!.replace(/"visitors":.*/, '"visitors":{"a":1}}').replace(/^/, `${first}\n`)]) {
+    writeFileSync(join(dir, "consent-log", "limits.php"), damaged);
+    assert.equal(await post(record), 204, `a damaged file does not stop the log: ${damaged}`);
+  }
 });

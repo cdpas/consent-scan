@@ -1,7 +1,7 @@
 # Consent log on PHP hosting
 
 For traditional hosting (Plesk, cPanel and similar). One file, no database, no outside service: the records stay on your own hosting.
-Needs PHP 7.2 or later.
+Needs PHP 7.3 or later.
 
 1. In `consent.config.json`:
 

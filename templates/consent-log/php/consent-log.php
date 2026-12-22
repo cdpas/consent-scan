@@ -1,5 +1,5 @@
 <?php
-// consent-scan consent log for PHP hosting (PHP 7.2 or later, no database).
+// consent-scan consent log for PHP hosting (PHP 7.3 or later, no database).
 // "consentLog": { "php": true } in consent.config.json adds this file to each build.
 // Open it in a browser to see whether it can save. Details: README.md in this folder.
 
@@ -58,7 +58,8 @@ function allowedOrigin(): bool
     if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin') return true;
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
     if (in_array($origin, ALLOWED_ORIGINS, true)) return true;
-    return preg_replace('~^https?://~i', '', $origin, 1, $found) === ($_SERVER['HTTP_HOST'] ?? '') && $found === 1;
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    return $host !== '' && ($origin === "https://$host" || $origin === "http://$host");
 }
 
 function visitorAddress(): string
@@ -113,11 +114,12 @@ function cleanRecord($record): ?array
 function withinLimits(array &$limits, string $visitor, int $size): bool
 {
     $now = time();
-    if (($limits['day'] ?? '') !== gmdate('Y-m-d')) {
-        // The key changes every day, so the marks below cannot follow anyone.
+    $whole = is_string($limits['key'] ?? null) && is_int($limits['bytes'] ?? null) && is_array($limits['visitors'] ?? null);
+    if (!$whole || ($limits['day'] ?? '') !== gmdate('Y-m-d')) {
+        // A new day, or a damaged file. The key changes every day, so the marks below cannot follow anyone.
         $limits = ['day' => gmdate('Y-m-d'), 'key' => bin2hex(random_bytes(32)), 'bytes' => 0, 'visitors' => []];
     }
-    $limits['visitors'] = array_filter($limits['visitors'], function ($v) use ($now) { return $v[0] > $now - VISITOR_SECONDS; });
+    $limits['visitors'] = array_filter($limits['visitors'], function ($v) use ($now) { return is_array($v) && count($v) === 2 && $v[0] > $now - VISITOR_SECONDS; });
     $mark = substr(hash_hmac('sha256', $visitor, $limits['key']), 0, 32);
     [$since, $count] = $limits['visitors'][$mark] ?? [$now, 0];
     if ($count >= MAX_PER_VISITOR) return false;
@@ -161,12 +163,16 @@ if ($state === false || !flock($state, LOCK_EX)) {
     error_log('consent-log.php: cannot write to its folder');
     finish(500);
 }
-$limits = json_decode(substr((string) stream_get_contents($state), strlen(FIRST_LINE)), true) ?: [];
+$limits = json_decode((string) substr((string) stream_get_contents($state), strlen(FIRST_LINE)), true);
+if (!is_array($limits)) $limits = [];
 if (!withinLimits($limits, visitorAddress(), strlen($line))) finish(429);
 rewind($state);
 ftruncate($state, 0);
-fwrite($state, FIRST_LINE . json_encode($limits));
-fflush($state);
+$text = FIRST_LINE . json_encode($limits);
+if (@fwrite($state, $text) !== strlen($text) || !fflush($state)) { // no record without its limit
+    error_log('consent-log.php: cannot write limits.php');
+    finish(500);
+}
 
 $file = $folder . '/consent-' . gmdate('Y-m') . '.php';
 if (!is_file($file)) {
@@ -178,6 +184,8 @@ if (!is_file($file)) {
     }
     deleteOldFiles($folder);
 }
+$size = filesize($file);
 $saved = @file_put_contents($file, $line, FILE_APPEND) === strlen($line);
+if (!$saved && ($half = @fopen($file, 'r+b'))) ftruncate($half, $size); // a full disk: no half records
 if (!$saved) error_log('consent-log.php: cannot write the record');
 finish($saved ? 204 : 500);
