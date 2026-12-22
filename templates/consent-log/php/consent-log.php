@@ -66,7 +66,7 @@ function visitorAddress(): string
     $address = $_SERVER['REMOTE_ADDR'] ?? '';
     if (IP_HEADER !== '') {
         $address = $_SERVER['HTTP_' . strtoupper(str_replace('-', '_', IP_HEADER))] ?? $address;
-    } elseif (!filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+    } elseif ($address === ($_SERVER['SERVER_ADDR'] ?? '') || !filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
         // A proxy on the host itself. It adds the address it saw at the end; anything before that can be made up.
         $hops = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
         $address = trim(end($hops)) ?: $address;
@@ -92,7 +92,7 @@ function cleanRecord($record): ?array
         'revision' => '/^\d{1,15}$/D',
         'bannerVersion' => '/^[0-9a-f]{12}$/D',
         'language' => '/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/D',
-        'page' => '~^https?://[^\s<>"?#]{1,1000}$~D',
+        'page' => '~^https?://[^\s\x00-\x1f<>"?#{}`\\\\]{1,1000}$~D',
     ];
     $clean = [];
     foreach ($forms as $field => $form) {
@@ -169,9 +169,15 @@ fwrite($state, FIRST_LINE . json_encode($limits));
 fflush($state);
 
 $file = $folder . '/consent-' . gmdate('Y-m') . '.php';
-$new = !is_file($file);
-$data = ($new ? FIRST_LINE : '') . $line;
-$saved = @file_put_contents($file, $data, FILE_APPEND) === strlen($data);
-if ($new) deleteOldFiles($folder);
+if (!is_file($file)) {
+    // Complete first, then in place: a full disk must not leave a file without its protecting first line.
+    $draft = $folder . '/new.php';
+    if (@file_put_contents($draft, FIRST_LINE) !== strlen(FIRST_LINE) || !@rename($draft, $file)) {
+        error_log('consent-log.php: cannot start the file of this month');
+        finish(500);
+    }
+    deleteOldFiles($folder);
+}
+$saved = @file_put_contents($file, $line, FILE_APPEND) === strlen($line);
 if (!$saved) error_log('consent-log.php: cannot write the record');
 finish($saved ? 204 : 500);

@@ -61,7 +61,7 @@ test("php log: refuses other sites and anything the banner does not send", { ski
   const wrong: Record<string, unknown[]> = {
     consentId: ["", "../../x", "abcdefgh", [record.consentId], `${record.consentId}\n`], action: ["x", {}, null], acceptType: ["<b>"], accepted: ["all", [["a"]], ["<?php"], Array(11).fill("a")],
     rejected: [null], consentTimestamp: ["now"], lastConsentTimestamp: [5], revision: [-1, 1.5, true, "x"], bannerVersion: ["zz"], language: ["en\n", "<x>"],
-    page: ["javascript:alert(1)", "https://t.test/?email=a@b.c", "https://t.test/<?php", `https://t.test/${"x".repeat(1100)}`],
+    page: ["javascript:alert(1)", "https://t.test/?email=a@b.c", "https://t.test/<?php", "https://t.test/<?=1?>", "https://t.test/{$a}", "https://t.test/`id`", "https://t.test/\u0000.php", "https://t.test/a\\b", `https://t.test/${"x".repeat(1100)}`],
   };
   for (const [field, values] of Object.entries(wrong)) for (const v of values) assert.equal(await post({ ...record, [field]: v }), 400, `${field}: ${JSON.stringify(v)}`);
   for (const body of ["", "{", "5", "[]", "[".repeat(3000)]) assert.equal(await post(body), 400, body.slice(0, 9));
