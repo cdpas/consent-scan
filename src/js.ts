@@ -80,7 +80,8 @@ function endOfTemplate(s: string, i: number): number {
 type Range = readonly [from: number, to: number];
 const inside = (i: number, ranges: Range[]): boolean => ranges.some(([a, b]) => i >= a && i < b);
 const NAME = /(?<![\w$.])[A-Za-z_$][\w$]*/g;
-const WAITS = /consentScan\s*(?:\?\s*)?\.\s*whenAllowed\s*(?:\?\s*\.\s*)?\(/g;
+/** consentScan.whenAllowed(...), also after `const cs = consentScan` or `const { whenAllowed } = consentScan`. */
+const WAITS = /(?<![\w$])whenAllowed\s*(?:\?\s*\.\s*)?\(/g;
 
 /** The function called `name`, from its declaration to its end. */
 function functionRange(code: string, name: string): Range | undefined {
@@ -130,22 +131,36 @@ export function isDataOnly(js: string): boolean {
   return !/[\w$)\]]\s*\(|`/.test(code) && !/\.\s*(?:src|href|innerHTML)\s*=/.test(code);
 }
 
-export interface CodeUrl { url: string; /** The code loads this address, as far as the text around it shows. */ loads: boolean }
+/** Going to another page is not loading from it: location = "...", window.open("..."). */
+export const withoutNavigation = (js: string): string =>
+  js.replace(/(?:\blocation(?:\s*\.\s*href)?\s*=(?!=)|\blocation\s*\.\s*(?:assign|replace)\s*\(|\bopen\s*\()\s*(["'`])(?:(?!\1)[^\\\n])*\1/g, blank);
+
+export interface CodeUrl {
+  url: string;
+  /** The code loads this address, as far as the text around it shows. */
+  loads: boolean;
+  /** The code adds it as a stylesheet. */
+  css?: boolean;
+  /** An embed with data-src: consent/init.js starts it after consent. */
+  waits?: boolean;
+}
 
 const URL_TEXT = /(["'`])((?:https?:)?\/\/(?:[^"'`\s/@]{1,80}@)?[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[/?#][^"'`\s\\<>]*)?|(?:[\w-]+\.)+[a-z]{2,}(?:\/[^"'`\s\\<>]*)?)/gi;
-const LOADS_BEFORE = /(?:\.src\s*=[^;]{0,120}|["']?\bsrc["']?\s*[:,]\s*|\b(?:import|importScripts|getScript|loadScript|sendBeacon|WebSocket|EventSource)\s*\(\s*)$/;
+const LOADS_BEFORE = /(?:\.src\s*=[^;]{0,120}|["']?\bsrc["']?\s*[:,]\s*|\b(?:import|importScripts|getScript|loadScript|sendBeacon|WebSocket|EventSource)\s*\(\s*|\b(?:from|import)\s*)$/;
 const LINK_BEFORE = /href["']?\s*(?:[:,]|=(?!=))\s*\\?$/i;
 const CREATES = /createElement(?:NS)?\s*\(/;
 const FRAME_OR_SCRIPT = /["'`](?:script|iframe)["'`]/i;
 
 /** The addresses written in code. `whole`: a short script, where a loader and its address can be far apart. */
 export function codeUrls(js: string, whole: boolean): CodeUrl[] {
-  const { code } = readCode(js);
+  const code = withoutNavigation(readCode(js).code);
   const loader = (s: string) => CREATES.test(s) && FRAME_OR_SCRIPT.test(s) && /\bsrc\b/.test(s);
   const all = whole && loader(code);
   return [...code.matchAll(URL_TEXT)].flatMap((m) => {
     const before = code.slice(Math.max(0, m.index - 160), m.index);
-    if (LINK_BEFORE.test(before)) return [];
+    const stylesheet = () => /["'`]stylesheet["'`]/.test(code.slice(Math.max(0, m.index - 200), m.index + m[0].length + 200));
+    if (LINK_BEFORE.test(before)) return stylesheet() ? [{ url: m[2]!, loads: true, css: true }] : [];
+    if (/\bdata-src["'`]?\s*[:,]\s*$/.test(before)) return [{ url: m[2]!, loads: true, waits: true }];
     const near = () => /\.m?js(?:[?#]|$)/i.test(m[2]!) && loader(code.slice(Math.max(0, m.index - 800), m.index + 800));
     // An address without "//" ("cdn.x.com/t.js" after a protocol): only when it cannot be a file name.
     const url = whole && /^[\w-]+(?:\.[\w-]+)+\/\S*\.js(?:[?#]|$)/i.test(m[2]!) && !/^[^/]+\.(?:m?js|css|html?|json|php)\//i.test(m[2]!) ? `//${m[2]}` : m[2]!.replace(/\/\/[^/@]*@/, "//"); // Sentry's address starts with a key

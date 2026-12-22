@@ -27,8 +27,8 @@ test("scan reads tags like a browser: '>' in a value, repeated attributes", () =
 
 test("a tag written by a script is found, unless that script waits for consent", () => {
   const code = `document.write('<iframe src="https://widget.unknown.test/x"></iframe>');</script>`;
-  assert.deepEqual(scanHtml("<script>" + code).map((r) => r.tag), ["script", "iframe"]);
-  assert.deepEqual(scanHtml('<script type="text/plain" data-category="marketing">' + code).map((r) => r.tag), ["script"]);
+  assert.deepEqual(scanHtml("<script>" + code).filter((r) => !r.mentioned).map((r) => r.tag), ["script", "iframe"]);
+  assert.deepEqual(scanHtml('<script type="text/plain" data-category="marketing">' + code).filter((r) => !r.mentioned).map((r) => r.tag), ["script"]);
 });
 
 test("a service address in a query string is not that service", () => {

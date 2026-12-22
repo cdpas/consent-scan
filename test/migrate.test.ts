@@ -189,14 +189,14 @@ test("migrate: iubenda settings and policy links, and iframes in <noscript>", ()
   assert.match(f[2]!.message, /Remove it/);
 });
 
-test("--fix leaves data blocks alone (JSON-LD, templates), and the build check does not count them", () => {
+test("--fix leaves data blocks alone (JSON-LD, templates), and the build check counts only the import map", () => {
   const data = `<script type="application/ld+json">{"@type":"VideoObject","embedUrl":"https://www.youtube.com/embed/abc"}</script>
 <script type="text/template"><iframe src="https://www.youtube.com/embed/abc"></iframe></script>
 <script type="importmap">{"imports":{"x":"https://static.hotjar.com/x.js"}}</script>`;
   const r = fixPage(data);
   assert.equal(r.html, data);
   assert.deepEqual(r.findings, []);
-  assert.deepEqual(classify(scanDir(r.d), cfg).services, []);
+  assert.deepEqual(classify(scanDir(r.d), cfg).services.map((s) => s.service.id), ["hotjar"]); // from the import map: scripts load it by name
 });
 
 test("--fix copes with badly written markup", () => {

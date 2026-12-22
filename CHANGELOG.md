@@ -5,7 +5,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [0.10.0] - 2026-12-22
 
-No false "ok": an independent review found sites that load something without consent and still passed.
+No false "ok": two independent reviews found sites that load something without consent and still passed.
 
 ### Changed (a build that passed can fail now)
 - **Unknown hosts in inline scripts** need a decision, like those in `<script src>`: the usual vendor snippet (`createElement("script")`), `import()`, `sendBeacon`, `new Image().src`.
@@ -15,11 +15,21 @@ No false "ok": an independent review found sites that load something without con
 - **Invisible pictures and addresses like `/pixel` or `/collect`** from unknown hosts need a decision.
 - **Google reCAPTCHA and Sentry** need your decision: set their `category` once in the config.
 - Scripts with `type="text/partytown"` count as running.
+- **Hosts in JavaScript that the check cannot judge** are named in a note, and the last line no longer says "no third-party services found" when there are any. The same for a service that the site only configures: "not verified" instead of "waits for consent".
+- Also found now: stylesheets added by code (Google Fonts), Google's tag on your own domain (`/metrics/js?id=G-...`), `onload="..."`, `data-lazy-src`, pictures in `style="..."`, import maps and Sentry's US address.
+- PHP consent log: the folder has the name of the web root (`consent-log-httpdocs`), so two sites on one account keep their records apart. If you use 0.9.0, rename your folder.
+
+### Added
+- Withdrawing also clears the tracker's entries in `localStorage` and `sessionStorage` (Mixpanel, PostHog and others).
+- BugSnag, Datadog, LaunchDarkly, LogRocket and RudderStack: 83 known services.
+- README: set-up for plain HTML without a bundler. The banner is tested in a real browser with it on every push.
 
 ### Fixed
 - The error for a tracker no longer suggests `"enabled": false`, which hides it. When a service that is turned off does load, `check` and `runtime` say so.
 - Addresses in page data (`window.__NUXT__ = {...}`, Next.js) are not reported as loading.
 - `check` warns while the policy still has the example company name or address.
+- No false alarm for `window.location = "..."`, `window.open(...)`, embeds with `data-src` in React or Vue, and `const cs = consentScan; cs.whenAllowed(...)`.
+- The hint for a tracking picture no longer suggests the category "necessary".
 - `migrate` also lists unknown hosts in inline scripts.
 
 ### Upgrading

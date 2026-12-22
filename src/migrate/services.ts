@@ -5,7 +5,7 @@ import { PKG_ROOT } from "../paths.js";
 import type { Category, Config, Service } from "../types.js";
 
 /**
- * Packages that start a service from JavaScript, by service id. The build scan cannot see them (they are bundled),
+ * Packages that start a service from JavaScript, by service id. The build check often cannot see that they wait (they are bundled),
  * so each one has to wait for consent in code and be listed with "include": true.
  */
 export const PACKAGES: Record<string, string> = JSON.parse(readFileSync(join(PKG_ROOT, "data", "packages.json"), "utf8"));

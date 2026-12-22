@@ -105,3 +105,29 @@ test("check: turned-off services are named, reCAPTCHA needs a decision, Partytow
   assert.equal((await run(ga.replace("async", 'type="text/partytown"'), {})).code, 1);
   rmSync(d, { recursive: true, force: true });
 });
+
+test("hosts and services that the check cannot judge are named, never hidden behind an ok", () => {
+  assert.deepEqual(file(`const E="https://collect.acme.example.net/e";fetch(E,{method:"POST"});var d="https://react.dev/errors/1"`).mentioned, ["collect.acme.example.net"]);
+  assert.deepEqual(inline(`fetch("https://collect.acme.example.net/e",{method:"POST"})`).mentioned, ["collect.acme.example.net"]);
+  assert.deepEqual(file(`fetch("https://collect.acme.example.net/e")`, { ignore: ["collect.acme.example.net"] }).mentioned, []);
+  const own = inline(`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("config","G-ABC1234567")`);
+  assert.deepEqual([own.configured, open(own)], [["Google Analytics 4"], []]);
+});
+
+test("more ways to load: a stylesheet from code, Google's tag on another address, onload, lazy loaders, style attributes, import maps", () => {
+  const fonts = `const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Inter";document.head.append(l)`;
+  assert.deepEqual(open(file(fonts)), ["google-fonts"]);
+  assert.deepEqual(open(page(`<script async src="/metrics/js?id=G-ABC1234567"></script>`)), ["ga4"]);
+  assert.deepEqual(open(page(`<body onload="${load("https://static.hotjar.com/c/hotjar-1.js").replace(/"/g, "'")}">`)), ["hotjar"]);
+  assert.deepEqual(open(page(`<iframe class="rocket-lazyload" data-lazy-src="https://www.youtube.com/embed/x" src="about:blank"></iframe>`)), ["youtube"]);
+  assert.deepEqual(hosts(page(`<div style="background:url('https://px.acme.example.net/pixel?id=1')"></div>`)), ["px.acme.example.net"]);
+  assert.deepEqual(page(`<script type="importmap">{"imports":{"t":"https://esm.example.net/t"}}</script>`).mentioned, ["esm.example.net"]);
+  assert.deepEqual(file(`init({dsn:"https://key@o1.ingest.us.sentry.io/1"})`).undecided.map((u) => u.id), ["sentry"]);
+});
+
+test("going to a page and embeds with data-src load nothing, and whenAllowed works under another name", () => {
+  for (const js of [`window.location="https://calendly.com/acme"`, `location.href='https://calendly.com/acme'`, `window.open("https://calendly.com/acme")`, `location.assign("https://calendly.com/acme")`])
+    for (const r of [inline(js), file(js)]) assert.deepEqual([open(r), hosts(r), r.mentioned], [[], [], []], js);
+  assert.deepEqual(open(file(`jsx("iframe",{"data-src":"https://www.youtube.com/embed/x",title:"v"})`)), []);
+  assert.deepEqual(open(file(`const cs=window.consentScan;cs.whenAllowed("analytics",()=>{${load(GA)}})`)), []);
+});

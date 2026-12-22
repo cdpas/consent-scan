@@ -19,14 +19,14 @@ export function pagePaths(dir: string, max: number): string[] {
 
 export interface RuntimeOptions { allowNetwork?: boolean; pages?: string[]; maxPages?: number; wait?: number; log?: (s: string) => void }
 
-async function loadPlaywright(): Promise<any> {
+export async function loadPlaywright(): Promise<any> {
   for (const name of ["playwright-core", "playwright"]) {
     try { return await import(name); } catch { /* try next */ }
   }
   throw new Error('The runtime scan needs a browser driver. Install it once with: npm i -D playwright-core (and have Chrome/Chromium installed, or set CHROME_PATH).');
 }
 
-async function launch(pw: any): Promise<any> {
+export async function launch(pw: any): Promise<any> {
   const candidates = [process.env["CHROME_PATH"], undefined, "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].filter((x, i) => i === 1 || (x && existsSync(x)));
   let last: unknown;
   for (const exe of candidates) {

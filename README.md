@@ -263,6 +263,16 @@ import consentHead from "../../consent/head.html?raw";   // 1. first thing in <h
 </head>
 ```
 
+**Plain HTML, without a bundler:** copy `cookieconsent.css` and `cookieconsent.esm.js` from `node_modules/vanilla-cookieconsent/dist/` to a
+`vendor/` folder of your site, publish the `consent/` folder with it, and put this in `<head>` (after the content of `consent/head.html`):
+
+```html
+<link rel="stylesheet" href="/vendor/cookieconsent.css">
+<link rel="stylesheet" href="/consent/theme.css">
+<script type="importmap">{ "imports": { "vanilla-cookieconsent": "/vendor/cookieconsent.esm.js" } }</script>
+<script type="module" src="/consent/init.js"></script>
+```
+
 | File | What it does |
 |---|---|
 | `consent/head.html` | tiny inline script that must run first: queue for tags that wait for consent, and **Google Consent Mode v2** defaults (everything denied) when Google tags are detected |
@@ -283,7 +293,8 @@ window.consentScan.whenAllowed("analytics", function () {
 `check` reads which part of a script is inside `consentScan.whenAllowed(...)`, with the functions used only there. The rest of the script counts as
 running at once. It fails when the category differs from the service's category in the policy (for example a marketing tag released by analytics consent).
 
-When a visitor withdraws a category, `init.js` reloads the page: scripts that already run cannot be stopped, the reload starts the page without them (their cookies are cleared first).
+When a visitor withdraws a category, `init.js` reloads the page: scripts that already run cannot be stopped, the reload starts the page without them. Their cookies are cleared first, and so are entries in the browser's
+storage (`localStorage`, `sessionStorage`) with the name of one of these cookies. Data under other names stays: add the name to `cookies` of a host under `hosts`, or clear it in your own code.
 
 **A new service later:** the choice in the cookie `cc_cookie` remembers which services it was about. When you add a service, visitors
 who allowed its category see the banner again with "New since your last choice: ...", and nothing that needs consent loads until they
@@ -469,11 +480,11 @@ app, reports every service found only at runtime, and fails when an embed or tag
 
 ## Known services
 
-`data/services.json` knows 78 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
+`data/services.json` knows 83 services. Anything else shows up as an unknown host to classify in `consent.config.json`.
 
-- **necessary**: Cloudflare Turnstile, Cookiebot (consent manager), CookieYes (consent manager), Fathom Analytics, Google reCAPTCHA, hCaptcha, iubenda (consent manager), Lorem Picsum, OneTrust (consent manager), PayPal, Plausible Analytics, Sentry, Stripe, Umami, Usercentrics (consent manager)
+- **necessary**: BugSnag, Cloudflare Turnstile, Cookiebot (consent manager), CookieYes (consent manager), Fathom Analytics, Google reCAPTCHA, hCaptcha, iubenda (consent manager), LaunchDarkly, Lorem Picsum, OneTrust (consent manager), PayPal, Plausible Analytics, Sentry, Stripe, Umami, Usercentrics (consent manager)
 - **preferences**: Crisp chat, Google Fonts, tawk.to chat, Tidio chat, UserWay, Zendesk chat
-- **analytics**: Amplitude, Cloudflare Web Analytics, Crazy Egg, FullStory, Google Analytics 4, Heap, Hotjar, Lucky Orange, Matomo, Microsoft Clarity, Mixpanel, Mouseflow, Optimizely, PostHog, Segment, Smartlook, VWO, Yandex Metrica
+- **analytics**: Amplitude, Cloudflare Web Analytics, Crazy Egg, Datadog, FullStory, Google Analytics 4, Heap, Hotjar, LogRocket, Lucky Orange, Matomo, Microsoft Clarity, Mixpanel, Mouseflow, Optimizely, PostHog, RudderStack, Segment, Smartlook, VWO, Yandex Metrica
 - **marketing**: Brevo (Sendinblue), Criteo, Drift, Google Ads conversion, Google AdSense, Google Tag Manager, HubSpot, Intercom, Klaviyo, LinkedIn Insight Tag, Mailchimp, Meta Pixel, Microsoft Advertising (UET), Outbrain, Pinterest Tag, Reddit Pixel, ShareThis, Snap Pixel, Taboola, TikTok Pixel, X (Twitter) pixel
 - **embedded-media**: Calendly, Dailymotion video, Disqus comments, Facebook posts and plugins, Google Maps, Instagram embed, Jotform, OpenStreetMap, SoundCloud embed, Spotify embed, TikTok videos, Trustpilot widget, Twitch, Typeform, Vimeo video, Wistia video, X (Twitter) posts, YouTube video
 
@@ -518,7 +529,7 @@ the site has non-necessary services (analytics, marketing, embeds). It is off un
 
 Run `npm run consent:build`, commit and deploy as usual. The check after each build adds `consent-log.php` to the build folder, so your
 pipeline uploads it with the site. Open `https://your-site/consent-log.php` once: it says whether it can save. The records go to a folder
-that browsers cannot read, without a database, and are deleted after 36 months (`"keepMonths": 24` changes that, `0` keeps everything).
+that browsers cannot read, one for each site, without a database, and are deleted after 36 months (`"keepMonths": 24` changes that, `0` keeps everything).
 It only takes records from your own site, in the exact form the banner sends, and limits how many one visitor and the whole site can save.
 Behind Cloudflare or another CDN, add `"ipHeader": "CF-Connecting-IP"` (the header your CDN uses) so that this limit is per visitor.
 Details: [`templates/consent-log/php`](templates/consent-log/php).
@@ -593,7 +604,11 @@ Adding another language needs no code: [docs/adding-a-language.md](docs/adding-a
 ## Limits
 
 - `scan` and `check` read files. An address that code puts together from pieces, and what third-party scripts load themselves, are only seen by `consent-scan runtime` (third-party scripts with `--live`).
-- Which scripts belong to which service comes from `data/services.json` (78 services, maintained by hand; see [Known services](#known-services)).
+- An unknown host in your JavaScript fails the check when the code around it clearly loads it. Otherwise (`const API = "https://..."`, `fetch(API)`) it can be a link, your own server or a tracker:
+  the check names it in a note, and you decide. `runtime` shows what the pages contact.
+- A lazy loader of your own that copies `data-src` to `src` loads embeds without consent, and `check` cannot see that (`runtime` can, for embeds in view). Remove it for iframes: the browser has `loading="lazy"`.
+- `runtime` tests the page before a choice, after accept and after reject. It does not test withdrawing.
+- Which scripts belong to which service comes from `data/services.json` (83 services, maintained by hand; see [Known services](#known-services)).
   Cookie names and durations come from the Open Cookie Database after `update-db`; without it, only the short built-in lists are used.
   Review the generated policy before publishing.
 - `"include": true` for a service in your JavaScript files is your word that it waits. `consent-scan runtime` confirms it.

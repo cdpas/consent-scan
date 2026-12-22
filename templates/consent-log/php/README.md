@@ -16,8 +16,8 @@ Needs PHP 7.3 or later.
 If your site is in a subfolder, add its address: `"endpoint": "/shop/consent-log.php"`. To change more than the retention, copy the file into your
 own `public/` folder, edit the settings at its top, and set `"endpoint": "/consent-log.php"` instead of `"php": true`.
 
-**Where the records are:** one file per month, such as `consent-2026-12.php`, with one JSON record per line. They are in a folder `consent-log`
-next to the web root (`httpdocs`, `public_html`), where browsers cannot reach them. If the host does not let PHP write there, the folder is next to
+**Where the records are:** one file per month, such as `consent-2026-12.php`, with one JSON record per line. They are in a folder next to
+the web root and named after it (`consent-log-httpdocs`), so two sites on one account keep their records apart, and where browsers cannot reach them. If the host does not let PHP write there, the folder is `consent-log`, next to
 `consent-log.php`; opening the files in a browser then shows nothing. In that case, make sure that your deployment does not delete files it did not
 upload, or set `LOG_DIR` to another folder.
 

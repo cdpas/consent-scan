@@ -31,7 +31,8 @@ export function walk(dir: string, extensions = PAGES): string[] {
 export function tagUrls(tag: string, a: Record<string, string>): string[] {
   if (tag === "link") return LINK_RELS.has((a["rel"] || "").toLowerCase().trim().split(/\s+/)[0] ?? "") && a["href"] ? [a["href"]] : [];
   const srcset = [a["srcset"], a["data-srcset"]].filter(Boolean).flatMap((s) => s!.split(/,\s+|\s+[\d.]+[wx]\s*,?\s*/)).map((u) => u.trim());
-  return [...new Set([a["src"] || a["data-src"], tag === "object" ? a["data"] : "", ...srcset, a["poster"]].filter((u): u is string => !!u))];
+  const src = /^\s*(?:about:blank|data:)/i.test(a["src"] || "") ? "" : a["src"]; // a placeholder of a lazy-loading library
+  return [...new Set([src || a["data-src"] || a["data-lazy-src"] || a["src"], tag === "object" ? a["data"] : "", ...srcset, a["poster"]].filter((u): u is string => !!u))];
 }
 
 /** Describes one tag: does it wait for consent, and for which category? */
@@ -52,14 +53,14 @@ export function scriptResources(file: string, inline: string, attrs: Record<stri
   const { rest, waiting } = splitWaiting(inline);
   const whole = toResource(file, "script", "", rest, attrs);
   const parts = [...(rest.trim() ? [whole] : []), ...waiting.map((w) => ({ ...whole, inline: w.text, blocked: true, categories: w.category ? [w.category] : [] }))];
-  return parts.flatMap((p) => [p, ...(isDataOnly(p.inline) ? [] : codeUrls(p.inline, true)).filter((u) => u.loads).map((u) => ({ ...p, tag: PICTURE.test(u.url) ? "img" : "script", url: u.url, inline: "", fromCode: true }))]);
+  return parts.flatMap((p) => [p, ...(isDataOnly(p.inline) ? [] : codeUrls(p.inline, true)).map((u): Resource => ({ ...p, tag: PICTURE.test(u.url) ? "img" : "script", url: u.url, inline: "", fromCode: true, blocked: p.blocked || !!u.waits, ...(u.loads ? {} : { mentioned: true }) }))]);
 }
 
 /** The addresses in one of the site's own JavaScript files. */
 export function scanJs(js: string, file = ""): Resource[] {
   const { rest, waiting } = splitWaiting(js);
   const read = (text: string, blocked: boolean, categories: string[]) => codeUrls(text, false).map((u): Resource =>
-    ({ file, tag: PICTURE.test(u.url) ? "img" : "js", url: u.url, inline: "", attrs: {}, blocked, categories, ...(u.loads ? {} : { mentioned: true }) }));
+    ({ file, tag: PICTURE.test(u.url) ? "img" : u.css ? "css" : "js", url: u.url, inline: "", attrs: {}, blocked: blocked || !!u.waits, categories, ...(u.loads ? {} : { mentioned: true }) }));
   return [...read(rest, false, []), ...waiting.flatMap((w) => read(w.text, true, w.category ? [w.category] : []))];
 }
 
@@ -81,6 +82,7 @@ export function scanHtml(html: string, file = ""): Resource[] {
       const data = isDataScript(attrs["type"]); // JSON-LD, templates: never run
       if (!attrs["src"] && close >= 0) inline = html.slice(read.end, close);
       if (close >= 0) re.lastIndex = close;
+      if ((attrs["type"] || "").trim().toLowerCase() === "importmap") found.push(...scanJs(html.slice(read.end, close < 0 ? undefined : close), file));
       if (data) continue;
     }
     if (inline) {
@@ -94,6 +96,9 @@ export function scanHtml(html: string, file = ""): Resource[] {
     if (tag === "iframe" && attrs["srcdoc"]) { found.push(...scanHtml(decodeEntities(attrs["srcdoc"]), file)); continue; }
     tagUrls(tag, attrs).forEach((url, i) => found.push(toResource(file, i ? "img" : tag, decodeEntities(url), "", attrs)));
   }
+  for (const m of html.matchAll(/<[a-z][^<>]*?\sstyle\s*=\s*(?:"([^"]*url\([^"]*)"|'([^']*url\([^']*)')/gi)) found.push(...scanCss(decodeEntities(m[1] ?? m[2]!), file));
+  // Runs without a click. Other event attributes run when the visitor does something.
+  for (const m of html.matchAll(/<[a-z][^<>]*?\sonload\s*=\s*(?:"([^"]+)"|'([^']+)')/gi)) found.push(...scriptResources(file, decodeEntities(m[1] ?? m[2]!), {}));
   for (const m of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style/gi)) found.push(...scanCss(m[1]!, file));
   return found;
 }

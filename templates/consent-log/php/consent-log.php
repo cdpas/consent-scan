@@ -8,7 +8,8 @@ ini_set('display_errors', '0'); // a host that forbids a folder makes PHP print 
 // Other sites that may send records here, for example ['https://shop.example.com']. The site it is on always may.
 const ALLOWED_ORIGINS = [];
 
-// Folder for the records. Empty: "consent-log" next to the web root or, if the host does not allow that, next to this file.
+// Folder for the records. Empty: "consent-log-<name of the web root>" next to the web root
+// or, if the host does not allow that, "consent-log" next to this file.
 const LOG_DIR = '';
 
 // Files older than this many months are deleted. 0 keeps everything.
@@ -41,7 +42,7 @@ function finish(int $status, string $message = ''): void
 function logFolder(): ?string
 {
     $root = rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/\\');
-    $folders = LOG_DIR !== '' ? [LOG_DIR] : [$root === '' ? '' : dirname($root) . '/consent-log', __DIR__ . '/consent-log'];
+    $folders = LOG_DIR !== '' ? [LOG_DIR] : [$root === '' ? '' : dirname($root) . '/consent-log-' . basename($root), __DIR__ . '/consent-log'];
     foreach (array_filter($folders) as $folder) {
         if (!is_dir($folder) && @mkdir($folder, 0700, true)) {
             @file_put_contents($folder . '/.htaccess', "Require all denied\n"); // a second lock, for Apache

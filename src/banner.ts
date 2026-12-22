@@ -240,7 +240,17 @@ if (SIGNAL) document.addEventListener("click", (e) => {
   CookieConsent.hide();
 }, true);
 
+/** Trackers keep ids in the browser's storage too, under the names of their cookies. The banner library clears only cookies. */
+function clearStorage() {
+  const names = Object.entries(config.categories).filter(([c]) => !allowed(c)).flatMap(([, c]) => (c.autoClear ? c.autoClear.cookies : [])).map((k) => k.name);
+  for (const get of [() => localStorage, () => sessionStorage]) try {
+    const store = get();
+    for (const key of Object.keys(store)) if (names.some((n) => (n instanceof RegExp ? n.test(key) : n === key))) store.removeItem(key);
+  } catch (e) { /* storage is blocked */ }
+}
+
 function onChoice() {
+  clearStorage(); // also after the reload that follows a withdrawal: a tracker may have written again while the page closed
   if (!(CookieConsent.getCookie("data") || {}).services) remember(); // a choice made before this version
   applyConsentMode(); flush(); embeds();
 }
@@ -268,6 +278,7 @@ function onChange(e) {
   remember();
   logConsent("change");
   applyConsentMode();
+  clearStorage();
   if (withdrawn) { location.reload(); return; }
   flush(); embeds();
 }

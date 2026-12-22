@@ -349,7 +349,8 @@
   "provider": "Plausible Insights OÜ",
   "category": "necessary",
   "domains": [
-   "plausible.io/js"
+   "plausible.io/js",
+   "plausible.io/api"
   ],
   "fingerprints": [],
   "cookies": [],
@@ -1744,7 +1745,7 @@
    "browser.sentry-cdn.com",
    "js.sentry-cdn.com",
    "ingest.sentry.io",
-   "ingest.de.sentry.io"
+   "ingest.*.sentry.io"
   ],
   "fingerprints": [
    "Sentry.init"
@@ -2161,5 +2162,118 @@
   "country": [
    "DK"
   ]
+ },
+ {
+  "id": "datadog",
+  "name": "Datadog",
+  "provider": "Datadog Inc.",
+  "category": "analytics",
+  "domains": [
+   "www.datadoghq-browser-agent.com",
+   "browser-intake-datadoghq.com",
+   "browser-intake-datadoghq.eu",
+   "browser-intake-us3-datadoghq.com",
+   "browser-intake-us5-datadoghq.com",
+   "browser-intake-ap1-datadoghq.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "_dd_s*",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "measures speed and errors, and can record what visitors do on the page",
+  "policyUrl": "https://www.datadoghq.com/legal/privacy/",
+  "country": [
+   "US"
+  ]
+ },
+ {
+  "id": "logrocket",
+  "name": "LogRocket",
+  "provider": "LogRocket Inc.",
+  "category": "analytics",
+  "domains": [
+   "cdn.logrocket.io",
+   "cdn.logrocket.com",
+   "cdn.logr-in.com",
+   "cdn.lr-ingest.com",
+   "cdn.lr-in.com",
+   "r.logrocket.io",
+   "r.lr-ingest.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "_lr_*",
+    "duration": "up to 1 year"
+   }
+  ],
+  "purpose": "records visits to find errors and usability problems",
+  "policyUrl": "https://logrocket.com/privacy/",
+  "country": [
+   "US"
+  ]
+ },
+ {
+  "id": "rudderstack",
+  "name": "RudderStack",
+  "provider": "RudderStack Inc.",
+  "category": "analytics",
+  "domains": [
+   "cdn.rudderlabs.com",
+   "api.rudderstack.com"
+  ],
+  "fingerprints": [],
+  "cookies": [
+   {
+    "name": "rl_*",
+    "duration": "1 year"
+   }
+  ],
+  "purpose": "collects visit data and passes it to analytics and marketing tools",
+  "policyUrl": "https://www.rudderstack.com/privacy-policy/",
+  "country": [
+   "US"
+  ]
+ },
+ {
+  "id": "bugsnag",
+  "name": "BugSnag",
+  "provider": "SmartBear Software Inc.",
+  "category": "necessary",
+  "domains": [
+   "notify.bugsnag.com",
+   "sessions.bugsnag.com",
+   "d2wy8f7a9ursnm.cloudfront.net"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "reports technical errors so they can be fixed",
+  "policyUrl": "https://smartbear.com/privacy/",
+  "country": [
+   "US"
+  ],
+  "decide": "error reports carry visitor data to another company, and it stores an id in the visitor's browser"
+ },
+ {
+  "id": "launchdarkly",
+  "name": "LaunchDarkly",
+  "provider": "Catamorphic Co.",
+  "category": "necessary",
+  "domains": [
+   "app.launchdarkly.com",
+   "clientstream.launchdarkly.com",
+   "events.launchdarkly.com"
+  ],
+  "fingerprints": [],
+  "cookies": [],
+  "purpose": "turns features of the site on and off",
+  "policyUrl": "https://launchdarkly.com/policies/privacy/",
+  "country": [
+   "US"
+  ],
+  "decide": "it gives each visitor an id, and experiments that measure visitors need consent"
  }
 ]

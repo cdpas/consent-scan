@@ -41,7 +41,7 @@ export interface Resource {
   categories: string[];
   /** An address written in an inline script. */
   fromCode?: boolean;
-  /** An address in a JavaScript file that nothing around it seems to load: it counts only for services that are never just a link. */
+  /** An address in JavaScript that nothing around it seems to load: it counts only for services that are never just a link. */
   mentioned?: boolean;
 }
 
@@ -104,6 +104,10 @@ export interface Result {
   /** Listed as necessary, but only the owner can decide that ("decide" in data/services.json). */
   undecided: { id: string; name: string; reason: string }[];
   unclassified: { host: string; items: Resource[] }[];
+  /** Unknown hosts written in JavaScript that nothing around them seems to load: often links, sometimes trackers. */
+  mentioned: string[];
+  /** Services the site only configures: the check did not find what loads them. */
+  configured: string[];
   unblocked: { service: Detected["service"]; item: Resource }[];
   /** Blocked, but waiting for a different category than the policy lists (e.g. a marketing tag released by analytics consent). */
   mismatched: { service: Detected["service"]; category: Category; item: Resource }[];

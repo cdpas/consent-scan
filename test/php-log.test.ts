@@ -20,7 +20,7 @@ const record = {
   consentId: "3be3540f-6455-4311-8e95-0cb48bf0ee7d", action: "first", acceptType: "custom", accepted: ["necessary", "analytics"], rejected: ["marketing"],
   consentTimestamp: "2026-12-22T13:26:27.139Z", lastConsentTimestamp: "2026-12-22T13:26:27.139Z", revision: 0, bannerVersion: "6f4befdfa682", language: "en", page: "https://t.test/a/",
 };
-const read = (name: string) => readFileSync(join(dir, "consent-log", name), "utf8");
+const read = (name: string) => readFileSync(join(dir, "consent-log-httpdocs", name), "utf8");
 const saved = () => read(`consent-${month}.php`).split("\n").slice(1).filter(Boolean).map((l) => JSON.parse(l));
 let visitor = 0;
 /** Each call comes from a new address unless one is given. */
@@ -45,12 +45,12 @@ after(() => { php?.kill(); rmSync(dir, { recursive: true, force: true }); });
 
 test("php log: saves a choice next to the web root and deletes old months", { skip }, async () => {
   assert.equal(await (await fetch(`${base}/consent-log.php`)).text(), "The consent log is ready.");
-  writeFileSync(join(dir, "consent-log", "consent-2020-01.php"), "old");
+  writeFileSync(join(dir, "consent-log-httpdocs", "consent-2020-01.php"), "old");
   assert.equal(await post({ ...record, extra: "dropped" }), 204);
   const [{ receivedAt, ...rest }] = saved();
   assert.deepEqual(rest, record);
   assert.match(receivedAt, /^\d{4}-/);
-  assert.equal(existsSync(join(dir, "consent-log", "consent-2020-01.php")), false);
+  assert.equal(existsSync(join(dir, "consent-log-httpdocs", "consent-2020-01.php")), false);
   assert.equal(existsSync(join(root, "consent-log")), false);
 });
 
@@ -86,7 +86,7 @@ test("php log: limits the whole site per day, and starts again the next day", { 
   const edit = (change: (l: { day: string; bytes: number }) => void) => {
     const [first, json] = read("limits.php").split("\n");
     const l = JSON.parse(json!); change(l);
-    writeFileSync(join(dir, "consent-log", "limits.php"), `${first}\n${JSON.stringify(l)}`);
+    writeFileSync(join(dir, "consent-log-httpdocs", "limits.php"), `${first}\n${JSON.stringify(l)}`);
   };
   edit((l) => { l.bytes = 5_000_000; });
   assert.equal(await post(record), 429);
@@ -94,7 +94,7 @@ test("php log: limits the whole site per day, and starts again the next day", { 
   assert.equal(await post(record), 204);
   const [first, json] = read("limits.php").split("\n");
   for (const damaged of ["", "broken", `${first}\n5`, `${first}\n${JSON.stringify({ day: JSON.parse(json!).day, key: 5, visitors: "x" })}`, json!.replace(/"visitors":.*/, '"visitors":{"a":1}}').replace(/^/, `${first}\n`)]) {
-    writeFileSync(join(dir, "consent-log", "limits.php"), damaged);
+    writeFileSync(join(dir, "consent-log-httpdocs", "limits.php"), damaged);
     assert.equal(await post(record), 204, `a damaged file does not stop the log: ${damaged}`);
   }
 });

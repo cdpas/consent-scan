@@ -33,7 +33,7 @@ export function findInCode(file: string, text: string, block: Block, cfg: Config
     if (!m || !category) continue;
     seen.add(id);
     const service = serviceById(id)!.name;
-    const listed = cfg.services?.[id]?.include ? "" : ` Then list it in consent.config.json: "services": {"${id}": {"include": true}}, because the build scan cannot see bundled code.`;
+    const listed = cfg.services?.[id]?.include ? "" : ` Then list it in consent.config.json: "services": {"${id}": {"include": true}}, because the build check often cannot see that bundled code waits.`;
     add(m.index, { kind: "package", service, category, package: pkg, starts: STARTS.test(code),
       message: `${pkg} starts ${service} from code, before consent. Start it inside consentScan.whenAllowed("${category}", () => { ... }) (most of these packages have an option to not start on load).${listed}` });
   }

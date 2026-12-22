@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isDataOnly } from "./js.js";
+import { isDataOnly, withoutNavigation } from "./js.js";
 import { PKG_ROOT } from "./paths.js";
 import { hostOf, isOwnHost } from "./scan.js";
 import { escapeRegExp } from "./text.js";
@@ -37,12 +37,12 @@ export function serviceForUrl(address: string): Service | undefined {
  */
 function matchServices(res: Resource): { svc: Service; loads: boolean }[] {
   if (!res.inline) {
-    const svc = serviceForUrl(res.url);
+    const svc = serviceForUrl(res.url) ?? (res.tag === "script" && !res.fromCode ? googleTag(res.url) : undefined);
     if (svc && res.fromCode) return []; // the entry of the script itself has it
     if (svc && res.mentioned && (res.url === svc.policyUrl || svc.links?.some((l) => res.url.includes(l)))) return [];
     return svc ? [{ svc, loads: true }] : [];
   }
-  const loading = new Set(isDataOnly(res.inline) ? [] : addressesIn(res.inline));
+  const loading = new Set(isDataOnly(res.inline) ? [] : addressesIn(withoutNavigation(res.inline)));
   return [
     ...SERVICES.filter((svc) => loading.has(svc)).map((svc) => ({ svc, loads: true })),
     ...FINGERPRINTS.filter(({ svc, res: l }) => !loading.has(svc) && l.some((f) => f.test(res.inline))).map(({ svc }) => ({ svc, loads: false })),
@@ -58,6 +58,15 @@ function detected(svc: Service, o: ServiceOverride = {}): Detected {
   return { service, category: o.category || svc.category, purpose: o.purpose || svc.purpose, items: [] };
 }
 
+/** Google's tag served from another address (your own domain, a tag server) still has its id: /metrics/js?id=G-... */
+function googleTag(url: string): Service | undefined {
+  const id = /[?&]id=(G|GT|GTM|AW|DC)-[A-Z0-9]{4,}(?:&|$)/.exec(url)?.[1];
+  return id && SERVICES.find((s) => s.id === (id === "GTM" ? "gtm" : id === "AW" || id === "DC" ? "google-ads" : "ga4")) || undefined;
+}
+
+/** Hosts that libraries name in error messages and as XML namespaces. */
+const DOCS = /(?:^|\.)(?:w3\.org|react\.dev|reactjs\.org|vuejs\.org|svelte\.dev|angular\.(?:io|dev)|nuxt\.com|nextjs\.org|astro\.build|vite\.dev|github\.com|developer\.mozilla\.org|schema\.org|mui\.com|fb\.me|example\.(?:com|org))$/;
+
 /** A host the owner described in the config ("hosts"). */
 function ownService(host: string, h: HostInfo): Detected {
   return { service: { id: "host:" + host, name: h.name || host, provider: h.provider || host, cookies: h.cookies || [], purpose: h.purpose || "", policyUrl: h.policyUrl || "", country: countries(h.country) }, category: h.category, purpose: h.purpose || "", items: [] };
@@ -69,11 +78,13 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
   const byService = new Map<string, Detected>();
   const unknown = new Map<string, { host: string; items: Resource[] }>();
   const configOnly = new Map<Resource, Set<string>>();
+  const mentioned = new Set<string>();
   const turnedOff = new Map<string, Result["turnedOff"][number]>();
   for (const r of resources) {
     const host = hostOf(r.url);
     const external = !!host && !isOwnHost(host, siteHost);
     const matches = matchServices(r);
+    if (!matches.length && external && r.mentioned && !r.blocked && !serviceForUrl(r.url) && !config.hosts?.[host] && !DOCS.test(host) && !ignore.some((i) => r.url.includes(i) || host === i)) mentioned.add(host);
     if (!matches.length && (!external || r.mentioned || (r.fromCode && serviceForUrl(r.url)))) continue;
     if (ignore.some((i) => r.url.includes(i) || host === i)) continue;
     for (const { svc, loads } of matches) {
@@ -123,7 +134,8 @@ export function classify(resources: Resource[], config: Partial<Config> = {}): R
     const reason = SERVICES.find((s) => s.id === id)?.decide;
     return reason && !config.services?.[id]?.category ? [{ id, name, reason }] : [];
   });
-  return { services, unclassified, images, undecided, turnedOff: [...turnedOff.values()], unblocked, mismatched, ...(external ? { externalBlocking: external } : {}) };
+  const configured = services.filter((s) => s.category !== "necessary" && s.items.length && s.items.every((i) => !i.blocked && configOnly.get(i)?.has(s.service.id))).map((s) => s.service.name);
+  return { services, unclassified, images, mentioned: [...mentioned].filter((h) => !unknown.has(h)).sort(), configured, undecided, turnedOff: [...turnedOff.values()], unblocked, mismatched, ...(external ? { externalBlocking: external } : {}) };
 }
 
 /** Addresses that count visits, whatever the picture looks like. */
