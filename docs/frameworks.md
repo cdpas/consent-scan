@@ -2,6 +2,13 @@
 
 ## Astro
 
+```bash
+npx astro add consent-scan   # installs it with vanilla-cookieconsent and adds it to astro.config.mjs
+npx consent-scan init
+```
+
+Or by hand: `npm i -D consent-scan vanilla-cookieconsent`, `npx consent-scan init`, and in `astro.config.mjs`:
+
 ```js
 import { defineConfig } from "astro/config";
 import consentScan from "consent-scan/astro";
@@ -11,7 +18,7 @@ export default defineConfig({
 });
 ```
 
-`npm i -D consent-scan vanilla-cookieconsent`, then `npx consent-scan init` once. The integration:
+`consent-scan` and `consent-scan/astro` are the same integration. It:
 
 - puts `consent/head.html` right after `<head>` on every page (Consent Mode defaults and the `consentScan` queue run before any other script), and loads the banner, its CSS, your theme and `consent/init.js`. Remove any manual set-up of those from your layout;
 - runs `consent-scan check` after `astro build` and stops the build when a service loads without consent or `consent/` is out of date (then run `npm run consent:build` and commit `consent/`). No `postbuild` script is needed.

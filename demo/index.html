@@ -178,6 +178,8 @@ document.querySelector("#cookie-policy").innerHTML = policy;</code></pre>
 
       <section class="doc" id="astro">
         <h2>Astro: one line</h2>
+<pre><code>npx astro add consent-scan</code></pre>
+        <p>Then run <code>npx consent-scan init</code> once. By hand, it is this in <code>astro.config.mjs</code>:</p>
 <pre><code>import { defineConfig } from "astro/config";
 import consentScan from "consent-scan/astro";
 

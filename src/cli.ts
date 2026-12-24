@@ -23,9 +23,9 @@ const HELP = `consent-scan: find third-party scripts in your built site and gene
 Options: --dir <build folder>   --json   --file <csv> (update-db, offline)   --pages /a,/b   --max <n>   --live (runtime: let third-party requests through; default blocks and records them)   --url <https://site> (runtime: scan a deployed site)   --strict (runtime: with --live, also fail for services and hosts that are not in the banner and the policy)   --src <folders> (migrate: where to look, default: the whole project)   --fix (migrate)`;
 
 export async function main(args: string[], cwd = process.cwd(), out: Out = console): Promise<number> {
-  const cmd = args[0];
+  const cmd = args.includes("--help") || args.includes("-h") ? "help" : args[0];
   switch (cmd) {
-    case undefined: case "help": case "--help": case "-h": out.log(HELP); return 0;
+    case undefined: case "help": out.log(HELP); return 0;
     case "init": return init(cwd, out);
     case "scan": return scan(args, cwd, out);
     case "generate": return generate(args, cwd, out);

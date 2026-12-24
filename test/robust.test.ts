@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { serialize } from "../src/banner.js";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main } from "../src/cli.js";
@@ -159,11 +159,41 @@ test("check: fails without pages or without a policy per language, does not fail
   assert.equal(await main(["check", "--no-browser"], d, out), 1);
 });
 
+test("--help after a command shows the help and changes nothing", async () => {
+  const d = temp();
+  for (const flag of ["--help", "-h"]) {
+    let text = "";
+    assert.equal(await main(["init", flag], d, { log: (m) => { text += m; }, error() {} }), 0);
+    assert.match(text, /consent-scan init/);
+  }
+  assert.deepEqual(readdirSync(d), []);
+});
+
 test("init adds the check after an existing postbuild", async () => {
   const d = temp();
   writeFileSync(join(d, "package.json"), JSON.stringify({ scripts: { postbuild: "cp a b" } }));
   for (let i = 0; i < 2; i++) await main(["init"], d, { log() {}, error() {} });
   assert.equal(JSON.parse(readFileSync(join(d, "package.json"), "utf8")).scripts.postbuild, "cp a b && consent-scan check");
+});
+
+test("astro add: the package itself exports the integration, and init does not ask for it again", async () => {
+  // "npx astro add consent-scan" writes: import consentScan from 'consent-scan'
+  const name = "consent-scan";
+  const integration = (await import(name)).default;
+  assert.equal(integration().name, "consent-scan");
+  assert.equal(integration, (await import(`${name}/astro`)).default);
+
+  const d = temp();
+  const hint = async () => {
+    const lines: string[] = [];
+    await main(["init"], d, { log: (m) => { lines.push(m); }, error() {} });
+    return lines.some((l) => l.includes("add the integration"));
+  };
+  writeFileSync(join(d, "package.json"), JSON.stringify({ dependencies: { astro: "^7.0.0" } }));
+  writeFileSync(join(d, "astro.config.mjs"), "export default {};");
+  assert.equal(await hint(), true);
+  writeFileSync(join(d, "astro.config.mjs"), "import consentScan from 'consent-scan';\nexport default { integrations: [consentScan()] };");
+  assert.equal(await hint(), false);
 });
 
 test("init adds files that are missing and keeps the others", async () => {

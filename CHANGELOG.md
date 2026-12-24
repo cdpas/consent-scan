@@ -3,6 +3,14 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.12.1] - 2026-12-24
+
+### Fixed
+- `npx astro add consent-scan` works. It wrote `import consentScan from 'consent-scan'` into the Astro config, which the package did not export, so the site stopped building. `consent-scan/astro` stays the same.
+- `vanilla-cookieconsent` 3 is a peer dependency: `astro add` and npm install it with consent-scan. A site that still has version 2 gets an error at install instead of a banner that does not start; `npm i -D consent-scan vanilla-cookieconsent@3` updates it.
+- `consent-scan init --help` shows the help. It ran `init`.
+- `init` no longer asks to add the Astro integration when the config has it.
+
 ## [0.12.0] - 2026-12-22
 
 ### Added
