@@ -22,6 +22,8 @@ jobs:
           npx consent-scan init
           echo '.my-theme-marker{color:red}' >> consent/theme.css
           npx astro build || true
+          npx consent-scan check --dir dist --browser
+          git init -q . ; echo "== committed and checked out with CRLF"; git config core.autocrlf true; sed -i 's/$/\r/' consent/*; npx consent-scan check --dir dist --browser; echo "exit $?"
           cat dist/index.html | head -c 1500; ls dist/_astro
           grep -l "CookieConsent\|cc_cookie" dist/_astro/*.js
           grep -c "cc-main" dist/_astro/*.css
@@ -33,4 +35,4 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: npm ci
-      - run: node --test $(ls dist/test/*.test.js | grep -v browser)
+      - run: node --test $(ls dist/test/*.test.js | grep -v "browser-[pt]")

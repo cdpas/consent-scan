@@ -5,7 +5,7 @@
 Reading files cannot answer that, so `consent-scan check` also opens your built pages in Chrome when it can. For that, install the driver once:
 
 ```bash
-npm i -D playwright-core          # uses your installed Chrome or Chromium (or set CHROME_PATH)
+npm i -D playwright-core          # uses your installed Chrome, Chromium or Edge (or set CHROME_PATH)
 ```
 
 It opens the build folder itself (no deployed site needed) under the address in `siteUrl`, because some code starts trackers only there (`if (location.hostname === "your-site.com")`). No page or file comes from your live site; `GET` requests of your code to your own subdomains (`api.your-site.com`) do go out. It opens up to 10 pages (`runtime.maxPages`; pages with other scripts or embeds come first), scrolls down on each, moves the mouse out of the window ("before you go" popups), and does that in fresh browser profiles:

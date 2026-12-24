@@ -58,10 +58,12 @@ export async function loadPlaywright(): Promise<any> {
 }
 
 export async function launch(pw: any, args: string[] = []): Promise<any> {
-  const candidates = [process.env["CHROME_PATH"], undefined, "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].filter((x, i) => i === 1 || (x && existsSync(x)));
+  const at = (path: string | undefined) => (path && existsSync(path) ? [{ executablePath: path }] : []);
+  // Playwright's own browser, then the installed one: "channel" knows where Windows, macOS and Linux keep it.
+  const candidates = [...at(process.env["CHROME_PATH"]), {}, { channel: "chrome" }, ...at("/usr/bin/chromium"), ...at("/usr/bin/chromium-browser"), { channel: "msedge" }];
   let last: unknown;
-  for (const exe of candidates) {
-    try { return await pw.chromium.launch({ args, ...(exe ? { executablePath: exe } : {}) }); } catch (e) { last = e; }
+  for (const browser of candidates) {
+    try { return await pw.chromium.launch({ args, ...browser }); } catch (e) { last = e; }
   }
   throw new NoBrowser("No browser found: " + (last instanceof Error ? last.message.split("\n")[0] : String(last)));
 }

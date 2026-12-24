@@ -8,6 +8,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Fixed
 - `npx astro add consent-scan` works. It wrote `import consentScan from 'consent-scan'` into the Astro config, which the package did not export, so the site stopped building. `consent-scan/astro` stays the same.
 - `vanilla-cookieconsent` 3 is a peer dependency: `astro add` and npm install it with consent-scan. A site that still has version 2 gets an error at install instead of a banner that does not start; `npm i -D consent-scan vanilla-cookieconsent@3` updates it.
+- On Windows the browser check finds the installed Chrome, or Edge. Until now it only checked the files there, unless `CHROME_PATH` was set.
 - `consent-scan init --help` shows the help. It ran `init`.
 - `init` no longer asks to add the Astro integration when the config has it.
 

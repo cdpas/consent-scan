@@ -66,7 +66,7 @@ test("migrate --fix: changes scripts and iframes, leaves the rest, and the fixed
   assert.match(astro, /<iframe class="_iub_cs_activate" data-src="https:\/\/www\.youtube\.com\/embed\/xyz" width="560">/);
   assert.match(readFileSync(join(d, "cookiebot.html"), "utf8"), /<iframe data-src="https:\/\/www\.youtube\.com\/embed\/abc" data-cookieconsent="marketing">/);
   assert.match(readFileSync(join(d, "src/components/Page.tsx"), "utf8"), /<iframe data-src="https:\/\/www\.google\.com\/maps\/embed\?pb=1" width=\{600\}/);
-  assert.match(readFileSync(join(d, "content/post.md"), "utf8"), /```html\n<iframe src="https:\/\/www\.youtube\.com\/embed\/sample">/, "code samples untouched");
+  assert.match(readFileSync(join(d, "content/post.md"), "utf8"), /```html\r?\n<iframe src="https:\/\/www\.youtube\.com\/embed\/sample">/, "code samples untouched");
   // running it again changes nothing
   const again = migrate(d, cfg, { buildDir: join(d, "dist"), fix: true });
   assert.deepEqual(again.fixedFiles, []);
