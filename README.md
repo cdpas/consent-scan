@@ -61,7 +61,7 @@ npm run build            # expected to fail the first time: the check lists what
 npm run consent:build    # writes the consent/ folder: commit it
 ```
 
-**3. Show the banner.** Astro: `npx astro add consent-scan` puts it in your config, and that is all. With any other bundler, load this on every page:
+**3. Show the banner.** Astro: run `npx astro add consent-scan`. It adds the integration to your config, and that puts the banner on every page. With any other bundler, load this on every page:
 
 ```js
 import "vanilla-cookieconsent/dist/cookieconsent.css";

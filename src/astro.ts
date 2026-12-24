@@ -56,7 +56,7 @@ export default function consentScan(options: ConsentScanAstroOptions = {}): Astr
         const out = join(root, loadConfig(root).outDir);
         const file = (name: string) => join(out, name);
         if (!existsSync(file("init.js"))) {
-          logger.warn(`No ${file("init.js")}. Run "npx consent-scan generate" (after a build) to create the banner files.`);
+          logger.warn(`No ${file("init.js")}. Run "npm run consent:build" after a build to create the banner files.`);
           return;
         }
         // consent/head.html must run before any other script (Consent Mode defaults, the consentScan queue):
