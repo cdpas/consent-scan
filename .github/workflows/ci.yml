@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/astro-add]
   pull_request:
 
 permissions:
@@ -25,3 +25,30 @@ jobs:
       - run: npm run licenses
       - name: Package contents
         run: npm pack --dry-run
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Tests, with the banner in the installed Chrome
+        run: node --test $(ls dist/test/*.test.js | grep -v "browser-[pt]")
+      - name: The package in a new Astro site
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/site/src/pages" && cd "$RUNNER_TEMP/site"
+          echo '{"private":true,"type":"module"}' > package.json
+          echo '<html lang="en"><head><title>Test</title></head><body></body></html>' > src/pages/index.astro
+          printf 'import consentScan from "consent-scan";\nexport default { integrations: [consentScan()] };\n' > astro.config.mjs
+          npm i astro playwright-core ../consent-scan-*.tgz # vanilla-cookieconsent comes along as a peer dependency
+          npx consent-scan init
+          npx astro build
+          npx consent-scan check --browser
+          grep -l cc_cookie dist/_astro/*.js

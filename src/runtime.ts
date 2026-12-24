@@ -65,7 +65,7 @@ export async function launch(pw: any, args: string[] = []): Promise<any> {
   for (const browser of candidates) {
     try { return await pw.chromium.launch({ args, ...browser }); } catch (e) { last = e; }
   }
-  throw new NoBrowser("No browser found: " + (last instanceof Error ? last.message.split("\n")[0] : String(last)));
+  throw new NoBrowser("No browser found (install Chrome, or set CHROME_PATH): " + (last instanceof Error ? last.message.split("\n")[0] : String(last)));
 }
 
 /** Some trackers stay away from browsers without a window: say what a normal Chrome says. */
